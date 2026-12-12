@@ -3,22 +3,22 @@
 
 export const STARTER_PACKAGES: [name: string, description: string, lessons: number, priceCents: number,
   kind: "private" | "group", minPeople: number, maxPeople: number, sortOrder: number, firstTimeOnly?: boolean][] = [
-  ["12-Lesson Pack", "Twelve private lessons at $100 each. Best value.", 12, 120000, "private", 1, 1, 10],
+  ["12-Lesson Pack", "Twelve private lessons at $100 each. Best value.", 12, 120000, "private", 1, 1, 30],
   ["8-Lesson Pack", "Eight private lessons at $110 each.", 8, 88000, "private", 1, 1, 20],
-  ["Single Lesson", "One private lesson.", 1, 12500, "private", 1, 1, 30],
-  ["Intro Lesson", "Your first private lesson at an intro price. New clients only.", 1, 6000, "private", 1, 1, 35, true],
+  ["Single Lesson", "One 60-minute private lesson.", 1, 12500, "private", 1, 1, 10],
+  ["Intro Lesson", "Your first 60-minute private lesson with Connor. New clients only.", 1, 5000, "private", 1, 1, 5, true],
   ["Small Group Lesson", "Bring your crew: one lesson for a group of 3 or more. Price is per person.", 1, 5000, "group", 3, 10, 40],
 ];
 
 export const FIRST_COACH_SETUP = {
   person_name: "Connor Simmons",
-  headline: "The best hour of your day",
-  bio: "I've competed in over 200 grappling matches, fought professional Muay Thai in Thailand, and hold a 3-1 MMA record. I'm still competing at 146 lb and coach at Fortis MMA in Dallas.",
+  headline: "You don't have to be a fighter to train like one.",
+  bio: "I've competed in over 200 grappling matches, fought professional Muay Thai in Thailand, and hold a 3-1 MMA record. I still compete at 146 lb, coach at Fortis MMA in Downtown Dallas, and train at Iron MMA in Richardson.",
   location: "Dallas, TX",
-  venues: "Fortis MMA · Iron MMA · In-home training",
-  credentials: "200+ grappling matches · Pro Muay Thai in Thailand · 3-1 MMA record · Coach at Fortis MMA",
-  contact_email: "SimmonsMMA26@gmail.com",
-  contact_phone: "(469) 307 6899",
+  venues: "Fortis MMA (Downtown Dallas) · Iron MMA (Richardson) · In-home training",
+  credentials: "3-1 MMA record · 200+ grappling matches · Pro Muay Thai in Thailand · Coach at Fortis MMA (Dallas)",
+  contact_email: "Connor@SimmonsPerformanceCoaching.com",
+  contact_phone: "(469) 307-6899",
   zelle_handle: "4693076899",
   cashapp_tag: "$ConnorSimmons2022",
   timezone: "America/Chicago",

@@ -161,7 +161,7 @@ test("groups, private offers, quote requests, starter packages", async () => {
   assert.equal((await call("POST", "/api/coach/starter-packages", {}, coach)).status, 409);
   const pub = ok(await call("GET", "/api/c/sam"));
   assert.deepEqual(pub.packages.map((p) => [p.name, p.priceCents / p.lessonCount]),
-    [["12-Lesson Pack", 10000], ["8-Lesson Pack", 11000], ["Single Lesson", 12500], ["Intro Lesson", 6000], ["Small Group Lesson", 5000]]);
+    [["Intro Lesson", 5000], ["Single Lesson", 12500], ["8-Lesson Pack", 11000], ["12-Lesson Pack", 10000], ["Small Group Lesson", 5000]]);
   const group = pub.packages.find((p) => p.kind === "group");
 
   // Group of 4 pays $200; group of 2 is refused.
@@ -279,9 +279,9 @@ test("pay by Zelle or Cash App without an account, coach approves", async () => 
   assert.deepEqual(rel, { status: "not_held", amount_cents: 11000 });
 
   // Contact details and credentials are saved and shown exactly as typed.
-  ok(await call("PUT", "/api/coach/profile", { contactEmail: "SimmonsMMA26@gmail.com", contactPhone: "(469) 307 6899", credentials: "200+ grappling matches · Coach at Fortis MMA", zelleHandle: "4693076899" }, coach));
+  ok(await call("PUT", "/api/coach/profile", { contactEmail: "Connor@SimmonsPerformanceCoaching.com", contactPhone: "(469) 307-6899", credentials: "200+ grappling matches · Coach at Fortis MMA", zelleHandle: "4693076899" }, coach));
   const pc = ok(await call("GET", "/api/c/sam")).coach;
-  assert.equal(pc.contactEmail, "SimmonsMMA26@gmail.com"); assert.equal(pc.contactPhone, "(469) 307 6899");
+  assert.equal(pc.contactEmail, "Connor@SimmonsPerformanceCoaching.com"); assert.equal(pc.contactPhone, "(469) 307-6899");
   assert.equal(pc.credentials, "200+ grappling matches · Coach at Fortis MMA"); assert.equal(pc.payment.zelle, "4693076899");
   assert.equal((await call("PUT", "/api/coach/profile", { contactEmail: "not-an-email" }, coach)).status, 400);
   ok(await call("PUT", "/api/coach/profile", { location: "Dallas, TX", venues: "Fortis MMA · Iron MMA · In-home training" }, coach));
@@ -297,13 +297,16 @@ test("first coach gets the site setup; lesson locations; spam limits", async () 
   const coach = ok(await call("POST", "/api/coach/signup", { name: "Simmons Performance Coaching", email: "connor@example.com", slug: "simmons", password: "longpassword1" }), 201).token;
   const pub = ok(await call("GET", "/api/c/simmons"));
   assert.equal(pub.coach.personName, "Connor Simmons");
-  assert.equal(pub.coach.headline, "The best hour of your day");
+  assert.equal(pub.coach.headline, "You don't have to be a fighter to train like one.");
   assert.equal(pub.coach.location, "Dallas, TX");
   assert.equal(pub.coach.payment.zelle, "4693076899");
   assert.equal(pub.coach.payment.cashapp, "$ConnorSimmons2022");
-  assert.equal(pub.coach.contactEmail, "SimmonsMMA26@gmail.com");
+  assert.equal(pub.coach.contactEmail, "Connor@SimmonsPerformanceCoaching.com");
+  assert.equal(pub.coach.contactPhone, "(469) 307-6899");
   assert.doesNotMatch(pub.coach.bio + pub.coach.credentials, /amateur/i);
-  assert.deepEqual(pub.packages.map((p) => p.name), ["12-Lesson Pack", "8-Lesson Pack", "Single Lesson", "Intro Lesson", "Small Group Lesson"]);
+  assert.deepEqual(pub.packages.map((p) => p.name), ["Intro Lesson", "Single Lesson", "8-Lesson Pack", "12-Lesson Pack", "Small Group Lesson"]);
+  assert.equal(pub.packages[0].priceCents, 5000);
+  assert.doesNotMatch(JSON.stringify(pub), /simmonsmma/i);
   const dash = ok(await call("GET", "/api/coach/dashboard", null, coach));
   assert.equal(dash.availability.length, 6);
 
@@ -312,29 +315,29 @@ test("first coach gets the site setup; lesson locations; spam limits", async () 
   ok(await call("PUT", "/api/coach/availability", { windows: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ weekday: d, startMin: 0, endMin: 1440 })) }, coach));
   const proof = "data:image/jpeg;base64," + Buffer.alloc(2000, 7).toString("base64");
   const ipA = { "x-nf-client-connection-ip": "203.0.113.5" };
-  const r = ok(await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages[2].id, method: "zelle", name: "Kai", email: "kai@example.com", proof }, null, ipA), 201);
+  const r = ok(await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages.find((p) => p.name === "Single Lesson").id, method: "zelle", name: "Kai", email: "kai@example.com", proof }, null, ipA), 201);
   ok(await call("POST", `/api/coach/purchases/${r.purchaseId}/approve`, {}, coach));
   const slot = new Date(Math.ceil((Date.now() + 2 * 864e5) / 36e5) * 36e5).toISOString();
   assert.match((await call("POST", "/api/c/simmons/lessons", { startsAt: slot }, r.token)).body.error, /where/);
   assert.match((await call("POST", "/api/c/simmons/lessons", { startsAt: slot, location: "Somewhere else" }, r.token)).body.error, /training locations/);
   assert.match((await call("POST", "/api/c/simmons/lessons", { startsAt: slot, location: "In-home training: 1200 Main St" }, r.token)).body.error, /arranged directly/);
-  const l = ok(await call("POST", "/api/c/simmons/lessons", { startsAt: slot, location: "Iron MMA" }, r.token), 201).lesson;
-  assert.equal(l.location, "Iron MMA");
+  const l = ok(await call("POST", "/api/c/simmons/lessons", { startsAt: slot, location: "Iron MMA (Richardson)" }, r.token), 201).lesson;
+  assert.equal(l.location, "Iron MMA (Richardson)");
   const me = ok(await call("GET", "/api/c/simmons/me", null, r.token));
-  assert.equal(me.lessons[0].location, "Iron MMA");
+  assert.equal(me.lessons[0].location, "Iron MMA (Richardson)");
   // The coach can still book in-home with an address.
   const [cl] = await q(`SELECT id FROM clients WHERE email = 'kai@example.com'`);
-  ok(await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages[2].id, method: "zelle", name: "Kai", email: "kai@example.com", proof }, r.token, { "x-nf-client-connection-ip": "192.0.2.9" }), 201);
+  ok(await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages.find((p) => p.name === "Single Lesson").id, method: "zelle", name: "Kai", email: "kai@example.com", proof }, r.token, { "x-nf-client-connection-ip": "192.0.2.9" }), 201);
   const [pend] = await q(`SELECT id FROM purchases WHERE status = 'pending' ORDER BY id DESC LIMIT 1`);
   ok(await call("POST", `/api/coach/purchases/${pend.id}/approve`, {}, coach));
   const later = new Date(Math.ceil((Date.now() + 3 * 864e5) / 36e5) * 36e5).toISOString();
   assert.equal(ok(await call("POST", "/api/coach/lessons", { clientId: cl.id, startsAt: later, location: "In-home training: 1200 Main St, Dallas" }, coach), 201).lesson.location, "In-home training: 1200 Main St, Dallas");
 
   // Spam: honeypot refused; 5 submissions per sender per day.
-  assert.equal((await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages[2].id, method: "zelle", name: "Bot", email: "bot@example.com", proof, website: "x" }, null, ipA)).status, 400);
-  for (let i = 0; i < 4; i++) ok(await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages[2].id, method: "zelle", name: "S" + i, email: `s${i}@example.com`, proof }, null, ipA), 201);
-  assert.equal((await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages[2].id, method: "zelle", name: "S9", email: "s9@example.com", proof }, null, ipA)).status, 429);
-  ok(await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages[2].id, method: "zelle", name: "Other", email: "o@example.com", proof }, null, { "x-nf-client-connection-ip": "198.51.100.7" }), 201);
+  assert.equal((await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages.find((p) => p.name === "Single Lesson").id, method: "zelle", name: "Bot", email: "bot@example.com", proof, website: "x" }, null, ipA)).status, 400);
+  for (let i = 0; i < 4; i++) ok(await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages.find((p) => p.name === "Single Lesson").id, method: "zelle", name: "S" + i, email: `s${i}@example.com`, proof }, null, ipA), 201);
+  assert.equal((await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages.find((p) => p.name === "Single Lesson").id, method: "zelle", name: "S9", email: "s9@example.com", proof }, null, ipA)).status, 429);
+  ok(await call("POST", "/api/c/simmons/manual-purchase", { phone: "4695550100", packageId: pub.packages.find((p) => p.name === "Single Lesson").id, method: "zelle", name: "Other", email: "o@example.com", proof }, null, { "x-nf-client-connection-ip": "198.51.100.7" }), 201);
 });
 
 test("phone number is required to sign up, buy and request a quote", async () => {
@@ -354,7 +357,7 @@ test("pay by card through Stripe: no screenshot, paid on return, coach sees it; 
   const pub = ok(await call("GET", "/api/c/simmons"));
   assert.equal(pub.coach.payment.card, true);
   const intro = pub.packages.find((p) => p.name === "Intro Lesson");
-  assert.equal(intro.priceCents, 6000); assert.equal(intro.firstTimeOnly, true);
+  assert.equal(intro.priceCents, 5000); assert.equal(intro.firstTimeOnly, true);
   const group = pub.packages.find((p) => p.kind === "group");
 
   // Card checkout needs no screenshot and returns a Stripe URL with the session id filled in.
@@ -367,7 +370,7 @@ test("pay by card through Stripe: no screenshot, paid on return, coach sees it; 
 
   // Back from Stripe: paid, signed in, lessons ready; the coach sees it right away.
   const back = ok(await call("POST", "/api/c/simmons/card-return", { session: sid }));
-  assert.equal(back.paid, true); assert.ok(back.token); assert.equal(back.amountCents, 6000);
+  assert.equal(back.paid, true); assert.ok(back.token); assert.equal(back.amountCents, 5000);
   const me = ok(await call("GET", "/api/c/simmons/me", null, back.token));
   assert.equal(me.creditsRemaining, 1);
   dash = ok(await call("GET", "/api/coach/dashboard", null, coach));
