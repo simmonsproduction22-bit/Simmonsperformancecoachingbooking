@@ -1030,8 +1030,8 @@ async function coachPage(slug, sub = "") {
             ${homeVenue ? `<div class="card" id="in-home">
               <div class="eyebrow" style="margin:0">In-home private training</div>
               <h3 style="margin:0">${esc(S?.inHome?.areas || coach.location || "Train at your place")}</h3>
-              <div class="price" style="font-size:26px">${single ? money(single.priceCents) : "Session rate"} <small>${fee ? `+ ${money(fee * 100)} travel fee / session` : "+ travel fee / session"}</small></div>
-              <p>Same private lesson at your home: your package rate${fee ? ` plus a flat ${money(fee * 100)} travel fee per visit` : " plus a flat travel fee per visit, confirmed before your first session"}. Text your area and the days that work for you.</p>
+              <div class="price" style="font-size:26px">${single ? money(single.priceCents) : "Session rate"} <small>/ person${fee ? ` + ${money(fee * 100)} travel fee` : " + travel fee"}</small></div>
+              <p>Private training at your home, priced per person: everyone training pays the lesson rate (package rates apply)${fee ? `, plus a flat ${money(fee * 100)} travel fee per visit` : ", plus a flat travel fee per visit, confirmed before your first session"}. Text your area and the days that work for you.</p>
               <button class="outline block" data-act="home-msg">Set up in-home training</button></div>` : ""}
           </div>
           <div class="paystrip">${ICON.card}<span>${canPay ? `<b>Pay with ${esc(payList)}.</b> No account needed. ` : "<b>Online payment isn't set up yet.</b> "}Book online ${coach.minNoticeHours} hour${coach.minNoticeHours === 1 ? "" : "s"} to ${coach.maxDaysAhead} days ahead. Reschedule or cancel up to ${coach.cancelWindowHours} hours before a session and it goes right back on your balance.</span></div>
