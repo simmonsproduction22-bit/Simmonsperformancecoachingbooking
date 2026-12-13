@@ -297,7 +297,7 @@ test("first coach gets the site setup; lesson locations; spam limits", async () 
   const coach = ok(await call("POST", "/api/coach/signup", { name: "Simmons Performance Coaching", email: "connor@example.com", slug: "simmons", password: "longpassword1" }), 201).token;
   const pub = ok(await call("GET", "/api/c/simmons"));
   assert.equal(pub.coach.personName, "Connor Simmons");
-  assert.equal(pub.coach.headline, "Private MMA, Muay Thai, and grappling coaching in Dallas.");
+  assert.equal(pub.coach.headline, "Private MMA, striking, and grappling coaching in Dallas.");
   assert.equal(pub.coach.location, "Dallas, TX");
   assert.equal(pub.coach.payment.zelle, "4693076899");
   assert.equal(pub.coach.payment.cashapp, "$ConnorSimmons2022");

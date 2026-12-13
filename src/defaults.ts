@@ -12,7 +12,7 @@ export const STARTER_PACKAGES: [name: string, description: string, lessons: numb
 
 export const FIRST_COACH_SETUP = {
   person_name: "Connor Simmons",
-  headline: "Private MMA, Muay Thai, and grappling coaching in Dallas.",
+  headline: "Private MMA, striking, and grappling coaching in Dallas.",
   bio: "I've competed in over 200 grappling matches, fought professional Muay Thai in Thailand, and hold a 3-1 MMA record. I still compete at 146 lb, coach at Fortis MMA in Downtown Dallas, and train at Iron MMA in Richardson.",
   location: "Dallas, TX",
   venues: "Fortis MMA (Downtown Dallas) · Iron MMA (Richardson) · In-home training",
