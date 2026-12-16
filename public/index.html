@@ -34,7 +34,7 @@
   "address": {"@type": "PostalAddress", "addressLocality": "Dallas", "addressRegion": "TX", "addressCountry": "US"},
   "areaServed": [{"@type": "City", "name": "Dallas"}, {"@type": "City", "name": "Richardson"}, {"@type": "City", "name": "Plano"}, {"@type": "City", "name": "Frisco"}],
   "founder": {"@type": "Person", "name": "Connor Simmons", "jobTitle": "MMA, striking, and strength and conditioning coach"},
-  "paymentAccepted": "Credit card, Zelle, Cash App",
+  "paymentAccepted": "Zelle, Cash App",
   "makesOffer": [
     {"@type": "Offer", "name": "Intro Lesson (new clients)", "price": "50", "priceCurrency": "USD"}
   ]
@@ -906,7 +906,8 @@ async function coachPage(slug, sub = "") {
     const P = S?.photos || {};
     const lede = S?.subhead || `Private lessons, small groups and corporate training${coach.location ? ` in ${coach.location}` : ""}. Buy a package, book online and reschedule anytime.`;
     const introLabel = intro ? `Book a ${money(intro.priceCents)} Intro Lesson` : "See packages & pricing";
-    const payList = payMethods.map((m) => m[0] === "card" ? "card" : m[1]).join(", ").replace(/, ([^,]+)$/, ", or $1");
+    const payNames = payMethods.map((m) => m[0] === "card" ? "card" : m[1]);
+    const payList = payNames.length === 2 ? payNames.join(" or ") : payNames.join(", ").replace(/, ([^,]+)$/, ", or $1");
     const fee = S?.inHome?.travelFee;
     const google = S?.googleRating ? (S.googleReviewsUrl
       ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener"><span class="star">★</span> ${esc(S.googleRating)} on Google</a>`
@@ -1229,7 +1230,7 @@ async function coachPage(slug, sub = "") {
     catch { const r = document.createRange(); const el = btn.previousElementSibling; r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Selected. Copy it from here."); }
   }
 
-  /** Pay by card (Stripe Checkout, confirmed automatically) or by Zelle / Cash App with a screenshot the coach approves. */
+  /** Pay by Zelle / Cash App with a screenshot the coach approves. The card option only shows if the server turns card checkout back on. */
   function paySheet(pkg, people) {
     if (!canPay) return toast("Online payment isn't set up yet. Contact " + coach.name + ".");
     const total = pkg.kind === "group" ? pkg.priceCents * people : pkg.priceCents;
@@ -1355,7 +1356,7 @@ async function coachPage(slug, sub = "") {
         <li><strong>Messages:</strong> what you send through the contact or corporate quote forms.</li>
         <li><strong>Technical data:</strong> your IP address with payment submissions, used only to block spam.</li></ul>
       <h2>How we use it</h2><p>To confirm payments, schedule and run your lessons, and reply to you. We don't sell your information, share it with advertisers, or use it for ads.</p>
-      <h2>Payments</h2><p>You pay by card through Stripe's secure checkout, or directly by Zelle or Cash App. We never see your full card or bank details: card payments are handled by Stripe, and for Zelle or Cash App we only see the screenshot you upload and the payment in our own account.</p>
+      <h2>Payments</h2><p>You pay us directly by Zelle or Cash App and upload a screenshot of the payment. We never see your card or bank details: we only see the screenshot you upload and the payment in our own account.</p>
       <h2>Where it's stored</h2><p>The site and its data are hosted by Netlify. Messages sent through the contact forms are delivered by email. Sign-in uses a token saved on your device; we don't use advertising cookies or trackers.</p>
       <h2>Your choices</h2><p>You can ask to see, correct or delete your information at any time: ${contact}. We keep booking and payment records only as long as we need them for our business records.</p>
       <h2>Children</h2><p>Lessons for anyone under 18 are booked by a parent or guardian, who provides the contact details.</p>
@@ -1363,7 +1364,7 @@ async function coachPage(slug, sub = "") {
     const terms = `
       <h1>Terms</h1><p class="muted">Last updated ${updated}</p>
       <h2>Lessons and packages</h2><p>Lessons are sold one at a time or in packages. Packages don't expire. Group lessons are priced per person for groups of 3 or more; group packages and corporate training are arranged directly.</p>
-      <h2>Payment</h2><p>Pay by card through Stripe and your lessons unlock as soon as the payment goes through. Sales tax is added at checkout where it applies. Or pay by Zelle or Cash App and upload a screenshot; those lessons unlock once the payment is confirmed. If a payment can't be confirmed, the purchase is declined and you'll see why.</p>
+      <h2>Payment</h2><p>Pay by Zelle or Cash App and upload a screenshot of the payment. Your lessons unlock once the payment is confirmed. If a payment can't be confirmed, the purchase is declined and you'll see why.</p>
       <h2>Booking, rescheduling and canceling</h2><p>Book online at least ${coach.minNoticeHours} hour${coach.minNoticeHours === 1 ? "" : "s"} ahead. You can reschedule or cancel online up to ${coach.cancelWindowHours} hours before a lesson and it goes back on your balance. Inside ${coach.cancelWindowHours} hours, or if you don't show up, the lesson counts as used.</p>
       <h2>Refunds</h2><p>Lessons already taken aren't refundable. For unused lessons, ${contact} and we'll work it out with you.</p>
       ${venues.length ? `<h2>Where lessons happen</h2><p>${venues.map(esc).join(", ")}. At a gym, follow that gym's rules. In-home training is arranged by message; provide a safe, clear space and an accurate address.</p>` : ""}

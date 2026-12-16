@@ -45,7 +45,7 @@ function publicCoach(c: any) {
     slug: c.slug, name: c.name, headline: c.headline, bio: c.bio, location: c.location, timezone: c.timezone,
     lessonMinutes: c.lesson_minutes, cancelWindowHours: c.cancel_window_hours,
     minNoticeHours: c.min_notice_hours, maxDaysAhead: c.max_days_ahead,
-    payment: { zelle: c.zelle_handle || "", cashapp: c.cashapp_tag || "", note: c.payment_note || "", card: paymentsConfigured() },
+    payment: { zelle: c.zelle_handle || "", cashapp: c.cashapp_tag || "", note: c.payment_note || "", card: cardCheckoutOn() },
     contactEmail: c.contact_email || "", contactPhone: c.contact_phone || "", credentials: c.credentials || "", venues: c.venues || "", personName: c.person_name || "",
   };
 }
@@ -92,6 +92,9 @@ function purchaseOut(p: any) {
   };
 }
 
+/** Card checkout is off: clients pay by Zelle or Cash App and upload a screenshot. Setting CARD_CHECKOUT=on (with a Stripe key) brings it back.
+ *  Card payments made before the switch still finish, show in the dashboard and can be refunded. */
+const cardCheckoutOn = () => process.env.CARD_CHECKOUT === "on" && paymentsConfigured();
 const METHOD_LABEL: Record<string, string> = { zelle: "Zelle", cashapp: "Cash App", offline: "in person", card: "card", stripe: "card (Stripe)" };
 
 /** Decodes a screenshot sent as a data: URL. Throws a UserError if it isn't a reasonable image. */
@@ -233,7 +236,7 @@ async function clientRoutes(req: Request, slug: string, parts: string[]): Promis
     const card = a === "card-purchase";
     const method = card ? "stripe" : d.method === "cashapp" ? "cashapp" : d.method === "zelle" ? "zelle" : "";
     if (!method) return fail(400, "Pick Zelle or Cash App.");
-    if (card && !paymentsConfigured()) return fail(503, "Card payments aren't turned on yet. Pick Zelle or Cash App.");
+    if (card && !cardCheckoutOn()) return fail(503, "Card payments aren't available. Pay with Zelle or Cash App.");
     if (method === "zelle" && !coach.zelle_handle) return fail(400, "Zelle isn't set up yet. Pick another way to pay.");
     if (method === "cashapp" && !coach.cashapp_tag) return fail(400, "Cash App isn't set up yet. Pick another way to pay.");
     const [pkg] = await q(
@@ -440,7 +443,7 @@ async function clientRoutes(req: Request, slug: string, parts: string[]): Promis
       `SELECT * FROM packages WHERE id = $1 AND coach_id = $2 AND active AND (offer_token IS NULL OR offer_token = $3)`,
       [int(d.packageId), coach.id, str(d.offer, 100)]);
     if (!pkg) return fail(404, "That package isn't available.");
-    if (!paymentsConfigured()) return fail(503, "Online payments aren't turned on yet. Contact your coach.");
+    if (!cardCheckoutOn()) return fail(503, "Card payments aren't available. Pay with Zelle or Cash App.");
     const people = partySize(pkg, d.people);
     const total = packageTotal(pkg, people);
     const [p] = await q(

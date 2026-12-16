@@ -6,6 +6,8 @@ import { lessonShare } from "../src/money.ts";
 import { zonedToUtc, openSlots, localDate } from "../src/time.ts";
 
 process.env.PAYMENTS_MODE ??= "fake";
+// The live site has card checkout off (Zelle / Cash App only). These tests turn it on to keep the card paths covered.
+process.env.CARD_CHECKOUT = "on";
 const { default: handler } = await import("../netlify/functions/api.mts");
 const { q } = await import("../src/db.ts");
 
@@ -351,9 +353,15 @@ test("phone number is required to sign up, buy and request a quote", async () =>
   ok(await call("POST", "/api/c/spc/manual-purchase", { packageId: pkg.id, method: "zelle", name: "A", email: "a@example.com", proof, phone: "(469) 555-0100" }), 201);
 });
 
-test("pay by card through Stripe: no screenshot, paid on return, coach sees it; intro is new clients only", async () => {
+test("pay by card through Stripe: no screenshot, paid on return, coach sees it; intro is new clients only", async (t) => {
   await q(`TRUNCATE coaches, clients, sessions, packages, purchases, availability, time_off, lessons, releases, inquiries, payment_proofs RESTART IDENTITY CASCADE`);
   const coach = ok(await call("POST", "/api/coach/signup", { name: "Simmons Performance Coaching", email: "connor@example.com", slug: "simmons", password: "longpassword1" }), 201).token;
+  // Card checkout is off unless CARD_CHECKOUT=on: the page doesn't offer it and the server refuses it.
+  delete process.env.CARD_CHECKOUT;
+  t.after(() => { process.env.CARD_CHECKOUT = "on"; });
+  assert.equal(ok(await call("GET", "/api/c/simmons")).coach.payment.card, false);
+  assert.equal((await call("POST", "/api/c/simmons/card-purchase", { packageId: 1, name: "Lee", email: "lee@example.com", phone: "4695550111" })).status, 503);
+  process.env.CARD_CHECKOUT = "on";
   const pub = ok(await call("GET", "/api/c/simmons"));
   assert.equal(pub.coach.payment.card, true);
   const intro = pub.packages.find((p) => p.name === "Intro Lesson");
