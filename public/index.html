@@ -563,6 +563,7 @@ const SITE_CONTENT = {
       { lessons: 10, price: null, text: "Steady progress over two to three months of training." },
       { lessons: 20, price: null, text: "The full commitment, for real skill and lasting results." },
     ],
+    zelleTag: "ConnorSPC", // shown at checkout next to the Zelle phone number
     group: { minPeople: 3, price: 50 }, // per person, booked by text
     corporate: { title: "Corporate Wellness & Team Striking Events", text: "Striking sessions for your team, on-site or at the gym. Custom quote per event." },
     inHome: {
@@ -1253,6 +1254,7 @@ async function coachPage(slug, sub = "") {
       return `<div class="pay-box">
         <div class="muted small">Send <strong style="color:var(--text)">${money(total)}</strong> with ${label} to</div>
         <div class="row" style="gap:8px;margin-top:6px"><span class="pay-handle">${esc(shown)}</span><button type="button" class="sm" data-copy="${esc(copy)}" aria-label="Copy ${esc(copy)}">Copy</button></div>
+        ${key === "zelle" && S?.zelleTag ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted small">or Zelle tag</span><span class="pay-handle">${esc(S.zelleTag)}</span><button type="button" class="sm" data-copy="${esc(S.zelleTag)}" aria-label="Copy ${esc(S.zelleTag)}">Copy</button></div>` : ""}
         ${key === "cashapp" ? `<a class="btn sm" style="margin-top:10px" href="https://cash.app/${encodeURIComponent(handle)}/${amt}" target="_blank" rel="noopener">Open Cash App</a>` : ""}
         <div class="muted small" style="margin-top:10px">Put your name in the note.${coach.payment.note ? " " + esc(coach.payment.note) : ""}</div>
       </div>`;

@@ -302,7 +302,7 @@ test("first coach gets the site setup; lesson locations; spam limits", async () 
   assert.equal(pub.coach.headline, "Private MMA, striking, and grappling coaching in Dallas.");
   assert.equal(pub.coach.location, "Dallas, TX");
   assert.equal(pub.coach.payment.zelle, "4693076899");
-  assert.equal(pub.coach.payment.cashapp, "$ConnorSimmons2022");
+  assert.equal(pub.coach.payment.cashapp, "$ConnorSPC");
   assert.equal(pub.coach.contactEmail, "Connor@SimmonsPerformanceCoaching.com");
   assert.equal(pub.coach.contactPhone, "(469) 307-6899");
   assert.doesNotMatch(pub.coach.bio + pub.coach.credentials, /amateur/i);

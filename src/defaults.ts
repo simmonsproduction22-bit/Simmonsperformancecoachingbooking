@@ -20,7 +20,7 @@ export const FIRST_COACH_SETUP = {
   contact_email: "Connor@SimmonsPerformanceCoaching.com",
   contact_phone: "(469) 307-6899",
   zelle_handle: "4693076899",
-  cashapp_tag: "$ConnorSimmons2022",
+  cashapp_tag: "$ConnorSPC",
   timezone: "America/Chicago",
   cancel_window_hours: 12,
   min_notice_hours: 12,
