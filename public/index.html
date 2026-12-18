@@ -507,6 +507,7 @@ const PHOTOS = { coach: "/coach-mitts-2.jpg", hero: "/coach-mitts.jpg", groups: 
 // Site content for Connor's page (/simmons). Edit copy, photos, reviews, travel fee and FAQ here.
 // Prices, packages, contact details, bio and booking rules come from the dashboard (Settings / Packages).
 // ======================================================================
+const HOME_SLUG = "connor-simmons"; // the page "/" opens
 const SITE_CONTENT = {
   simmons: {
     // Photos (files in /public). To swap the hero, drop a new photo in /public and change `hero`.
@@ -772,6 +773,8 @@ async function slotPicker(el, tz, maxDays, fetchSlots, onPick) {
 const app = $("#app");
 function route() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
+  // The home page is Connor's page: skip the coach lookup and go straight there.
+  if (path === "/" && HOME_SLUG) { history.replaceState(null, "", "/" + HOME_SLUG + location.search + location.hash); return route(); }
   if (path === "/") return directoryPage();
   if (path === "/admin") return coachApp();
   const [slug, sub] = path.slice(1).toLowerCase().split("/");

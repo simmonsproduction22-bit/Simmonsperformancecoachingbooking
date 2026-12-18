@@ -2,7 +2,7 @@
 //   /api/c/:slug/...      public coach page + client accounts (buy, book, reschedule, cancel)
 //   /api/coach/...        coach dashboard
 //   /api/stripe/webhook   Stripe events
-import type { Config } from "@netlify/functions";
+import { purgeCache, type Config } from "@netlify/functions";
 import { q, tx, type Q } from "../../src/db.ts";
 import {
   createSession, endSession, hashPassword, normEmail, sessionUser, validEmail, verifyLogin,
@@ -20,6 +20,22 @@ import { FIRST_COACH_SETUP, STARTER_PACKAGES } from "../../src/defaults.ts";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const fail = (status: number, message: string) => json({ error: message }, status);
+
+// Public page data (coach + packages) is the same for every visitor, so Netlify's CDN keeps it at the
+// edge: pages load without waiting on the database. Coach edits purge it right away; otherwise a
+// stale copy is served while a fresh one is fetched in the background.
+const PUBLIC_TAG = "coach-public";
+const cachedJson = (data: unknown) => {
+  const res = json(data);
+  res.headers.set("cache-control", "public, max-age=0, must-revalidate");
+  res.headers.set("netlify-cdn-cache-control", "public, durable, s-maxage=300, stale-while-revalidate=604800");
+  res.headers.set("netlify-cache-tag", PUBLIC_TAG);
+  return res;
+};
+async function purgePublic() {
+  if (!process.env.NETLIFY_PURGE_API_TOKEN) return; // only on Netlify
+  try { await purgeCache({ tags: [PUBLIC_TAG] }); } catch (e) { console.error("cache purge failed", e); }
+}
 
 async function body(req: Request): Promise<Record<string, any>> {
   try { const b = await req.json(); return b && typeof b === "object" ? b : {}; } catch { return {}; }
@@ -224,10 +240,11 @@ async function clientRoutes(req: Request, slug: string, parts: string[]): Promis
     const [offer] = token
       ? await q(`SELECT * FROM packages WHERE coach_id = $1 AND active AND offer_token = $2`, [coach.id, token.slice(0, 100)])
       : [];
-    return json({
+    const data = {
       coach: publicCoach(coach), packages: pkgs.map((p) => pkgOut(p)),
       offer: offer ? pkgOut(offer) : null, paymentsReady: paymentsConfigured(),
-    });
+    };
+    return token ? json(data) : cachedJson(data);
   }
 
   if (m === "POST" && (a === "manual-purchase" || a === "card-purchase")) {
@@ -1004,11 +1021,15 @@ export default async (req: Request) => {
   const parts = path.split("/").slice(2).map(decodeURIComponent);   // drop "", "api"
   try {
     if (parts[0] === "stripe" && parts[1] === "webhook" && req.method === "POST") return await stripeWebhook(req);
-    if (parts[0] === "coach") return await coachRoutes(req, parts.slice(1));
+    if (parts[0] === "coach") {
+      const res = await coachRoutes(req, parts.slice(1));
+      if (req.method !== "GET" && res.ok) await purgePublic();
+      return res;
+    }
     if (parts[0] === "c" && parts[1]) return await clientRoutes(req, parts[1].toLowerCase(), parts.slice(2));
     if (parts[0] === "directory" && req.method === "GET") {
       const rows = await q(`SELECT ${COACH_PUBLIC} FROM coaches ORDER BY created_at LIMIT 200`);
-      return json({ coaches: rows.map(publicCoach) });
+      return cachedJson({ coaches: rows.map(publicCoach) });
     }
     return fail(404, "Not found.");
   } catch (e: any) {
