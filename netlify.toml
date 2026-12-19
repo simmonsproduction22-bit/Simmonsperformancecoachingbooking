@@ -1,3 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 # Netlify site config: publish public/, functions in netlify/functions.
 [build]
   publish = "public"
@@ -5,6 +7,14 @@
 
 [functions]
   node_bundler = "esbuild"
+
+# Search Console HTML-file verification. Listed before the SPA fallback so
+# /google2dc6f1fb4a4322b3.html is served as the literal file (HTTP 200).
+[[redirects]]
+  from = "/google2dc6f1fb4a4322b3.html"
+  to = "/google2dc6f1fb4a4322b3.html"
+  status = 200
+  force = true
 
 # Single-page app: /admin and /<coach-slug> both load index.html.
 [[redirects]]
