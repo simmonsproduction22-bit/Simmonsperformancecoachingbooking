@@ -1,23 +1,64 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
-# Netlify site config: publish public/, functions in netlify/functions.
+# Netlify site config: build public/ into dist/ (pre-rendered pages), functions in netlify/functions.
 [build]
-  publish = "public"
-  command = "node scripts/stamp-site-url.mjs"
+  publish = "dist"
+  command = "node scripts/build.mjs"
 
 [functions]
   node_bundler = "esbuild"
 
-# Search Console HTML-file verification. Listed before the SPA fallback so
-# /google2dc6f1fb4a4322b3.html is served as the literal file (HTTP 200).
+# Plain files for search engines and AI crawlers. Listed first so the single-page-app rule below never answers for them.
+[[redirects]]
+  from = "/llms.txt"
+  to = "/llms.txt"
+  status = 200
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/sitemap.xml"
+  status = 200
+
+[[redirects]]
+  from = "/robots.txt"
+  to = "/robots.txt"
+  status = 200
+
+# Search Console HTML-file verification. Must return the literal file with HTTP 200.
 [[redirects]]
   from = "/google2dc6f1fb4a4322b3.html"
   to = "/google2dc6f1fb4a4322b3.html"
   status = 200
   force = true
 
-# Single-page app: /admin and /<coach-slug> both load index.html.
+# The four local landing pages: static HTML built by scripts/build.mjs.
+[[redirects]]
+  from = "/downtown-dallas-mma-boxing/*"
+  to = "/downtown-dallas-mma-boxing/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/richardson-private-mma-training/*"
+  to = "/richardson-private-mma-training/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/in-office-corporate-wellness-dallas/*"
+  to = "/in-office-corporate-wellness-dallas/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/beginner-mma-fitness-dallas/*"
+  to = "/beginner-mma-fitness-dallas/index.html"
+  status = 200
+
+# Single-page app: /admin and /<coach-slug> both load index.html (the home page arrives pre-rendered).
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
+
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
