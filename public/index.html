@@ -5,41 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simmons Performance Coaching | Private MMA, Striking &amp; Grappling Coaching in Dallas</title>
 <!-- seo:start (search and link previews; __SITE_URL__ is filled in at deploy by scripts/stamp-site-url.mjs) -->
-<meta name="description" content="1-on-1 coaching with Connor Simmons in Dallas. Private MMA, striking, grappling, and strength and conditioning lessons for beginners, busy professionals, teens and competitive athletes. Book a $50 intro lesson.">
+<meta name="description" content="Private MMA, boxing, striking and grappling coaching with Connor Simmons. Train in Downtown Dallas at Fortis MMA, in Richardson, or right in your office or home. Beginners welcome. Book a $50 intro lesson.">
 <link rel="canonical" href="__SITE_URL__/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Simmons Performance Coaching">
 <meta property="og:title" content="Simmons Performance Coaching | Private MMA, Striking &amp; Grappling Coaching in Dallas">
-<meta property="og:description" content="1-on-1 coaching with Connor Simmons in Dallas. Private MMA, striking, grappling, and strength and conditioning lessons for beginners, busy professionals, teens and competitive athletes. Book a $50 intro lesson.">
+<meta property="og:description" content="Private MMA, boxing, striking and grappling coaching with Connor Simmons. Train in Downtown Dallas at Fortis MMA, in Richardson, or right in your office or home. Beginners welcome. Book a $50 intro lesson.">
 <meta property="og:image" content="__SITE_URL__/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="__SITE_URL__/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Simmons Performance Coaching | Private MMA, Striking &amp; Grappling Coaching in Dallas">
-<meta name="twitter:description" content="1-on-1 coaching with Connor Simmons in Dallas. Private MMA, striking, grappling, and strength and conditioning lessons for beginners, busy professionals, teens and competitive athletes. Book a $50 intro lesson.">
+<meta name="twitter:description" content="Private MMA, boxing, striking and grappling coaching with Connor Simmons. Train in Downtown Dallas at Fortis MMA, in Richardson, or right in your office or home. Beginners welcome. Book a $50 intro lesson.">
 <meta name="twitter:image" content="__SITE_URL__/og.jpg">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": ["SportsActivityLocation", "LocalBusiness"],
-  "name": "Simmons Performance Coaching",
-  "url": "__SITE_URL__/",
-  "image": "__SITE_URL__/og.jpg",
-  "logo": "__SITE_URL__/apple-touch-icon.png",
-  "description": "1-on-1 coaching with Connor Simmons in Dallas. Private MMA, striking, grappling, and strength and conditioning lessons for beginners, busy professionals, teens and competitive athletes. Book a $50 intro lesson.",
-  "email": "Connor@SimmonsPerformanceCoaching.com",
-  "telephone": "+1-469-307-6899",
-  "priceRange": "$50",
-  "address": {"@type": "PostalAddress", "addressLocality": "Dallas", "addressRegion": "TX", "addressCountry": "US"},
-  "areaServed": [{"@type": "City", "name": "Dallas"}, {"@type": "City", "name": "Richardson"}, {"@type": "City", "name": "Plano"}, {"@type": "City", "name": "Frisco"}],
-  "founder": {"@type": "Person", "name": "Connor Simmons", "jobTitle": "MMA, striking, and strength and conditioning coach"},
-  "paymentAccepted": "Zelle, Cash App",
-  "makesOffer": [
-    {"@type": "Offer", "name": "Intro Lesson (new clients)", "price": "50", "priceCurrency": "USD"}
-  ]
-}
-</script>
+<!-- jsonld:home (structured data is written here at build time by scripts/build.mjs, from the same content the page shows) -->
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -234,18 +214,15 @@ details > summary::-webkit-details-marker { display: none; }
 @media (max-width: 560px) { .lvl-grid { grid-template-columns: 1fr; } }
 
 /* What you build */
-.build-sec { background: var(--ink); color: #fff; padding: clamp(56px, 8vw, 96px) 0; }
-.build-sec h2 { color: #fff; }
-.build-sec .eyebrow { color: var(--accent-2); }
-.build-sec .eyebrow::before { background: var(--accent-2); }
+.build-sec { background: var(--bg-2); border-block: 1px solid var(--border); padding: clamp(56px, 8vw, 96px) 0; }
 .build-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
 .build-grid > .ph { aspect-ratio: 4 / 5; border-radius: 24px; }
 .build-lede { color: #CFCAC0; font-size: 18px; margin: 0 0 26px; max-width: 46ch; }
 .build-list { list-style: none; margin: 0; padding: 0; counter-reset: b; display: grid; gap: 22px; }
-.build-list li { display: grid; grid-template-columns: 52px 1fr; gap: 2px 14px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.12); }
-.build-list li::before { counter-increment: b; content: "0" counter(b); font: 900 32px/1 var(--display); color: var(--accent-2); grid-row: span 2; }
-.build-list h3 { color: #fff; margin: 0 0 4px; font-size: 19px; }
-.build-list p { color: #CFCAC0; margin: 0; }
+.build-list li { display: grid; grid-template-columns: 52px 1fr; gap: 2px 14px; padding-top: 22px; border-top: 1px solid var(--border); }
+.build-list li::before { counter-increment: b; content: "0" counter(b); font: 900 32px/1 var(--display); color: var(--accent); grid-row: span 2; }
+.build-list h3 { margin: 0 0 4px; font-size: 19px; }
+.build-list p { color: var(--text-2); margin: 0; }
 @media (max-width: 880px) { .build-grid { grid-template-columns: 1fr; } .build-grid > .ph { aspect-ratio: 16 / 10; order: -1; } }
 
 /* Session flow */
@@ -332,8 +309,16 @@ details > summary::-webkit-details-marker { display: none; }
 .intake .side .btn.outline { border-color: rgba(255,255,255,.35); color: #fff; }
 .intake .side .btn.outline:hover { background: #fff; color: var(--text); }
 .intake .side .big-num { font: 900 clamp(28px, 3.4vw, 40px)/1 var(--display); color: #fff; text-decoration: none; letter-spacing: .02em; }
-.intake form { padding: clamp(26px, 4vw, 44px); }
-@media (max-width: 860px) { .intake { grid-template-columns: 1fr; } }
+.intake { grid-template-rows: auto 1fr; }
+.intake .side { grid-column: 1; grid-row: 1; padding-bottom: 8px; }
+.intake .side.more { grid-row: 2; padding-top: 8px; padding-bottom: clamp(26px, 4vw, 44px); }
+.intake form { grid-column: 2; grid-row: 1 / 3; padding: clamp(26px, 4vw, 44px); }
+@media (max-width: 860px) {
+  .intake { grid-template-columns: 1fr; grid-template-rows: none; }
+  .intake .side, .intake .side.more, .intake form { grid-column: 1; grid-row: auto; }
+  .intake .side { padding-bottom: clamp(22px, 4vw, 44px); }
+  .intake .side.more { padding-top: clamp(22px, 4vw, 44px); }
+}
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .seg label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 700; color: var(--text); }
 .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -342,6 +327,21 @@ details > summary::-webkit-details-marker { display: none; }
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 480px) { .seg { grid-template-columns: 1fr; } .seg span { min-height: 46px; } }
 
+/* Hero: where you train */
+.hero-where { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; font-weight: 800; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.3; color: var(--text); max-width: 34ch; }
+.hero-where svg { color: var(--accent); flex: 0 0 auto; margin-top: 2px; }
+/* Google reviews callout */
+.g-reviews { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 20px; padding: 20px 24px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); }
+.g-reviews b { display: block; font-size: 17px; }
+.g-reviews span { color: var(--text-2); font-size: 15px; }
+/* Booking form extras */
+.intake .side .hours { font-size: 14px; color: #CFCAC0; }
+.intake .side .hours b { color: #fff; }
+.form-alt { margin: 14px 0 0; font-size: 14px; color: var(--text-2); text-align: center; }
+/* Footer links to the local pages */
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); font-weight: 700; }
+.foot-links a { color: var(--text); text-decoration: none; }
+.foot-links a:hover { text-decoration: underline; }
 /* FAQ */
 .faq { display: grid; gap: 10px; max-width: 860px; }
 .faq details { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
@@ -356,6 +356,8 @@ details > summary::-webkit-details-marker { display: none; }
   .mobile-bar { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(248,247,244,.95); backdrop-filter: blur(12px); border-top: 1px solid var(--border); }
   .mobile-bar .btn { min-height: 50px; font-size: 15px; padding: 10px; }
   body.has-bar { padding-bottom: 76px; }
+  body.bar-off { padding-bottom: 0; }
+  body.bar-off .mobile-bar { display: none; }
 }
 
 /* Pay by Zelle / Cash App */
@@ -459,7 +461,7 @@ details > summary::-webkit-details-marker { display: none; }
 <body>
 <!-- netlify-forms:start: hidden copies so Netlify detects these forms at deploy and emails each submission (set the address under Forms → Notifications) -->
 <div hidden aria-hidden="true">
-  <form name="contact" data-netlify="true" netlify-honeypot="bot-field"><input name="subject"><input name="topic"><input name="name"><input name="email"><input name="phone"><input name="experience"><textarea name="goal"></textarea><textarea name="message"></textarea><input name="page"><input name="bot-field"></form>
+  <form name="contact" data-netlify="true" netlify-honeypot="bot-field"><input name="subject"><input name="topic"><input name="name"><input name="email"><input name="phone"><input name="experience"><textarea name="goal"></textarea><input name="preferred"><textarea name="message"></textarea><input name="page"><input name="bot-field"></form>
   <form name="payment-submitted" data-netlify="true"><input name="name"><input name="email"><input name="phone"><input name="package"><input name="amount"><input name="method"><input name="review"></form>
   <form name="quote-request" data-netlify="true"><input name="name"><input name="company"><input name="email"><input name="phone"><input name="group_size"><textarea name="message"></textarea></form>
   <form name="lesson-booked" data-netlify="true"><input name="name"><input name="email"><input name="phone"><input name="when"><input name="where"><textarea name="note"></textarea></form>
@@ -518,14 +520,16 @@ const SITE_CONTENT = {
       athletes: "/train-athletes.jpg", athletesPosition: "45% 30%",
       about: "/coach-mitts-2.jpg", aboutPosition: "50% 20%",
     },
-    eyebrow: "Private coaching · Dallas, TX",
+    eyebrow: "Downtown Dallas · Richardson",
+    where: "Train in Downtown Dallas at Fortis MMA or right in your office.",
+    hours: "Monday to Saturday, 6:00 AM to 8:00 PM",
     subhead: "Look like a fighter, feel like a fighter, and fit it around your workday.",
     subhead2: "1-on-1 MMA, striking, grappling, and strength and conditioning coaching with Connor Simmons, built for busy professionals who want to get in shape. Connor coaches everyone from former UFC and NFL athletes to retirees in their 70s.",
     personalLine: "Connor responds to every inquiry personally.",
     credentials: ["3-1 MMA Record", "200+ Grappling Matches", "Pro Muay Thai in Thailand", "Coach at Fortis MMA (Dallas)"],
     googleRating: "5.0",
-    googleReviewsUrl: "",   // paste the Google reviews link here to make "★ 5.0 on Google" clickable
-    roster: "Coaching beginners, busy Dallas professionals, teens, and competitive athletes. Limited early-morning slots (6 to 9 AM at Fortis MMA).",
+    googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
+    roster: "Coaching beginners, busy Dallas professionals, teens, and competitive athletes. Sessions Monday to Saturday, 6:00 AM to 8:00 PM.",
     // "Built for where you're starting": one card per kind of client, from day one to pro level.
     levels: [
       { tag: "Day one", title: "Complete Beginners & Busy Professionals",
@@ -555,33 +559,40 @@ const SITE_CONTENT = {
       { quote: "Connor is The TRUTH! Simply put. I was Connor's boxing coach for his last MMA fight, and I can speak firsthand to the professionalism and attention to detail he brings. He was always ahead of schedule, prepared, and intentional about every session. He takes the technical side seriously, pays attention to the small details, and wants to understand the purpose behind what he's doing. As a coach myself, I respect the care and effort he puts into his craft, and I'd confidently recommend him to anyone looking for a dedicated, technically minded trainer. If your goal is to level up, look no further.",
         name: "Diarra Bryant-Harden", role: "Boxing Coach", context: "Connor's boxing coach for his last MMA fight", source: "5.0 ★ Google Review", stars: 5 },
     ],
-    introCredit: "Your $50 intro can be credited toward a 5, 10, or 20 lesson package.",
-    // Packages sold by text only (no online checkout until the client portal is built).
-    // Add a price in dollars, e.g. price: 550, to show it on the card; leave null to show "Text for pricing".
+    introCredit: "Your $50 intro can be credited toward a lesson pack.",
+    // Lessons and packs set up directly with Connor (the intro lesson is the only one bought online).
     textPacks: [
-      { lessons: 5, price: null, text: "A focused start. Build the basics and a training habit." },
-      { lessons: 10, price: null, text: "Steady progress over two to three months of training." },
-      { lessons: 20, price: null, text: "The full commitment, for real skill and lasting results." },
+      { name: "Single Lesson", lessons: 1, price: 125, text: "One 60-minute private lesson." },
+      { name: "8-Lesson Pack", lessons: 8, price: 880, text: "Eight private lessons. Steady progress on a consistent schedule." },
+      { name: "12-Lesson Pack", lessons: 12, price: 1200, text: "Twelve private lessons at the lowest per-lesson rate." },
     ],
     zelleTag: "ConnorSPC", // shown at checkout next to the Zelle phone number
     group: { minPeople: 3, price: 50 }, // per person, booked by text
-    corporate: { title: "Corporate Wellness & Team Striking Events", text: "Striking sessions for your team, on-site or at the gym. Custom quote per event." },
-    inHome: {
-      areas: "Dallas, Richardson, Plano & Frisco",
-      travelFee: null,       // in dollars per session, e.g. 25. Shown as "+ $25 travel fee per session".
-    },
+    // Corporate wellness never shows a price: every event is quoted.
+    corporate: { title: "Corporate Wellness & Team Events", text: "Striking and fitness sessions for your team, in your office or at the gym. Every event is quoted to fit your group." },
+    inHome: { areas: "Downtown Dallas & Richardson", fromPrice: 150 }, // on-site at an office or home, "from $150"
     locations: [
-      { name: "Fortis MMA", area: "Downtown Dallas", note: "Early-morning slots, 6 to 9 AM" },
-      { name: "Iron MMA", area: "Richardson" },
-      { name: "In-Home", area: "Dallas, Richardson, Plano & Frisco" },
+      { name: "Fortis MMA", area: "301 Texas St, Downtown Dallas", note: "Early-morning slots, 6 to 9 AM" },
+      { name: "Richardson", area: "private sessions by appointment" },
+      { name: "In-Office & In-Home", area: "Downtown Dallas & Richardson", note: "Connor brings the session to you" },
     ],
-    experienceLevels: ["Complete Beginner", "Some Experience", "Competitive Athlete"],
+    // Local pages linked from the footer (built by scripts/build.mjs from scripts/landing-pages.mjs).
+    pages: [
+      ["/downtown-dallas-mma-boxing/", "Downtown Dallas MMA & Boxing"],
+      ["/richardson-private-mma-training/", "Richardson Private MMA Training"],
+      ["/in-office-corporate-wellness-dallas/", "In-Office Training & Corporate Wellness"],
+      ["/beginner-mma-fitness-dallas/", "Beginner MMA, Boxing & Fitness"],
+    ],
+    // Shown on the page and copied into the search info (FAQPage) at build time, so the two always match.
     faq: [
-      ["Do I need any experience?", "No. Most private clients start as complete beginners; everything is taught step by step."],
+      ["Do I need any MMA, boxing, or grappling experience to start?", "No. Most private clients start as complete beginners, and everything is taught step by step at your pace."],
+      ["Where do we train?", "At Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home."],
+      ["Can you come to my office or home in Downtown Dallas or Richardson?", "Yes. Connor brings private training to offices and homes in Downtown Dallas and Richardson. On-site training starts at $150 per session. Send your address and the days that work for you."],
+      ["How much is an intro private lesson and what happens in the first session?", "The intro private lesson is $50 for new clients. It is a full 60-minute 1-on-1 session: a short warm-up, stance and footwork, technical padwork, then strength and conditioning or light application based on your goals."],
+      ["What should I bring to my first lesson?", "Athletic clothes, water, and an open mind. Gloves and hand wraps are provided."],
+      ["What hours are available?", "6:00 AM to 8:00 PM, Monday through Saturday."],
+      ["What is the cancellation policy?", "There is a 12-hour cancellation window. Reschedule or cancel at least 12 hours before your session and the lesson goes right back onto your balance."],
       ["Do you train teens, kids, and older adults?", "Yes. Connor trains everyone from teens and kids to retirees in their 70s, and every session is adjusted to your age, fitness, and goals. A parent or guardian books for anyone under 18."],
-      ["What do I need to bring?", "Athletic clothes, water, and an open mind. Gloves and hand wraps will be provided."],
-      ["Where do lessons take place?", "Fortis MMA in Downtown Dallas, Iron MMA in Richardson, or at your home in Dallas, Richardson, Plano, or Frisco."],
-      ["What is the cancellation policy?", "Reschedule or cancel online up to 12 hours before your session and the lesson goes right back onto your package balance."],
     ],
   },
 };
@@ -772,10 +783,16 @@ async function slotPicker(el, tz, maxDays, fetchSlots, onPick) {
 // Router
 // ======================================================================
 const app = $("#app");
+let keepStatic = false; // true while the pre-rendered home page is on screen and live data is still loading
 function route() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
   // The home page is Connor's page: skip the coach lookup and go straight there.
-  if (path === "/" && HOME_SLUG) { history.replaceState(null, "", "/" + HOME_SLUG + location.search + location.hash); return route(); }
+  // The page arrives already drawn (pre-rendered at build time). Keep it on screen for the home page; clear it anywhere else.
+  const pre = app.dataset.prerendered || ""; delete app.dataset.prerendered;
+  const isHome = path === "/" || path === "/" + HOME_SLUG;
+  keepStatic = !!pre && isHome;
+  if (pre && !isHome) app.innerHTML = "";
+  if (path === "/" && HOME_SLUG) return coachPage(HOME_SLUG);
   if (path === "/") return directoryPage();
   if (path === "/admin") return coachApp();
   const [slug, sub] = path.slice(1).toLowerCase().split("/");
@@ -802,6 +819,42 @@ async function directoryPage() {
 }
 
 // ======================================================================
+// Booking form (the "Book your intro lesson" form on the coach page)
+// ======================================================================
+function setSubject(topic) {
+  const row = $(".ct-subject"), input = $("#ct-subject");
+  if (!row || !input) return;
+  input.value = topic; row.hidden = !topic; $("b", row).textContent = topic;
+}
+let barWatch = null;
+/** Sends the booking form to Netlify Forms, and hides the phone booking bar while the form is on screen. */
+function wireContact(firstName, slug) {
+  const cf = $("#contact-form");
+  if (!cf || cf.dataset.wired) return;
+  cf.dataset.wired = "1";
+  $("[data-clear-subject]", cf).onclick = () => setSubject("");
+  handleForm(cf, async (f) => {
+    if (f["bot-field"]) return;
+    const contact = String(f.contact || "").trim();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
+    const isPhone = /^1?\d{10}$/.test(contact.replace(/\D/g, "")) && !/@/.test(contact);
+    if (!f.name) throw new Error("Add your name.");
+    if (!isEmail && !isPhone) throw new Error("Add a phone number or email so " + firstName + " can reach you.");
+    if (!f.goal) throw new Error("Add your goal.");
+    if (!f.preferred) throw new Error("Add the time and location you'd like.");
+    const topic = String(f.subject || "").trim();
+    await notify("contact", { subject: topic ? `Website inquiry: ${topic}` : "Website inquiry", topic, name: f.name, email: isEmail ? contact : "", phone: isPhone ? contact : "", goal: f.goal, preferred: f.preferred,
+      message: `${topic ? `Subject: ${topic}\n` : ""}Goal: ${f.goal}\nPreferred time and location: ${f.preferred}`, page: slug });
+    cf.reset(); setSubject(""); $(".err", cf).textContent = ""; toast(`Sent! ${firstName} will get back to you soon.`);
+  });
+  barWatch?.disconnect();
+  if (typeof IntersectionObserver === "function") {
+    barWatch = new IntersectionObserver(([en]) => document.body.classList.toggle("bar-off", en.isIntersecting), { threshold: 0.15 });
+    barWatch.observe(cf);
+  }
+}
+
+// ======================================================================
 // Public coach page + client area
 // ======================================================================
 async function coachPage(slug, sub = "") {
@@ -809,10 +862,16 @@ async function coachPage(slug, sub = "") {
   let token = store.get(tokenKey);
   let pub, me = null;
 
-  app.innerHTML = `<div class="wrap"><p class="muted" style="margin-top:40px">Loading…</p></div>`;
+  const staticPage = keepStatic && !sub; keepStatic = false;
+  if (!staticPage) app.innerHTML = `<div class="wrap"><p class="muted" style="margin-top:40px">Loading…</p></div>`;
   const offerToken = new URLSearchParams(location.search).get("offer") || store.get("offer:" + slug) || "";
   try { pub = await api("GET", `/c/${slug}${offerToken ? "?offer=" + encodeURIComponent(offerToken) : ""}`); }
   catch (e) {
+    // Couldn't load live data: leave the pre-rendered page up and keep its form and jump links working.
+    if (staticPage) {
+      app.onclick = (ev) => { const b = ev.target.closest('[data-act="go"]'); if (b) { ev.preventDefault(); goTo(b.dataset.to); } };
+      return wireContact("Connor", slug);
+    }
     app.innerHTML = `<div class="wrap auth"><div class="card"><h2>Page not found</h2><p class="muted">There's no coach at this address.</p><a href="/">Go home</a></div></div>`;
     return;
   }
@@ -830,7 +889,7 @@ async function coachPage(slug, sub = "") {
   const telHref = phoneDigits ? `tel:+1${phoneDigits}` : "";
   const smsHref = phoneDigits ? `sms:+1${phoneDigits}` : "";
   /** Text link with the message already typed in (falls back to the contact section with no phone). */
-  const textTo = (msg) => phoneDigits ? `sms:+1${phoneDigits}?&body=${encodeURIComponent(msg)}` : "#contact";
+  const textTo = (msg) => phoneDigits ? `sms:+1${phoneDigits}?&body=${encodeURIComponent(msg)}` : "#book";
   const mailHref = coach.contactEmail ? `mailto:${coach.contactEmail}` : "";
   /** Phones open a text with the message typed in; computers go to the contact form with the subject filled in. */
   const askBtn = (topic, msg, label, cls, style = "") =>
@@ -910,31 +969,33 @@ async function coachPage(slug, sub = "") {
     const P = S?.photos || {};
     const lede = S?.subhead || `Private lessons, small groups and corporate training${coach.location ? ` in ${coach.location}` : ""}. Buy a package, book online and reschedule anytime.`;
     const introLabel = intro ? `Book a ${money(intro.priceCents)} Intro Lesson` : "See packages & pricing";
+    const introTo = intro ? "book" : "packages"; // the intro CTA goes straight to the booking form
+    /** A jump link: a real #anchor (works before the page's script loads) that scrolls smoothly once it has. */
+    const jump = (to, label, cls = "") => `<a ${cls ? `class="${cls}" ` : ""}href="#${to}" data-act="go" data-to="${to}">${label}</a>`;
     const payNames = payMethods.map((m) => m[0] === "card" ? "card" : m[1]);
     const payList = payNames.length === 2 ? payNames.join(" or ") : payNames.join(", ").replace(/, ([^,]+)$/, ", or $1");
-    const fee = S?.inHome?.travelFee;
     const google = S?.googleRating ? (S.googleReviewsUrl
       ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener"><span class="star">★</span> ${esc(S.googleRating)} on Google</a>`
       : `<span><span class="star">★</span> ${esc(S.googleRating)} on Google</span>`) : "";
     const ph = (src, pos, alt) => `<div class="ph has-img"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" style="object-position:${esc(pos || "50% 40%")}"></div>`;
 
-    app.innerHTML = `
+    const html = `
       <header class="top"><div class="wrap">
         <div class="head-left">
           <a class="brand" href="/${esc(slug)}">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></a>
         </div>
         <nav class="nav-links" aria-label="Sections">
-          ${S ? `<a data-act="go" data-to="sessions">Sessions</a><a data-act="go" data-to="reviews">Reviews</a>` : ""}
-          <a data-act="go" data-to="packages">Pricing</a>
-          ${coach.bio ? `<a data-act="go" data-to="about">About</a>` : ""}
-          ${S ? `<a data-act="go" data-to="faq">FAQ</a>` : ""}
-          <a data-act="go" data-to="contact">Contact</a>
+          ${S ? jump("sessions", "Sessions") + jump("reviews", "Reviews") : ""}
+          ${jump("packages", "Pricing")}
+          ${coach.bio ? jump("about", "About") : ""}
+          ${S ? jump("faq", "FAQ") : ""}
+          ${jump("book", "Book")}
         </nav>
         <div class="row" style="flex-wrap:nowrap;gap:8px">
           ${me ? `<span class="muted small hide-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px">${esc(me.client.name)}</span><button class="sm" data-act="logout">Sign out</button>`
                : `<button class="sm ghost" data-act="login">Sign in</button>`}
           ${smsHref ? `<a class="btn sm outline call-btn hide-sm" href="${smsHref}" aria-label="Text ${esc(coach.contactPhone)}">${ICON.text}Text</a>` : ""}
-          <button class="sm primary call-btn" data-act="${me && me.creditsRemaining ? "book" : "go"}" data-to="packages">${me && me.creditsRemaining ? "Book" : "Book now"}</button>
+          ${me && me.creditsRemaining ? `<button class="sm primary call-btn" data-act="book">Book</button>` : jump(introTo, "Book now", "btn sm primary call-btn")}
         </div>
       </div></header>
 
@@ -945,12 +1006,13 @@ async function coachPage(slug, sub = "") {
             <div>
               <div class="eyebrow">${esc(S?.eyebrow || coach.location || coach.name)}</div>
               <h1 class="display">${displayHeadline(coach.headline)}</h1>
+              ${S?.where ? `<p class="hero-where">${ICON.pin}<span>${esc(S.where)}</span></p>` : ""}
               <p class="lede">${esc(lede)}</p>
               ${S?.subhead2 ? `<p class="lede-2">${esc(S.subhead2)}</p>` : ""}
               <div class="hero-cta">
                 ${me && me.creditsRemaining ? `<button class="primary lg" data-act="book">Book your next lesson</button>`
-                  : `<button class="primary lg" data-act="go" data-to="packages">${esc(introLabel)}</button>`}
-                <button class="outline lg" data-act="go" data-to="contact">Text or Call ${esc(firstName)}</button>
+                  : jump(introTo, esc(introLabel), "btn primary lg")}
+                ${jump("book", "Text or Call " + esc(firstName), "btn outline lg")}
               </div>
               ${S?.personalLine ? `<div class="personal">${ICON.check}<span>${esc(S.personalLine)}</span><button class="sm outline" data-act="inquire">Inquire</button></div>` : ""}
             </div>
@@ -1019,16 +1081,20 @@ async function coachPage(slug, sub = "") {
           </div>
         </div></section>` : ""}
 
-        ${S?.testimonials?.length ? `
+        ${S?.testimonials?.length || S?.googleReviewsUrl ? `
         <section class="block-sec" id="reviews"><div class="wrap">
           <div class="sec-head"><div class="eyebrow">Reviews</div><h2>What people say</h2></div>
-          <div class="quotes">${S.testimonials.map((t) => `
+          <div class="quotes">${(S.testimonials || []).map((t) => `
             <figure class="card quote ${S.testimonials.length === 1 ? "feature" : ""}" style="margin:0">
               <div class="stars" aria-label="${t.stars} out of 5 stars">${"★".repeat(t.stars || 5)}</div>
               <blockquote>“${esc(t.quote)}”</blockquote>
               <figcaption><span class="av" aria-hidden="true">${esc(t.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2))}</span>
                 <span><b>${esc(t.name)}, ${esc(t.role)}</b>${esc([t.context, t.source].filter(Boolean).join(" · "))}</span></figcaption>
             </figure>`).join("")}</div>
+          ${S.googleReviewsUrl ? `<div class="g-reviews">
+            <div><b>Reviews on Google</b><span>Read what clients say, or leave your own review after a session with ${esc(firstName)}.</span></div>
+            <a class="btn outline" href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>
+          </div>` : ""}
         </div></section>` : ""}
 
         ${S?.levels ? `
@@ -1058,19 +1124,19 @@ async function coachPage(slug, sub = "") {
 
         <section class="block-sec" id="packages"><div class="wrap">
           <div class="sec-head"><div class="eyebrow">Packages & pricing</div><h2>${S ? "Start with an intro lesson" : "Simple, transparent pricing"}</h2>
-            <p>Every lesson is a private 60-minute session${S ? ` with ${esc(firstName)}` : ""}. ${S ? "Start with a $50 intro lesson, then build a package with " + esc(firstName) + "." : "Start with an intro, then save with a pack."}</p></div>
+            <p>Every lesson is a private 60-minute session${S ? ` with ${esc(firstName)}` : ""}. ${S ? "Start with a $50 intro lesson, then keep going with single lessons or save with a pack." : "Start with an intro, then save with a pack."}</p></div>
           <div class="grid pk">
             ${privatePkgs.filter((p) => p.firstTimeOnly).map((p) => pkgCard(p)).join("")}
             ${(S?.textPacks || []).map((k) => `<div class="card pkg">
-              <h3 style="margin:0">${k.lessons}-Lesson Package</h3>
-              ${k.price ? `<div class="price">${money(k.price * 100)}</div>` : `<div class="price save">Up to <span>20% off</span></div>`}
-              <div class="per">${k.lessons} private lessons${k.price ? ` · <b>${money(Math.round(k.price * 100 / k.lessons))} / lesson</b>` : " · <b>package pricing</b>"}</div>
+              <h3 style="margin:0">${esc(k.name)}</h3>
+              <div class="price">${money(k.price * 100)}</div>
+              <div class="per">${k.lessons} private lesson${k.lessons > 1 ? `s · <b>${money(Math.round(k.price * 100 / k.lessons))} / lesson</b>` : " · 60 minutes"}</div>
               <p class="desc" style="margin:6px 0 0">${esc(k.text)}</p>
-              ${askBtn(`${k.lessons}-lesson package`, `Hi ${firstName}, I'm interested in the ${k.lessons}-lesson package.`, "Get this package", "outline block", "margin-top:8px")}
+              ${askBtn(k.name, `Hi ${firstName}, I'm interested in the ${k.name}.`, k.lessons > 1 ? "Get this pack" : "Book a single lesson", "outline block", "margin-top:8px")}
             </div>`).join("")}
             ${!S ? privatePkgs.filter((p) => !p.firstTimeOnly).map((p) => pkgCard(p)).join("") : ""}
           </div>
-          ${S ? `<p class="pk-note">Book your intro lesson online. Packages, groups, in-home, and corporate training are set up directly with ${esc(firstName)}: send a message below or call or text <a href="${smsHref}">${esc(coach.contactPhone)}</a>.</p>` : ""}
+          ${S ? `<p class="pk-note">Book your intro lesson online. Lesson packs, groups, in-office and in-home training, and corporate events are set up directly with ${esc(firstName)}: send a message below or call or text <a href="${smsHref}">${esc(coach.contactPhone)}</a>.</p>` : ""}
           <div class="extras">
             ${S?.group ? `<div class="card" id="groups">
               <div class="eyebrow" style="margin:0">Small group</div>
@@ -1090,12 +1156,18 @@ async function coachPage(slug, sub = "") {
               <div class="price" style="font-size:26px">Custom quote</div>
               <p>${esc(S?.corporate?.text || "On-site or group sessions built around your team's schedule and goals. Every program is quoted to fit.")}</p>
               <button class="outline block" data-act="quote">Request a quote</button></div>
-            ${homeVenue ? `<div class="card" id="in-home">
+            ${S?.inHome ? `<div class="card" id="in-home">
+              <div class="eyebrow" style="margin:0">On-site private training</div>
+              <h3 style="margin:0">In-Home / In-Office Training</h3>
+              <div class="price" style="font-size:26px">From ${money(S.inHome.fromPrice * 100)}</div>
+              <p>Private training at your office or home in ${esc(S.inHome.areas)}. Tell ${esc(firstName)} your address and the days that work for you.</p>
+              ${askBtn("In-home / in-office training", `Hi ${firstName}, I'm interested in on-site training at my office or home. I'm in ___ and I'm free on ___.`, "Set up on-site training", "outline block")}</div>`
+            : homeVenue ? `<div class="card" id="in-home">
               <div class="eyebrow" style="margin:0">In-home private training</div>
-              <h3 style="margin:0">${esc(S?.inHome?.areas || coach.location || "Train at your place")}</h3>
-              <div class="price" style="font-size:26px">${S ? "Text for pricing" : `${single ? money(single.priceCents) : "Session rate"} <small>/ person${fee ? ` + ${money(fee * 100)} travel fee` : " + travel fee"}</small>`}</div>
+              <h3 style="margin:0">${esc(coach.location || "Train at your place")}</h3>
+              <div class="price" style="font-size:26px">${single ? money(single.priceCents) : "Session rate"} <small>/ person + travel fee</small></div>
               <p>Private training at your home, priced per person plus a flat travel fee per visit. Tell ${esc(firstName)} your area and the days that work for you.</p>
-              ${S ? askBtn("In-home training", `Hi ${firstName}, I'm interested in in-home training. I'm in ___ and I'm free on ___.`, "Set up in-home training", "outline block") : `<button class="outline block" data-act="home-msg">Set up in-home training</button>`}</div>` : ""}
+              <button class="outline block" data-act="home-msg">Set up in-home training</button></div>` : ""}
           </div>
           <div class="paystrip">${ICON.card}<span>${canPay ? `<b>Pay with ${esc(payList)}.</b> No account needed. ` : "<b>Online payment isn't set up yet.</b> "}Book online ${coach.minNoticeHours} hour${coach.minNoticeHours === 1 ? "" : "s"} to ${coach.maxDaysAhead} days ahead. Reschedule or cancel up to ${coach.cancelWindowHours} hours before a session and it goes right back on your balance.</span></div>
         </div></section>
@@ -1115,19 +1187,19 @@ async function coachPage(slug, sub = "") {
           </div>
         </div></section>` : ""}
 
-        <section class="block-sec stone" id="contact"><div class="wrap">
+        ${S?.faq ? `
+        <section class="block-sec" id="faq"><div class="wrap">
+          <div class="sec-head"><div class="eyebrow">FAQ</div><h2>Quick answers</h2></div>
+          <div class="faq">${S.faq.map(([q, a], i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+        </div></section>` : ""}
+
+        <section class="block-sec stone" id="book"><div class="wrap">
           <div class="intake">
             <div class="side">
-              <div class="eyebrow">Get started</div>
-              <h2>Tell ${esc(firstName)} about your goals</h2>
-              <p>Takes 30 seconds. ${esc(firstName)} replies personally, usually the same day.</p>
-              ${phoneDigits ? `<a class="big-num" href="${smsHref}">${esc(coach.contactPhone)}</a>
-              <div class="row" style="gap:8px">
-                <a class="btn gold" href="${smsHref}">${ICON.text}Text ${esc(firstName)}</a>
-                <a class="btn outline" href="${telHref}">${ICON.phone}Call</a>
-              </div>` : ""}
-              ${coach.contactEmail ? `<a class="btn outline" href="${esc(mailHref)}" style="align-self:flex-start">${ICON.mail}Email ${esc(firstName)}</a>
-              <a href="${esc(mailHref)}" style="color:#CFCAC0;font-size:14px;word-break:break-all;margin-top:-6px">${esc(coach.contactEmail)}</a>` : ""}
+              <div class="eyebrow">${intro ? "Book your intro" : "Get started"}</div>
+              <h2>${intro ? `Book your ${money(intro.priceCents)} intro lesson` : `Tell ${esc(firstName)} about your goals`}</h2>
+              <p>Takes 30 seconds. ${esc(firstName)} replies personally, usually the same day, to set your time.</p>
+              ${S?.hours ? `<p class="hours"><b>Hours:</b> ${esc(S.hours)}</p>` : ""}
             </div>
             <form id="contact-form" novalidate>
               <div class="ct-subject" hidden><span>Subject: <b></b></span><button type="button" class="sm ghost" data-clear-subject aria-label="Clear subject">Clear</button></div>
@@ -1136,54 +1208,47 @@ async function coachPage(slug, sub = "") {
                 <div class="field"><label for="ct-name">Name</label><input id="ct-name" name="name" required autocomplete="name"></div>
                 <div class="field"><label for="ct-contact">Phone or email</label><input id="ct-contact" name="contact" required autocomplete="email" inputmode="email"></div>
               </div>
-              <div class="field" role="radiogroup" aria-labelledby="ct-exp-l"><label id="ct-exp-l">Experience level</label>
-                <div class="seg">${(S?.experienceLevels || ["Complete Beginner", "Some Experience", "Competitive Athlete"]).map((x) =>
-                  `<label><input type="radio" name="experience" value="${esc(x)}" required><span>${esc(x)}</span></label>`).join("")}</div></div>
-              <div class="field"><label for="ct-msg">Goal, preferred location, and time</label>
-                <textarea id="ct-msg" name="goal" required placeholder="For example: get in shape and learn to box. 6 to 9 AM at Fortis MMA, Iron MMA, or at home."></textarea></div>
+              <div class="field"><label for="ct-msg">Your goal</label>
+                <input id="ct-msg" name="goal" required placeholder="Get in shape, learn to box, train for a fight"></div>
+              <div class="field"><label for="ct-pref">Preferred time and location</label>
+                <input id="ct-pref" name="preferred" required placeholder="Weekday mornings at Fortis MMA, or at my office"></div>
               <input name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-              <button class="primary lg block" type="submit">Send to ${esc(firstName)}</button><p class="err" role="status"></p>
+              <button class="primary lg block" type="submit">${intro ? `Request my ${money(intro.priceCents)} intro lesson` : `Send to ${esc(firstName)}`}</button><p class="err" role="status"></p>
+              ${intro && canPay ? `<p class="form-alt">Rather pay and pick your time now? ${jump("packages", "Book the intro online")}.</p>` : ""}
             </form>
+            <div class="side more">
+              ${phoneDigits ? `<a class="big-num" href="${smsHref}">${esc(coach.contactPhone)}</a>
+              <div class="row" style="gap:8px">
+                <a class="btn gold" href="${smsHref}">${ICON.text}Text ${esc(firstName)}</a>
+                <a class="btn outline" href="${telHref}">${ICON.phone}Call</a>
+              </div>` : ""}
+              ${coach.contactEmail ? `<a class="btn outline" href="${esc(mailHref)}" style="align-self:flex-start">${ICON.mail}Email ${esc(firstName)}</a>
+              <a href="${esc(mailHref)}" style="color:#CFCAC0;font-size:14px;word-break:break-all;margin-top:-6px">${esc(coach.contactEmail)}</a>` : ""}
+            </div>
           </div>
         </div></section>
-
-        ${S?.faq ? `
-        <section class="block-sec" id="faq"><div class="wrap">
-          <div class="sec-head"><div class="eyebrow">FAQ</div><h2>Quick answers</h2></div>
-          <div class="faq">${S.faq.map(([q, a], i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
-        </div></section>` : ""}
       </main>
-      <footer><div class="wrap row spread">
+      <footer><div class="wrap">
+        ${S?.pages ? `<nav class="foot-links" aria-label="Training locations and programs">${S.pages.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}${S.googleReviewsUrl ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>` : ""}</nav>` : ""}
+        <div class="row spread">
         <span class="brand" style="font-size:16px">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></span>
         <span class="foot-contact">
           ${coach.contactEmail ? `<a href="${esc(mailHref)}">${esc(coach.contactEmail)}</a>` : ""}
           ${coach.contactPhone ? `<span>Call or text <a href="${telHref}">${esc(coach.contactPhone)}</a></span>` : ""}
           <span>© ${new Date().getFullYear()} · <a href="/${esc(slug)}/privacy">Privacy</a> · <a href="/${esc(slug)}/terms">Terms</a> · <a href="/admin">Coach sign in</a></span>
         </span>
+        </div>
       </div></footer>
       <div class="mobile-bar">
-        ${me && me.creditsRemaining ? `<button class="btn primary" data-act="book">Book a lesson</button>` : `<button class="btn primary" data-act="go" data-to="packages">${intro ? `Book ${money(intro.priceCents)} Intro` : "See pricing"}</button>`}
-        ${smsHref ? `<a class="btn gold" href="${smsHref}">${ICON.text}Text ${esc(firstName)}</a>` : `<button class="btn outline" data-act="go" data-to="contact">Contact</button>`}
+        ${me && me.creditsRemaining ? `<button class="btn primary" data-act="book">Book a lesson</button>` : jump(introTo, intro ? `${money(intro.priceCents)} Intro Lesson` : "See pricing", "btn primary")}
+        ${smsHref ? `<a class="btn gold" href="${smsHref}">${ICON.text}Text ${esc(firstName)}</a>` : jump("book", "Contact", "btn outline")}
       </div>`;
+    // First load of the pre-rendered home page: if live data draws the exact same page, leave it untouched (no flicker).
+    const fresh = document.createElement("template"); fresh.innerHTML = html;
+    if (fresh.innerHTML.trim() !== app.innerHTML.trim()) app.innerHTML = html;
     document.body.classList.add("has-bar");
-    const cf = $("#contact-form");
-    if (cf) $("[data-clear-subject]", cf).onclick = () => setSubject("");
-    if (cf) handleForm(cf, async (f) => {
-      if (f["bot-field"]) return;
-      const contact = String(f.contact || "").trim();
-      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact);
-      const isPhone = /^1?\d{10}$/.test(contact.replace(/\D/g, "")) && !/@/.test(contact);
-      if (!f.name) throw new Error("Add your name.");
-      if (!isEmail && !isPhone) throw new Error("Add a phone number or email so " + firstName + " can reach you.");
-      if (!f.experience) throw new Error("Pick your experience level.");
-      if (!f.goal) throw new Error("Add your goal and preferred location or time.");
-      const topic = String(f.subject || "").trim();
-      await notify("contact", { subject: topic ? `Website inquiry: ${topic}` : "Website inquiry", topic, name: f.name, email: isEmail ? contact : "", phone: isPhone ? contact : "", experience: f.experience, goal: f.goal,
-        message: `${topic ? `Subject: ${topic}\n` : ""}Experience: ${f.experience}\nGoal, location, and time: ${f.goal}`, page: slug });
-      cf.reset(); setSubject(""); $(".err", cf).textContent = ""; toast(`Sent! ${firstName} will get back to you soon.`);
-    });
+    wireContact(firstName, slug);
   }
-
 
   app.onclick = async (e) => {
     const b = e.target.closest("[data-act]"); if (!b) return;
@@ -1201,7 +1266,7 @@ async function coachPage(slug, sub = "") {
     if (act === "quote") return quoteSheet();
     if (act === "home-msg") return messageAbout("In-home training");
     if (act === "inquire") return messageAbout("");
-    if (act === "go") return goTo(b.dataset.to);
+    if (act === "go") { e.preventDefault(); return goTo(b.dataset.to); }
     if (act === "ask") {
       if (!isDesktop() && b.getAttribute("href")?.startsWith("sms:")) return; // phones: open the text
       e.preventDefault(); return messageAbout(b.dataset.topic || "");
@@ -1335,13 +1400,8 @@ async function coachPage(slug, sub = "") {
 
   function messageAbout(topic) {
     if (topic) setSubject(topic);
-    goTo("contact");
+    goTo("book");
     setTimeout(() => $("#ct-name")?.focus({ preventScroll: true }), 600);
-  }
-  function setSubject(topic) {
-    const row = $(".ct-subject"), input = $("#ct-subject");
-    if (!row || !input) return;
-    input.value = topic; row.hidden = !topic; $("b", row).textContent = topic;
   }
 
   /** Privacy policy and terms, filled in from the coach's settings. */

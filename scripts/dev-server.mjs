@@ -1,12 +1,15 @@
-// Minimal local server without the Netlify CLI: serves public/ and sends /api/* to the function.
+// Minimal local server without the Netlify CLI: serves the site and sends /api/* to the function.
+// Serves dist/ (the built site, with pre-rendered pages) after `npm run build`, otherwise public/ as it is.
 // Usage: COACH_DB_URL=postgres://... PAYMENTS_MODE=fake node scripts/dev-server.mjs
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 
 const { default: handler } = await import("../netlify/functions/api.mts");
-const root = new URL("../public/", import.meta.url).pathname;
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json" };
+const root = new URL(existsSync(new URL("../dist/index.html", import.meta.url)) ? "../dist/" : "../public/", import.meta.url).pathname;
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json",
+  ".jpg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml" };
 const port = Number(process.env.PORT || 8888);
 
 createServer(async (req, res) => {
@@ -19,7 +22,9 @@ createServer(async (req, res) => {
     res.writeHead(r.status, Object.fromEntries(r.headers));
     return res.end(Buffer.from(await r.arrayBuffer()));
   }
-  const file = normalize(join(root, url.pathname));
+  // A folder with its own index.html (the landing pages) is served as that page.
+  const folder = url.pathname !== "/" && !extname(url.pathname) && existsSync(join(root, url.pathname, "index.html"));
+  const file = normalize(join(root, url.pathname, folder ? "index.html" : ""));
   try {
     if (!file.startsWith(root) || !extname(file)) throw 0;
     res.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream" });

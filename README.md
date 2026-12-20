@@ -8,7 +8,7 @@ Built for one coach first, with multiple coaches supported from day one: each co
 
 Live at **https://simmonsperformancecoaching.netlify.app** (Netlify project `simmonsperformancecoaching`, deploys on every push to `main`).
 
-1. **Deploy on Netlify** from this repo. The build command (`node scripts/stamp-site-url.mjs`) fills in the site address for link previews, search info and the sitemap. Netlify Database is set up and every migration runs on deploy.
+1. **Deploy on Netlify** from this repo. The build command (`node scripts/build.mjs`) builds the finished site into `dist/`: it pre-renders the home page so search engines and AI crawlers get the full copy without running scripts, writes the search info (JSON-LD), the four local landing pages, `/llms.txt` and the sitemap, and fills in the site address. Netlify Database is set up and every migration runs on deploy.
 2. **Create your coach account first** at `/admin`, using page address `simmons`. The very first account is filled in automatically from `src/defaults.ts`: name, headline, bio, credentials, Dallas location and training spots, contact email and phone, Zelle and Cash App, 12-hour cancel window, weekly hours (Mon–Fri 3–8 PM, Sat 9 AM–2 PM) and the packages (12-pack, 8-pack, single, $50 intro lesson for new clients, small groups). Change anything in Settings.
 3. **Turn on email**, the same setup as the Fortis MMA site (Netlify Forms):
    - In Netlify, open **Forms** and enable form detection, then redeploy once so the forms are picked up.
@@ -23,6 +23,11 @@ Live at **https://simmonsperformancecoaching.netlify.app** (Netlify project `sim
    - In Netlify: **Site configuration → Environment variables**, add `STRIPE_SECRET_KEY` = that key (`rk_live_...`), then redeploy. *(Done: the restricted key is set for production functions.)*
    - Recommended, so a payment still counts if the client closes the tab before coming back: in Stripe, go to **Developers → Webhooks → Add endpoint** `https://simmonsperformancecoaching.netlify.app/api/stripe/webhook` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Then add its signing secret in Netlify as `STRIPE_WEBHOOK_SECRET` (`whsec_...`).
    - Card money goes straight to your own Stripe balance and pays out on your normal Stripe schedule. Stripe Connect and holding funds aren't used for this.
+
+### Search pages and content
+- The home page copy, FAQ, prices shown on cards and footer links are in `SITE_CONTENT` near the top of the script in `public/index.html`. The FAQ there is also what goes into the search info, so the two always match.
+- `scripts/site-data.mjs` holds the verified business facts, the service price list, the copy for the four local landing pages (`/downtown-dallas-mma-boxing/`, `/richardson-private-mma-training/`, `/in-office-corporate-wellness-dallas/`, `/beginner-mma-fitness-dallas/`), and `HOME_SNAPSHOT`, a copy of what Settings holds today (headline, bio, contact, intro lesson). If you change those in Settings, update `HOME_SNAPSHOT` to match so the pre-rendered page and the live page say the same thing.
+- `npm run build` stops with an error if a page is missing its copy or FAQ, or if the output contains the old email address, the word "practice", or a certification claim.
 
 ### Pages
 - `/<slug>`: the coach page. `/<slug>/privacy` and `/<slug>/terms`: privacy policy and terms (drafts written from how the site works; review them).
@@ -119,6 +124,7 @@ Set `COACH_SIGNUP_CODE` in Netlify env vars and share it. Each coach signs up at
 npm install
 # any Postgres with the migration applied:
 psql "$DB" -f netlify/database/migrations/20261105000000_init.sql
+npm run build                                                        # optional: serve the built site (dist/) with pre-rendered pages
 COACH_DB_URL="$DB" PAYMENTS_MODE=fake node scripts/dev-server.mjs   # http://localhost:8888
 COACH_DB_URL="$DB" PAYMENTS_MODE=fake npm test                      # wipes the database's tables
 ```
