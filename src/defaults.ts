@@ -6,13 +6,13 @@ export const STARTER_PACKAGES: [name: string, description: string, lessons: numb
   ["12-Lesson Pack", "Twelve private lessons.", 12, 120000, "private", 1, 1, 30],
   ["8-Lesson Pack", "Eight private lessons.", 8, 88000, "private", 1, 1, 20],
   ["Single Lesson", "One 60-minute private lesson.", 1, 12500, "private", 1, 1, 10],
-  ["Intro Lesson", "Your first 60-minute private lesson with Connor.", 1, 5000, "private", 1, 1, 5, true],
+  ["Intro Lesson", "Your first private lesson with Connor: a 30-minute 1-on-1 session.", 1, 5000, "private", 1, 1, 5, true],
   ["Small Group Lesson", "Bring your crew: one lesson for a group of 3 or more. Price is per person.", 1, 5000, "group", 3, 10, 40],
 ];
 
 export const FIRST_COACH_SETUP = {
   person_name: "Connor Simmons",
-  headline: "Private MMA, striking, and grappling coaching in Dallas.",
+  headline: "Private strength, striking, grappling & MMA coaching in Dallas.",
   bio: "I've competed in over 200 grappling matches, fought professional Muay Thai in Thailand, and hold a 3-1 MMA record. I still compete at 146 lb, coach at Fortis MMA in Downtown Dallas, and train at Iron MMA in Richardson.",
   location: "Dallas, TX",
   venues: "Fortis MMA (Downtown Dallas) · Iron MMA (Richardson) · In-home training",
