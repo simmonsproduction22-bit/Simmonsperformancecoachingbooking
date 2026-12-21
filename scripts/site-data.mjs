@@ -31,7 +31,8 @@ export const TRACKS = [
 // listed price. Corporate wellness is always quoted, so it never has one.
 export const SERVICES = [
   { name: "30-Minute Intro Lesson", price: 50, note: "new clients only", text: "A 30-minute 1-on-1 session with Connor for new clients." },
-  { name: "1-on-1 Private Training", price: [100, 115], unit: "lesson", note: "per 60-minute lesson", text: "60-minute private sessions. The rate depends on single sessions vs. lesson packages." },
+  { name: "Single Private Lesson", price: 125, note: "one 60-minute lesson", text: "One 60-minute private session." },
+  { name: "Private Lesson Packages", price: [100, 115], unit: "lesson", note: "per 60-minute lesson", text: "60-minute private sessions. The per-lesson rate depends on the package." },
   { name: "Small Group Training (3+ people)", price: 50, unit: "person", note: "per person", text: "Three or more people training together. Priced per person." },
   { name: "In-Office / In-Home Training", price: null, quote: "Ask Connor", text: "Private training at your office or home in Downtown Dallas or Richardson." },
   { name: "Corporate Wellness & Team Events", price: null, quote: "Custom quote", text: "Sessions for teams, in your office or at the gym. Every event is quoted to fit the group." },
@@ -105,7 +106,7 @@ export const LANDING_PAGES = [
     gallery: [PHOTO.floor, PHOTO.mitts, PHOTO.drill],
     serviceType: "Private MMA and boxing lessons",
     area: ["Downtown Dallas, TX"],
-    services: ["30-Minute Intro Lesson", "1-on-1 Private Training", "Small Group Training (3+ people)"],
+    services: ["30-Minute Intro Lesson", "Single Private Lesson", "Private Lesson Packages", "Small Group Training (3+ people)"],
     sections: [
       { h2: "Train at Fortis MMA, 301 Texas St", p: [
         "Private lessons take place at Fortis MMA in Downtown Dallas. Regular sessions are 60 minutes, 1-on-1 with Connor, and built around your level and your goals. New clients start with a $50, 30-minute intro lesson.",
@@ -135,7 +136,7 @@ export const LANDING_PAGES = [
     gallery: [PHOTO.cage, PHOTO.striking, PHOTO.mitts2],
     serviceType: "Private MMA, striking and grappling coaching",
     area: ["Richardson, TX"],
-    services: ["30-Minute Intro Lesson", "1-on-1 Private Training", "Small Group Training (3+ people)", "In-Office / In-Home Training"],
+    services: ["30-Minute Intro Lesson", "Single Private Lesson", "Private Lesson Packages", "Small Group Training (3+ people)", "In-Office / In-Home Training"],
     sections: [
       { h2: "Private coaching for Richardson", p: [
         "Connor coaches private sessions in Richardson by appointment, and brings on-site training to homes and offices in Richardson.",
@@ -195,7 +196,7 @@ export const LANDING_PAGES = [
     gallery: [PHOTO.mitts2, PHOTO.drill, PHOTO.floor],
     serviceType: "Beginner private MMA, boxing and fitness coaching",
     area: ["Downtown Dallas, TX", "Richardson, TX"],
-    services: ["30-Minute Intro Lesson", "1-on-1 Private Training", "Small Group Training (3+ people)", "In-Office / In-Home Training"],
+    services: ["30-Minute Intro Lesson", "Single Private Lesson", "Private Lesson Packages", "Small Group Training (3+ people)", "In-Office / In-Home Training"],
     sections: [
       { h2: "Built for your first day", p: [
         "Private lessons mean nothing is rushed. Every session is 1-on-1, so Connor sets the pace, intensity, and technique around you.",
@@ -210,7 +211,7 @@ export const LANDING_PAGES = [
         "Train at Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home. Sessions run Monday through Saturday, 6:00 AM to 8:00 PM.",
       ] },
       { h2: "After the intro", p: [
-        "1-on-1 private training is $100 to $115 per 60-minute lesson, depending on single sessions vs. lesson packages. Reschedule or cancel at least 12 hours ahead and the lesson goes back on your balance.",
+        "A single 60-minute private lesson is $125, and lesson packages are $100 to $115 per lesson, depending on the package. Reschedule or cancel at least 12 hours ahead and the lesson goes back on your balance.",
       ] },
     ],
     faq: ["Do I need any", "Do I have to fight", "How much is the intro", "What should I bring", "Where do we train", "Do you train teens"],

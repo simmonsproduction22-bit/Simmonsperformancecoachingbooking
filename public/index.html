@@ -346,14 +346,14 @@ details > summary::-webkit-details-marker { display: none; }
   .sec-cta .btn { width: 100%; }
 }
 /* Pricing: two cards, then short notes */
-.price-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; }
+.price-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .price-card { display: flex; flex-direction: column; gap: 8px; margin: 0 !important; }
 .price-card h3 { margin: 0; }
 .price-card p { margin: 0; color: var(--text-2); font-size: 15px; flex: 1; }
 .price-card .btn, .price-card button { margin-top: 8px; }
 .price-card.intro { border: 2px solid var(--accent); }
 .price-card .linkish { background: none; border: 0; box-shadow: none; padding: 0; min-height: 44px; color: var(--accent-text); text-decoration: underline; font-weight: 700; font-size: 14px; margin-top: 0; }
-.price-notes { list-style: none; margin: 16px 0 0; padding: 0; max-width: 860px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.price-notes { list-style: none; margin: 16px 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
 .price-notes li { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 16px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--border); }
 .price-notes li:first-child { border-top: 0; }
 .price-notes b { display: block; }
@@ -582,6 +582,8 @@ const SITE_CONTENT = {
     hours: "Monday to Saturday, 6:00 AM to 8:00 PM",
     subhead: "You don't have to fight to train here. Pick strength, striking, grappling, or full MMA.",
     subhead2: "1-on-1 coaching with Connor Simmons, built around your goals. Connor coaches everyone from complete beginners to former UFC and NFL athletes.",
+    // The bar under the hero. Shown once on the page.
+    credentials: ["3-1 MMA Record", "200+ Grappling Matches", "Pro Muay Thai in Thailand", "Coach at Fortis MMA (Dallas)"],
     googleRating: "5.0",
     googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
@@ -619,7 +621,8 @@ const SITE_CONTENT = {
     // Corporate wellness never shows a price: every event is quoted.
     pricing: {
       intro: { title: "30-Minute Intro Lesson", note: "New clients only", text: "A 30-minute 1-on-1 session with Connor, built around what you want to train." },
-      lessons: { title: "1-on-1 Private Training", price: "$100–$115", unit: "/ lesson", text: "60-minute private sessions. The rate depends on single sessions vs. lesson packages." },
+      single: { title: "Single Lesson", price: "$125", text: "One 60-minute private session." },
+      lessons: { title: "Lesson Packages", price: "$100–$115", unit: "/ lesson", text: "60-minute private sessions. The per-lesson rate depends on the package." },
       extras: [
         { title: "Small Group", detail: "3 or more people training together", price: "$50 / person", label: "Set up a group", msg: "I'd like to set up a small group lesson for ___ people." },
         { title: "In-Office / In-Home Training", detail: "Downtown Dallas & Richardson", price: "", label: "Ask about on-site", msg: "I'm interested in training at my office or home. I'm in ___ and I'm free on ___." },
@@ -646,7 +649,7 @@ const SITE_CONTENT = {
       ["Do I have to fight or spar?", "No. Strength and conditioning clients train for general fitness, weight loss, and strength, with no fighting or sparring required. Striking, grappling, and MMA are taught step by step, and sparring is never required."],
       ["What can I train?", "Four tracks: strength and conditioning, striking (boxing, Muay Thai, and kickboxing), grappling (Jiu-Jitsu and wrestling), or full MMA, which combines all three. Pick one or mix them."],
       ["How much is the intro lesson and what happens in it?", "The intro lesson is $50 for new clients. It is a 30-minute 1-on-1 session with Connor, built around the track you want to train."],
-      ["How much are private lessons after the intro?", "1-on-1 private training is $100 to $115 per 60-minute lesson, depending on single sessions vs. lesson packages. Small group training for three or more people is $50 per person."],
+      ["How much are private lessons after the intro?", "A single 60-minute private lesson is $125. Lesson packages are $100 to $115 per lesson, depending on the package. Small group training for three or more people is $50 per person."],
       ["Where do we train?", "At Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home."],
       ["Can you come to my office or home in Downtown Dallas or Richardson?", "Yes. Connor brings private training to offices and homes in Downtown Dallas and Richardson. Send your address and the days that work for you."],
       ["What should I bring to my first lesson?", "Athletic clothes, water, and an open mind. Gloves and hand wraps are provided."],
@@ -1076,6 +1079,13 @@ async function coachPage(slug, sub = "") {
           </div>
         </div></section>
 
+        ${S?.credentials ? `
+        <section class="cred-strip" aria-label="Connor's background"><div class="wrap">
+          <ul>${S.credentials.map((c) => `<li>${esc(c)}</li>`).join("")}${S.googleRating ? `<li class="star">${S.googleReviewsUrl
+            ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener"><span class="star">★</span> ${esc(S.googleRating)} on Google</a>`
+            : `<span><span class="star">★</span> ${esc(S.googleRating)} on Google</span>`}</li>` : ""}</ul>
+        </div></section>` : ""}
+
         <div class="wrap">
         ${me ? `
         <section class="section">
@@ -1136,10 +1146,16 @@ async function coachPage(slug, sub = "") {
               ${intro && canPay ? `<button class="linkish" data-act="buy" data-id="${intro.id}">Or pay and pick a time online</button>` : ""}
             </div>
             <div class="card price-card">
+              <h3>${esc(S.pricing.single.title)}</h3>
+              <div class="price">${esc(S.pricing.single.price)}</div>
+              <p>${esc(S.pricing.single.text)}</p>
+              ${askBtn(S.pricing.single.title, `Hi ${firstName}, I'd like to book a single private lesson.`, "Book a single lesson", "outline block")}
+            </div>
+            <div class="card price-card">
               <h3>${esc(S.pricing.lessons.title)}</h3>
               <div class="price">${esc(S.pricing.lessons.price)} <small>${esc(S.pricing.lessons.unit)}</small></div>
               <p>${esc(S.pricing.lessons.text)}</p>
-              ${askBtn(S.pricing.lessons.title, `Hi ${firstName}, I'm interested in 1-on-1 private training.`, "Ask about lessons", "outline block")}
+              ${askBtn(S.pricing.lessons.title, `Hi ${firstName}, I'm interested in a lesson package.`, "Ask about packages", "outline block")}
             </div>
           </div>
           <ul class="price-notes">${S.pricing.extras.map((x) => `
@@ -1261,7 +1277,7 @@ async function coachPage(slug, sub = "") {
         </div>
       </div></footer>
       <div class="mobile-bar">
-        ${cta(`Book ${introPrice} Intro`, "primary")}
+        ${cta(`${introPrice} Intro · 30 min`, "primary")}
         ${smsHref ? `<a class="btn gold" href="${smsHref}">${ICON.text}Text ${esc(firstName)}</a>` : jump("book", "Contact", "btn outline")}
       </div>`;
     // First load of the pre-rendered home page: if live data draws the exact same page, leave it untouched (no flicker).

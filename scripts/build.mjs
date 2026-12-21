@@ -67,7 +67,7 @@ const description = source.match(/<meta name="description" content="([^"]*)"/)[1
 const business = {
   "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business,
   name: BUSINESS.name, url: `${SITE}/`, image: `${SITE}/og.jpg`, logo: `${SITE}/apple-touch-icon.png`, description,
-  email: BUSINESS.email, telephone: "+1-469-307-6899", priceRange: "$50-$115",
+  email: BUSINESS.email, telephone: "+1-469-307-6899", priceRange: "$50-$125",
   address, location: { "@type": "Place", name: BUSINESS.gym, address },
   areaServed: areaServed(BUSINESS.areas),
   openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: BUSINESS.hours.days, opens: BUSINESS.hours.opens, closes: BUSINESS.hours.closes }],
@@ -222,7 +222,7 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
     <span class="foot-contact"><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a><span>Call or text <a href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a></span><span>© ${new Date().getFullYear()} · <a href="/connor-simmons/privacy">Privacy</a> · <a href="/connor-simmons/terms">Terms</a></span></span>
   </div>
 </div></footer>
-<div class="mobile-bar"><a class="btn primary" href="/#book">Book $50 Intro</a><a class="btn gold" href="sms:${BUSINESS.phoneE164}">Text Connor</a></div>
+<div class="mobile-bar"><a class="btn primary" href="/#book">$50 Intro · 30 min</a><a class="btn gold" href="sms:${BUSINESS.phoneE164}">Text Connor</a></div>
 </body>
 </html>
 `;
@@ -290,7 +290,7 @@ const need = (file, text, ...parts) => { for (const part of parts) if (!text.inc
 const built = {};
 for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml|css)$/.test(f))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
 const home = built["index.html"];
-need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$100–$115", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', ...TRACKS.map(([t]) => esc(t)));
+need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100–$115", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', ...TRACKS.map(([t]) => esc(t)));
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));
 for (const p of LANDING_PAGES) need(`${p.slug}/index.html`, built[`${p.slug}/index.html`], "<h1", esc(p.h1[1]), '"FAQPage"', 'href="/#book"', BUSINESS.phone);
 for (const p of LANDING_PAGES) need("sitemap.xml", built["sitemap.xml"], `${SITE}/${p.slug}/`);
@@ -304,7 +304,7 @@ for (const [file, text] of Object.entries(built)) {
 // Things that must be gone: sign-in links, old prices, a 60-minute intro, any price beside corporate wellness.
 for (const [file, text] of Object.entries(built).filter(([f]) => f.endsWith("index.html"))) {
   const page = file === "index.html" ? text.slice(0, text.indexOf("<script>\n\"use strict\"")) : text; // rendered HTML, not the app's script
-  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", /\$(125|880|1,200|150)\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i]]) {
+  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", /\$(880|1,200|150)\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i]]) {
     if (re.test(page)) problems.push(`${file}: still shows ${label}`);
   }
   // Every local link and image must exist in dist/ (or be a page the app serves).
