@@ -27,7 +27,9 @@ Live at **https://simmonsperformancecoaching.netlify.app** (Netlify project `sim
 ### Search pages and content
 - The home page copy, FAQ, prices shown on cards and footer links are in `SITE_CONTENT` near the top of the script in `public/index.html`. The FAQ there is also what goes into the search info, so the two always match.
 - `scripts/site-data.mjs` holds the verified business facts, the service price list, the copy for the four local landing pages (`/downtown-dallas-mma-boxing/`, `/richardson-private-mma-training/`, `/in-office-corporate-wellness-dallas/`, `/beginner-mma-fitness-dallas/`), and `HOME_SNAPSHOT`, a copy of what Settings holds today (headline, bio, contact, intro lesson). If you change those in Settings, update `HOME_SNAPSHOT` to match so the pre-rendered page and the live page say the same thing.
-- `npm run build` stops with an error if a page is missing its copy or FAQ, or if the output contains the old email address, the word "practice", or a certification claim.
+- Pricing shown on the page: 30-minute intro lesson $50 (the price comes from the intro package in the dashboard), 1-on-1 private training $100–$115 per 60-minute lesson, small group $50 per person. In-office / in-home training and corporate wellness show no price.
+- There is no sign-in button on the page. Clients sign in at `/?signin`; the coach dashboard is at `/admin`.
+- `npm run build` stops with an error if a page is missing its copy or FAQ, has a broken link or image, shows a sign-in link or an old price, or if the output contains the old email address, the word "practice", or a certification claim.
 
 ### Pages
 - `/<slug>`: the coach page. `/<slug>/privacy` and `/<slug>/terms`: privacy policy and terms (drafts written from how the site works; review them).
