@@ -179,9 +179,20 @@ details > summary::-webkit-details-marker { display: none; }
 .hero-photo .tag { position: absolute; left: 16px; bottom: 16px; background: #fff; color: var(--text); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: center; }
 .hero-photo .tag b { font: 900 26px/1 var(--display); color: var(--accent); }
 .hero-accent { position: absolute; right: -14px; top: -14px; width: 96px; height: 96px; border-radius: 22px; background: var(--accent); z-index: -1; }
-.hero-photo-wrap { position: relative; isolation: isolate; }
+.hero-photo-wrap { position: relative; isolation: isolate; grid-column: 2; grid-row: 1 / span 2; }
+.hero-first { display: contents; }
+.hero-top { grid-column: 1; grid-row: 1; align-self: end; }
+.hero-rest { grid-column: 1; grid-row: 2; align-self: start; }
+.hero-grid { row-gap: 0; }
+.hero-tracks { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 14px 0 0; font: 800 clamp(15px, 1.5vw, 20px)/1.2 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
+.hero-tracks span + span::before { content: "·"; color: var(--accent); margin: 0 .5em; }
+.m-photos, .m-band { display: none; }
+.cred-run { display: flex; }
+.cred-run ul { flex: 1 1 auto; }
+.cred-run ul + ul { display: none; }
 @media (max-width: 880px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 18px; }
+  .hero-grid { display: block; }
+  .hero-first { display: flex; flex-direction: column; gap: 14px; }
   .hero-photo-wrap { order: -1; }
   .hero-photo { height: auto; aspect-ratio: 16 / 10; border-radius: 20px; }
   .hero-accent { display: none; }
@@ -189,8 +200,8 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* Credential strip */
 .cred-strip { background: var(--ink); color: #fff; }
-.cred-strip ul { list-style: none; margin: 0; padding: 22px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 22px; }
-.cred-strip li { display: flex; align-items: center; gap: 10px; font: 800 clamp(16px, 1.55vw, 21px)/1.1 var(--display); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.cred-strip ul { list-style: none; margin: 0; padding: 22px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 18px; }
+.cred-strip li { display: flex; align-items: center; gap: 10px; font: 800 clamp(14px, 1.3vw, 17px)/1.1 var(--display); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
 .cred-strip li::before { content: ""; width: 7px; height: 7px; transform: rotate(45deg); background: var(--accent-2); flex: 0 0 auto; }
 .cred-strip li.star::before { display: none; }
 .cred-strip li .star { color: var(--accent-2); }
@@ -508,12 +519,33 @@ details > summary::-webkit-details-marker { display: none; }
   .grid.pk > .card { scroll-snap-align: start; }
   .card { padding: 20px; }
   .price { font-size: 38px; }
-  .cred-strip ul { justify-content: flex-start; padding: 18px 0; gap: 10px 18px; }
+  /* First screen on a phone: photo, headline, the four tracks, and it ends on the "where you train" line. */
+  .hero-first { min-height: calc(100svh - var(--head-h, 71px) - var(--bar-h, 71px) - 24px); gap: 12px; }
+  .hero-photo-wrap { flex: 1 1 0; min-height: 190px; max-height: 60svh; display: flex; }
+  .hero-photo { aspect-ratio: auto; flex: 1 1 auto; height: auto; width: 100%; }
+  .hero-tracks { font-size: 15px; margin-top: 10px; }
+  .hero-where { margin-top: 10px; font-size: 16px; max-width: none; }
+  .hero-rest { margin-top: 26px; }
+  .hero-rest .lede { margin-top: 0; }
+  /* The accolades bar scrolls by on its own on phones. */
+  .cred-strip { overflow: hidden; }
+  .cred-strip .wrap { padding-inline: 0; max-width: none; }
+  .cred-run { width: max-content; animation: cred-run 26s linear infinite; }
+  .cred-run ul, .cred-run ul + ul { display: flex; flex: 0 0 auto; flex-wrap: nowrap; justify-content: flex-start; padding: 16px 0; gap: 0 26px; padding-right: 26px; }
+  .cred-strip li { font-size: 16px; }
+  /* Extra photos, phones only. */
+  .m-photos { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 20px 28px; scrollbar-width: none; }
+  .m-photos::-webkit-scrollbar { display: none; }
+  .m-photos .ph { aspect-ratio: 4 / 3; min-height: 0; scroll-snap-align: center; border-radius: 16px; overflow: hidden; }
+  .m-band { display: block; padding: 0 20px 28px; }
+  .m-band .ph { aspect-ratio: 16 / 10; min-height: 0; border-radius: 16px; overflow: hidden; }
   .roster .wrap { align-items: flex-start; }
   .roster .dot { margin-top: 6px; }
   footer .row { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (max-width: 374px) { .hero-first { min-height: calc(100svh - 71px - 91px - 28px); } }
+@keyframes cred-run { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .cred-strip { overflow-x: auto; } * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
@@ -577,13 +609,24 @@ const SITE_CONTENT = {
       beginners: "/train-team.jpg", beginnersPosition: "50% 45%",
       about: "/coach-mitts-2.jpg", aboutPosition: "50% 18%",
     },
-    eyebrow: "Private coaching · Dallas & Richardson",
-    where: "Train in Downtown Dallas at Fortis MMA or right in your office.",
+    eyebrow: "Private coaching · Downtown Dallas",
+    // One line under the headline: the four things you can train.
+    trackLine: ["Strength", "Striking", "Grappling", "MMA"],
+    where: "Train in Downtown Dallas at Fortis MMA or in your office.",
     hours: "Monday to Saturday, 6:00 AM to 8:00 PM",
-    subhead: "You don't have to fight to train here. Pick strength, striking, grappling, or full MMA.",
+    subhead: "You don't have to fight to train here. Pick one track, or mix them.",
     subhead2: "1-on-1 coaching with Connor Simmons, built around your goals. Connor coaches everyone from complete beginners to former UFC and NFL athletes.",
     // The bar under the hero. Shown once on the page.
-    credentials: ["3-1 MMA Record", "200+ Grappling Matches", "Pro Muay Thai in Thailand", "Coach at Fortis MMA (Dallas)"],
+    credentials: ["3-1 MMA Record", "Competes at 145 lb", "200+ Grappling Matches", "Pro Muay Thai in Thailand", "Coach at Fortis MMA"],
+    // Extra photos shown on phones only (a swipe row after pricing, and one before the FAQ).
+    phonePhotos: [
+      { photo: "/coach.jpg", position: "80% 30%", alt: "Connor Simmons coaching" },
+      { photo: "/train-padwork.jpg", position: "52% 45%", alt: "Two fighters trading strikes beside the heavy bags" },
+      { photo: "/groups.jpg", position: "50% 30%", alt: "Connor Simmons competing in an MMA fight" },
+      { photo: "/train-team.jpg", position: "50% 45%", alt: "Connor Simmons with training partners" },
+      { photo: "/hero.jpg", position: "68% 45%", alt: "Clinch work against the cage during an MMA fight" },
+    ],
+    phoneBand: { photo: "/train-athletes.jpg", position: "38% 45%", alt: "A partner striking drill with a coach watching" },
     googleRating: "5.0",
     googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
@@ -1059,10 +1102,21 @@ async function coachPage(slug, sub = "") {
         <section class="hero"><div class="wrap">
           ${notice}
           <div class="hero-grid">
-            <div>
-              <div class="eyebrow">${esc(S?.eyebrow || coach.location || coach.name)}</div>
-              <h1 class="display">${displayHeadline(coach.headline)}</h1>
-              ${S?.where ? `<p class="hero-where">${ICON.pin}<span>${esc(S.where)}</span></p>` : ""}
+            <div class="hero-first">
+              <div class="hero-photo-wrap">
+                <div class="hero-accent" aria-hidden="true"></div>
+                <div class="hero-photo"><img src="${esc(P.hero || PHOTOS.hero)}" alt="${esc(coach.personName || coach.name)} holding focus mitts for a private lesson" fetchpriority="high" style="object-position:${esc(P.heroPosition || "50% 30%")}">
+                  ${S?.googleRating ? `<div class="tag"><b>★ ${esc(S.googleRating)}</b><span>Rated on Google<br>Private 1-on-1 coaching</span></div>` : ""}
+                </div>
+              </div>
+              <div class="hero-top">
+                <div class="eyebrow">${esc(S?.eyebrow || coach.location || coach.name)}</div>
+                <h1 class="display">${displayHeadline(coach.headline)}</h1>
+                ${S?.trackLine ? `<p class="hero-tracks">${S.trackLine.map((t) => `<span>${esc(t)}</span>`).join("")}</p>` : ""}
+                ${S?.where ? `<p class="hero-where">${ICON.pin}<span>${esc(S.where)}</span></p>` : ""}
+              </div>
+            </div>
+            <div class="hero-rest">
               <p class="lede">${esc(lede)}</p>
               ${S?.subhead2 ? `<p class="lede-2">${esc(S.subhead2)}</p>` : ""}
               <div class="hero-cta">
@@ -1070,21 +1124,15 @@ async function coachPage(slug, sub = "") {
                 ${smsHref ? `<a class="btn outline lg" href="${telHref}">${ICON.phone}${esc(coach.contactPhone)}</a>` : ""}
               </div>
             </div>
-            <div class="hero-photo-wrap">
-              <div class="hero-accent" aria-hidden="true"></div>
-              <div class="hero-photo"><img src="${esc(P.hero || PHOTOS.hero)}" alt="${esc(coach.personName || coach.name)} holding focus mitts for a private lesson" fetchpriority="high" style="object-position:${esc(P.heroPosition || "50% 30%")}">
-                ${S?.googleRating ? `<div class="tag"><b>★ ${esc(S.googleRating)}</b><span>Rated on Google<br>Private 1-on-1 coaching</span></div>` : ""}
-              </div>
-            </div>
           </div>
         </div></section>
 
         ${S?.credentials ? `
-        <section class="cred-strip" aria-label="Connor's background"><div class="wrap">
-          <ul>${S.credentials.map((c) => `<li>${esc(c)}</li>`).join("")}${S.googleRating ? `<li class="star">${S.googleReviewsUrl
-            ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener"><span class="star">★</span> ${esc(S.googleRating)} on Google</a>`
-            : `<span><span class="star">★</span> ${esc(S.googleRating)} on Google</span>`}</li>` : ""}</ul>
-        </div></section>` : ""}
+        <section class="cred-strip" aria-label="Connor's background"><div class="wrap"><div class="cred-run">
+          ${[0, 1].map((n) => `<ul${n ? ' aria-hidden="true"' : ""}>${S.credentials.map((c) => `<li>${esc(c)}</li>`).join("")}${S.googleRating ? `<li class="star">${S.googleReviewsUrl
+            ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener"${n ? ' tabindex="-1"' : ""}><span class="star">★</span> ${esc(S.googleRating)} on Google</a>`
+            : `<span><span class="star">★</span> ${esc(S.googleRating)} on Google</span>`}</li>` : ""}</ul>`).join("")}
+        </div></div></section>` : ""}
 
         <div class="wrap">
         ${me ? `
@@ -1173,6 +1221,8 @@ async function coachPage(slug, sub = "") {
           <div class="paystrip">${ICON.card}<span>${canPay ? `<b>Pay with ${esc(payList)}.</b> No account needed. ` : "<b>Online payment isn't set up yet.</b> "}Reschedule or cancel up to ${coach.cancelWindowHours} hours before a session and it goes right back on your balance.</span></div>`}
         </div></section>
 
+        ${S?.phonePhotos ? `<div class="m-photos" aria-label="Training photos">${S.phonePhotos.map((x) => ph(x.photo, x.position, x.alt)).join("")}</div>` : ""}
+
         ${S?.sessionFlow ? `
         <section class="block-sec stone" id="sessions"><div class="wrap">
           <div class="sec-head"><div class="eyebrow">Example session</div><h2>Example 60-minute session</h2>
@@ -1227,6 +1277,8 @@ async function coachPage(slug, sub = "") {
             </div>
           </div>
         </div></section>` : ""}
+
+        ${S?.phoneBand ? `<div class="m-band">${ph(S.phoneBand.photo, S.phoneBand.position, S.phoneBand.alt)}</div>` : ""}
 
         ${S?.faq ? `
         <section class="block-sec stone" id="faq"><div class="wrap">
