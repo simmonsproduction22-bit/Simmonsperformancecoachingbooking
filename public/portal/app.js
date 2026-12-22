@@ -110,7 +110,7 @@ function status(ts,loc,viewer){
  for(i=0;i<o.length;i++){e=o[i];if(Math.abs(e.h-h)<1)return {st:"busy",e:e}}
  if(L.on&&h>=L.from&&L.gyms.indexOf(loc)>-1&&!UNLOCK[loc+"|"+dayKey(ts)]){
   for(i=0;i<o.length;i++){e=o[i];if(e.loc!==loc&&L.gyms.indexOf(e.loc)>-1&&e.h>=L.from)return {st:"locked",e:e}}}
- if(ts-NOW()<12*HOUR)return {st:"soon"};
+ if(ts-NOW()<12*HOUR||dayKey(ts)===dayKey(NOW()))return {st:"soon"}; /* no same-day booking: clients message Connor */
  return {st:"open"}}
 function openCount(loc,i){return hoursFor(loc,dayStart(i).getDay()).filter(function(hr){return status(at(i,hr),loc,ME).st==="open"}).length}
 function firstOpen(loc,from){for(var i=from||1;i<=SPAN;i++){if(openCount(loc,i))return i}return 0}
@@ -219,13 +219,13 @@ function vBook(){
   if(lockedBy)h+='<div class="note warn">'+ico(I.info)+'<span><b>Evening times at '+L.name+' are closed this day.</b> Connor is coaching at '+LOCS[lockedBy].name+' that evening. <a href="'+SMS+'">Contact Connor for potential openings</a>.</span></div>'}
  if(!anyOpen)h+=(nxt?'<button class="btn ghost block" data-act="day" data-id="'+nxt+'">Next open day: '+fmtDay(dayStart(nxt).getTime())+'</button>':'<p class="muted small">No open times at '+L.name+' in the next four weeks. Try another place or message Connor.</p>');
  h+='</div>';
- h+='<a class="direct" href="'+SMS+'">'+ico(I.msg)+'<span><b>Message Connor directly for more booking times and options.</b><span class="small">Text '+PHONE+'</span></span></a>';
+ h+='<a class="direct" href="'+SMS+'">'+ico(I.msg)+'<span><b>Need a lesson today? Message Connor directly.</b><span class="small">Same-day lessons, other times and options are set up by text.</span><span class="small">Text '+PHONE+'</span></span></a>';
  var up=upcoming(),holds=CFG.holds.filter(function(x){return x.client===ME});
  h+='<div class="card"><div class="row spread" style="margin-bottom:14px"><h3>Your upcoming lessons</h3><span class="pill">'+S.balance+' left to book</span></div>';
  holds.forEach(function(hd){h+='<div class="weekly">'+ico(I.repeat)+'<span class="grow"><b>Your weekly time</b><span class="small">'+holdText(hd)+'</span><span class="tiny muted">'+heldLine(hd)+'</span></span><button class="link" data-act="stop-weekly" data-id="'+hd.id+'">Stop</button></div>'});
  h+=(up.length?up.map(bookingItem).join(""):'<p class="muted">Nothing booked. Pick a time above.</p>')+'</div>';
  h+=renewCard();
- h+='<div class="note">'+ico(I.info)+'<span>Reschedule or cancel up to 12 hours before a lesson and it goes right back on your balance.</span></div></div>';
+ h+='<div class="note">'+ico(I.info)+'<span>Reschedule or cancel up to 12 hours before a lesson and it goes right back on your balance. Lessons cannot be booked or moved onto the same day online. Text Connor for those.</span></div></div>';
  return h}
 
 function vPacks(){
