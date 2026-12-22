@@ -142,3 +142,13 @@ COACH_DB_URL="$DB" PAYMENTS_MODE=fake npm test                      # wipes the 
 ## Photo credits
 
 `public/corporate.jpg` is the main training floor at Fortis MMA, taken from the Fortis MMA website (`img/hero-bg.jpg`). The other photos are the coach's own.
+
+## Client portal (`/portal/`)
+
+The client portal is a separate small app in `public/portal/`, linked from the footer as "Client login". It talks to the Supabase project "Simmons Performance Portal" (not Netlify Database): clients log in with phone number and password, book single or weekly lessons, send Zelle / Cash App payment screenshots, and read notes; the coach logs in with the same form and gets Schedule, Hours and Clients.
+
+- The database decides every booking. One lesson at a time is enforced by a constraint on the bookings table, and the booking functions check lesson hours, the evening lock (a lesson at one gym from 5 PM closes the other gym that evening), the 12-hour window and weekly holds.
+- New clients: add them under Clients, then text them the sign-up code shown on their card. They create their own password at `/portal/` with "Create your login".
+- `public/portal/fuel/` is the Simmons fuel guide, copied as is and shown in the Nutrition tab.
+- `public/portal/supabase.js` is the Supabase browser library (v2.121.0), kept in the repo so the page loads nothing from other sites.
+- `scripts/build.mjs` ships `public/portal/` unchanged and leaves it out of the marketing-page checks.

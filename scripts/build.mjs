@@ -219,7 +219,7 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
   ${footLinks}
   <div class="row spread">
     <a class="brand" href="/" style="font-size:16px">${logo}<span class="brand-name">${esc(BUSINESS.name)}</span></a>
-    <span class="foot-contact"><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a><span>Call or text <a href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a></span><span>© ${new Date().getFullYear()} · <a href="/connor-simmons/privacy">Privacy</a> · <a href="/connor-simmons/terms">Terms</a></span></span>
+    <span class="foot-contact"><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a><span>Call or text <a href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a></span><span>© ${new Date().getFullYear()} · <a href="/connor-simmons/privacy">Privacy</a> · <a href="/connor-simmons/terms">Terms</a> · <a href="/portal/">Client login</a></span></span>
   </div>
 </div></footer>
 <div class="mobile-bar"><a class="btn primary" href="/#book">$50 Intro · 30 min</a><a class="btn gold" href="sms:${BUSINESS.phoneE164}">Text Connor</a></div>
@@ -288,7 +288,7 @@ for (const p of LANDING_PAGES) {
 const problems = [];
 const need = (file, text, ...parts) => { for (const part of parts) if (!text.includes(part)) problems.push(`${file}: missing "${part}"`); };
 const built = {};
-for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml|css)$/.test(f))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
+for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml|css)$/.test(f) && !f.replaceAll("\\", "/").startsWith("portal/"))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
 const home = built["index.html"];
 need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100–$115", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', ...TRACKS.map(([t]) => esc(t)));
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));

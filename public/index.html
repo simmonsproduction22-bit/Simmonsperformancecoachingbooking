@@ -1324,7 +1324,7 @@ async function coachPage(slug, sub = "") {
         <span class="foot-contact">
           ${coach.contactEmail ? `<a href="${esc(mailHref)}">${esc(coach.contactEmail)}</a>` : ""}
           ${coach.contactPhone ? `<span>Call or text <a href="${telHref}">${esc(coach.contactPhone)}</a></span>` : ""}
-          <span>© ${new Date().getFullYear()} · <a href="/${esc(slug)}/privacy">Privacy</a> · <a href="/${esc(slug)}/terms">Terms</a></span>
+          <span>© ${new Date().getFullYear()} · <a href="/${esc(slug)}/privacy">Privacy</a> · <a href="/${esc(slug)}/terms">Terms</a> · <a href="/portal/">Client login</a></span>
         </span>
         </div>
       </div></footer>

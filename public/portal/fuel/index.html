@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simmons fuel guide</title>
+<meta name="claude:search" content="A nutrition pamphlet for Simmons Performance Coaching clients, styled like the coaching site with a warm off-white page, the round SPC logo and bronze-gold accents. It opens with three weight-loss habits (water, steps, sleep), then short order cards with photos and banned items for Chipotle, CAVA, Chick-fil-A and Panda Express, photo tiles that flip to an order link for store-brand sparkling water, Olipop or Poppi matches for popular sodas and snack swaps, and one-pan meal prep recipes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: matches simmonsperformancecoaching.com. Warm off-white page, sticky light header with the round SPC badge, black display type with bronze-gold emphasis, soft 18px cards, one black strip for the ground rules. Single light theme by choice, like the site. */
+:root {
+  --bg: #F8F7F4;
+  --surface: #FFFFFF;
+  --stone: #F1EFEA;
+  --border: #E2DED6;
+  --border-2: #D3CEC3;
+  --text: #111111;
+  --text-2: #4A4A4A;
+  --faint: #8A857B;
+  --ink: #141414;
+  --accent: #B0823B;
+  --accent-2: #C99A4E;
+  --accent-text: #8E6524;
+  --accent-soft: rgba(176, 130, 59, .12);
+  --danger: #B3261E;
+  --ok: #1E7A46;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(17,17,17,.04), 0 12px 32px -18px rgba(17,17,17,.18);
+  --display: "Big Shoulders Display", "Oswald", "Arial Narrow", Impact, sans-serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
+main.wrap { display: grid; gap: 64px; padding-bottom: 72px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--display); font-weight: 900; text-transform: uppercase; letter-spacing: .005em; }
+h1 { font-size: clamp(44px, 8vw, 84px); line-height: .95; }
+h1 em { font-style: normal; color: var(--accent); }
+h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: .98; }
+h3 { font-size: 26px; line-height: 1; font-weight: 800; }
+p, ul, ol { margin: 0; }
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-text); display: inline-flex; gap: 10px; align-items: center; }
+.eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); border-radius: 2px; }
+.lede { max-width: 56ch; color: var(--text-2); font-size: 17px; }
+
+/* header */
+header.top { position: sticky; top: 0; z-index: 20; background: rgba(248, 247, 244, .9); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--border); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font: 900 21px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; min-width: 0; }
+.brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-block: 2px; }
+.logo-mark { display: inline-block; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(176,130,59,.35); }
+.logo-mark img { width: 100%; height: 100%; display: block; }
+.logo-mark.lg { width: clamp(150px, 20vw, 230px); height: clamp(150px, 20vw, 230px); box-shadow: 0 0 0 1px rgba(176,130,59,.5), 0 24px 50px -24px rgba(17,17,17,.55); }
+.nav-links { display: flex; gap: 24px; font-size: 14px; font-weight: 700; }
+.nav-links a { color: var(--text-2); text-decoration: none; white-space: nowrap; }
+.nav-links a:hover { color: var(--text); }
+@media (max-width: 720px) { .nav-links { display: none; } }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 48px; align-items: center; padding-top: 56px; }
+.hero-text { display: grid; gap: 18px; justify-items: start; }
+@media (max-width: 720px) { .hero { grid-template-columns: 1fr; padding-top: 32px; } .hero .logo-mark { order: -1; width: 110px; height: 110px; } }
+.toc { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.toc a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: center; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); text-decoration: none; transition: border-color .15s, transform .15s; }
+.toc a:hover { border-color: var(--accent); transform: translateY(-1px); }
+.toc .n { grid-row: span 2; font: 900 44px/1 var(--display); color: var(--accent); }
+.toc b { font: 800 24px/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.toc span.d { font-size: 14px; color: var(--text-2); }
+@media (max-width: 720px) { .toc { grid-template-columns: 1fr; } }
+
+.draft { padding: 12px 18px; background: var(--accent-soft); border: 1px dashed var(--accent); border-radius: var(--radius-sm); font-size: 14px; color: var(--text-2); margin-top: -32px; }
+.draft b { color: var(--text); }
+
+/* sections */
+section { display: grid; gap: 24px; }
+.sec-head { display: grid; gap: 12px; justify-items: start; max-width: 720px; }
+.sec-head p { color: var(--text-2); font-size: 17px; }
+
+/* ground rules strip, like the site's record strip */
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--ink); color: #fff; border-radius: var(--radius); overflow: hidden; }
+.rules div { padding: 14px 18px; display: grid; gap: 4px; align-content: start; border-left: 1px solid #2c2c2c; }
+.rules div:first-child { border-left: 0; }
+.rules b { font: 800 19px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
+.rules b::before { content: ""; width: 8px; height: 8px; background: var(--accent-2); transform: rotate(45deg); flex: 0 0 auto; }
+.rules span { font-size: 13px; color: #cfcbc2; }
+@media (max-width: 720px) { .rules { grid-template-columns: 1fr; } .rules div { border-left: 0; border-top: 1px solid #2c2c2c; } .rules div:first-child { border-top: 0; } .rules div { padding: 11px 16px; } }
+
+/* eating out cards */
+.spots { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+.spot { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; display: grid; gap: 16px; align-content: start; box-shadow: var(--shadow); }
+.pick { display: grid; gap: 6px; }
+.pick .k { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.pick .k::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.pick.go .k { color: var(--ok); }
+.pick.easy .k { color: var(--danger); }
+.pick ul { list-style: none; padding: 0; display: grid; gap: 4px; font-size: 15px; }
+.pick.easy ul { color: var(--text-2); }
+.move { font-size: 14px; padding: 12px 14px; background: var(--stone); border-radius: var(--radius-sm); color: var(--text-2); }
+.move b { color: var(--text); font-weight: 800; }
+
+/* swaps ledger */
+.swaps { display: grid; gap: 10px; }
+.swaps-h, .swap { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1.25fr); gap: 0 18px; align-items: center; }
+.swaps-h { padding: 0 22px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.swaps-h span:last-child { grid-column: 3; color: var(--accent-text); }
+.swap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 22px; box-shadow: var(--shadow); }
+.swap .old { color: var(--text-2); text-decoration: line-through; text-decoration-color: var(--danger); text-decoration-thickness: 2px; }
+.swap .arrow { justify-self: start; padding: 5px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.swap .new { display: grid; gap: 2px; }
+.swap .new b { font-weight: 800; font-size: 16.5px; }
+.swap .new span { font-size: 14px; color: var(--text-2); }
+@media (max-width: 640px) {
+  .swaps-h { display: none; }
+  .swap { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* recipes */
+.recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+@media (max-width: 380px) { .recipes { grid-template-columns: 1fr; } }
+.recipe { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: grid; align-content: start; box-shadow: var(--shadow); }
+.recipe-top { padding: 22px 22px 16px; display: grid; gap: 10px; }
+.recipe-top h3 { font-size: 30px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--ink); color: #fff; }
+.stats div { padding: 12px 6px 10px; text-align: center; border-left: 1px solid #2c2c2c; display: grid; gap: 2px; }
+.stats div:first-child { border-left: 0; }
+.stats b { font: 900 26px/1 var(--display); color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.stats span { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #bdb8ad; }
+.recipe-body { padding: 18px 22px 22px; display: grid; gap: 16px; align-content: start; font-size: 15px; }
+.recipe-body h4 { margin: 0 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); }
+.recipe-body ul { padding: 0; list-style: none; columns: 2; column-gap: 16px; }
+.recipe-body ul li { break-inside: avoid; padding: 2px 0 2px 14px; position: relative; }
+.recipe-body ul li::before { content: ""; position: absolute; left: 0; top: .78em; width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); }
+.recipe-body ol { padding: 0; list-style: none; counter-reset: s; display: grid; gap: 8px; }
+.recipe-body ol li { counter-increment: s; display: grid; grid-template-columns: 26px minmax(0, 1fr); }
+.recipe-body ol li::before { content: counter(s); font: 900 20px/1.2 var(--display); color: var(--accent); }
+
+footer { font-size: 13px; color: var(--text-2); border-top: 1px solid var(--border); padding-top: 18px; max-width: 70ch; }
+
+/* start here: habits */
+.habits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .habits { grid-template-columns: 1fr; } }
+.habit { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 24px; display: grid; gap: 12px; align-content: start; }
+.habit .big { font: 900 clamp(40px, 5vw, 56px)/.95 var(--display); text-transform: uppercase; color: var(--accent-2); }
+.habit h3 { font-size: 24px; }
+.habit p { font-size: 15px; color: #d6d2c9; }
+.habit .how { font-size: 14px; padding: 12px 14px; border-radius: var(--radius-sm); background: #232323; color: #efece5; }
+.habit .how b { color: var(--accent-2); font-weight: 800; }
+
+/* order builders */
+.orders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.order-name { display: flex; align-items: center; gap: 12px; }
+.order-name img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; box-shadow: 0 0 0 1px var(--border); }
+@media (max-width: 860px) { .orders { grid-template-columns: 1fr; } }
+.order { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: grid; align-content: start; }
+.order-top { padding: 22px 22px 18px; display: grid; gap: 14px; }
+.order-top h3 { font-size: 34px; font-weight: 900; }
+.build { list-style: none; padding: 0; display: grid; gap: 8px; counter-reset: b; }
+.build li { counter-increment: b; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: start; font-size: 15.5px; }
+.build li::before { content: counter(b); width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; margin-top: 2px; }
+.build b { font-weight: 800; }
+.order .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.order-body { padding: 18px 22px 22px; display: grid; gap: 14px; border-top: 1px solid var(--border); }
+.fair { font-weight: 800; font-size: 16px; }
+.chips, .pick ul.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+.chips li { font-size: 14px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); }
+.pick.go .chips li { border-color: rgba(30,122,70,.35); background: #EEF7F1; }
+.pick.easy .chips li { border-color: rgba(179,38,30,.3); background: #FCEEEC; color: var(--text); }
+.pick.one .k { color: var(--accent-text); }
+.pick.one .chips li { border-color: rgba(176,130,59,.45); background: var(--accent-soft); }
+.chips small { color: var(--text-2); font-size: 12px; margin-left: 4px; }
+.pick .hint { font-size: 13px; color: var(--text-2); }
+.next { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 16px 20px; border: 1px dashed var(--border-2); border-radius: var(--radius); font-size: 14px; color: var(--text-2); }
+.next b { color: var(--text); margin-right: 4px; }
+.next span { padding: 4px 12px; border-radius: 999px; background: var(--stone); font-weight: 700; color: var(--text); }
+
+/* soda swaps */
+.sub-h { display: grid; gap: 6px; margin-top: 8px; }
+.sub-h h3 { font-size: 30px; font-weight: 900; }
+.sub-h p { color: var(--text-2); font-size: 15.5px; max-width: 68ch; }
+.stores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .stores { grid-template-columns: 1fr; } }
+.store { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; display: grid; gap: 10px; align-content: start; box-shadow: var(--shadow); }
+.store .where { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); }
+.store h4 { margin: 0; font: 800 24px/1.05 var(--display); text-transform: uppercase; }
+.store p { font-size: 14px; color: var(--text-2); }
+.match-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+table.match { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 15px; }
+.match th { text-align: left; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); padding: 14px 20px 10px; border-bottom: 1px solid var(--border); }
+.match th:nth-child(2) { color: var(--accent-text); }
+.match td { padding: 12px 20px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.match tr:last-child td { border-bottom: 0; }
+.match td:first-child { color: var(--text-2); }
+.match td:first-child b { color: var(--text); font-weight: 700; }
+.match td:nth-child(2) { font-weight: 800; }
+.match td:nth-child(3) { color: var(--text-2); }
+.fine { font-size: 13px; color: var(--text-2); max-width: 75ch; }
+
+/* photos */
+.hero-photo { position: relative; margin: 0; width: clamp(240px, 30vw, 360px); }
+.hero-photo > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: 28px; box-shadow: 0 30px 60px -30px rgba(17,17,17,.55); }
+.hero-photo::before { content: ""; position: absolute; top: -14px; right: -14px; width: 46%; height: 36%; background: var(--accent); border-radius: 28px; z-index: -1; }
+.hero-photo .logo-mark.lg { position: absolute; left: -34px; bottom: -26px; width: clamp(96px, 11vw, 132px); height: clamp(96px, 11vw, 132px); }
+.hero { isolation: isolate; }
+@media (max-width: 720px) { .hero-photo { order: -1; width: min(100%, 300px); margin-left: 20px; } .hero .hero-photo .logo-mark { order: 0; left: -20px; bottom: -18px; width: 88px; height: 88px; } .hero-photo > img { aspect-ratio: 5 / 4; object-position: 50% 10%; } }
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.strip figure { position: relative; margin: 0; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.strip img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.strip figcaption { position: absolute; left: 0; bottom: 0; background: var(--accent); color: #fff; font: 800 20px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; padding: 9px 14px 7px; border-top-right-radius: var(--radius-sm); }
+@media (max-width: 720px) { .strip { grid-template-columns: 1fr 1fr; } .strip figure:last-child { grid-column: 1 / -1; } }
+.card-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.jug-card { justify-items: center; align-content: center; text-align: center; gap: 18px; }
+.jug { width: min(60%, 190px); height: auto; display: block; }
+.habit .nap { font-size: 16px; color: #efece5; margin-top: -6px; }
+.jug-card .big { font-size: clamp(32px, 3.5vw, 43px); }
+.habit.flip { padding: 0; background: none; display: block; perspective: 1200px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.habit.flip:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+.flip-inner { display: grid; height: 100%; transition: transform .55s; transform-style: preserve-3d; }
+.flip.on .flip-inner { transform: rotateY(180deg); }
+.face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--ink); border-radius: var(--radius); padding: 24px; display: grid; gap: 18px; justify-items: center; align-content: center; text-align: center; }
+.face.back { transform: rotateY(180deg); background: #1d1a15; border: 2px solid var(--accent-2); }
+.face .big { font-size: clamp(32px, 3.5vw, 43px); }
+.face.back .eyebrow { color: var(--accent-2); }
+.habit .fact { font-size: 17px; line-height: 1.5; color: #fff; }
+.face .hint { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a8a297; }
+@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
+@media (max-width: 860px) {
+  .habits { gap: 10px; }
+  .flip-inner, .flip.on .flip-inner { transform: none; transition: none; }
+  .face { padding: 14px 16px; gap: 2px 14px; animation: faceIn .25s ease; }
+  .face.back { transform: none; display: none; gap: 8px; padding: 16px; }
+  .flip.on .face.front { display: none; }
+  .flip.on .face.back { display: grid; }
+  .face.front { grid-template-columns: 54px 1fr; justify-items: start; align-items: center; text-align: left; }
+  .face.front .jug { width: 54px; grid-row: 1 / span 3; }
+  .face.front .big { font-size: 28px; }
+  .face.front .nap { font-size: 13px; margin-top: 0; }
+  .face.front .hint { font-size: 11px; }
+  .habit .fact { font-size: 15px; line-height: 1.45; }
+}
+@keyframes faceIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .face { animation: none; } }
+.pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pic { background: #fff; border: 1px solid var(--line, #e4e0d6); border-radius: var(--radius); padding: 14px 10px; display: grid; gap: 3px; justify-items: center; text-align: center; }
+.pic-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+#sodas svg { height: 104px; width: auto; }
+.pic svg { width: 58px; height: auto; display: block; }
+.pic .arr { font: 900 24px/1 var(--display); color: var(--accent); }
+.pic b { font-size: 14px; }
+.pic .to { font-size: 13px; font-weight: 700; color: var(--accent-text, #8E6524); }
+.pic .alt { font-size: 12px; color: #6b675f; }
+.pics.photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pics.photos img { height: 190px; width: auto; display: block; }
+@media (max-width: 720px) { .pics.photos { gap: 8px; } .pics.photos .pic { padding: 10px 4px; } .pics.photos .pic-row { gap: 2px; } .pics.photos img { height: 104px; } .pics.photos .arr { font-size: 16px; } .pics.photos b { font-size: 13px; } .pics.photos .to { font-size: 11px; } }
+#sodas img { height: 104px; width: auto; display: block; }
+#sodas .pic-row { gap: 4px; }
+.flipt { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.flipt:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.pf, .pb { display: grid; gap: 3px; justify-items: center; width: 100%; }
+.pb { display: none; }
+.flipt.on .pf { display: none; }
+.flipt.on .pb { display: grid; }
+.flipt.on { border-color: var(--accent-2); animation: tflip .3s ease; }
+@keyframes tflip { from { transform: rotateY(90deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .flipt.on { animation: none; } }
+.pic .hint { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a857b; margin-top: 6px; }
+.buy { display: inline-block; margin-top: 6px; padding: 9px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; text-decoration: none; }
+.buy:hover { background: var(--ink); }
+.buy2 { font-size: 12px; color: var(--accent-text, #8E6524); margin-top: 4px; }
+#swapList img.snack { width: 100%; max-width: 150px; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 14px; display: block; }
+#stores .pb img, #sodas .pb img { height: 120px; }
+@media (max-width: 720px) { #stores .pf img { height: 74px; } #stores .buy { padding: 8px 10px; font-size: 12px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand"><span class="logo-mark"><img src="logo.webp" alt="" width="46" height="46"></span><span class="brand-name">Simmons Performance Coaching</span></span>
+  <nav class="nav-links" aria-label="Sections"><a href="#start-here">Start here</a><a href="#eating-out">Eating out</a><a href="#swaps">Habit swaps</a><a href="#meal-prep">Meal prep</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">Client portal · Fuel guide</span>
+      <h1>Eat like <em>you train.</em></h1>
+      <p class="lede">You don't need a perfect diet. You need a plan for the three places most weeks fall apart: restaurants, habits and an empty fridge.</p>
+    </div>
+    <figure class="hero-photo"><img src="coach.webp" alt="Coach Connor Simmons holding focus mitts" width="760" height="1141"><span class="logo-mark lg"><img src="logo.webp" alt="Simmons Performance Coaching logo" width="230" height="230"></span></figure>
+    <nav class="toc" aria-label="Jump to a section">
+      <a href="#eating-out"><span class="n">1</span><b>Eating out</b><span class="d">Exactly what to order</span></a>
+      <a href="#swaps"><span class="n">2</span><b>Habit swaps</b><span class="d">Trade it, don't quit it</span></a>
+      <a href="#meal-prep"><span class="n">3</span><b>Meal prep</b><span class="d">Easy one-pan recipes</span></a>
+    </nav>
+  </div>
+
+  <p class="draft"><b>Working draft.</b> Still placeholder: the three ground rules under Eating out. Calories and protein are estimates.</p>
+
+  <section id="start-here" aria-labelledby="h-start">
+    <div class="sec-head"><span class="eyebrow">Start here</span><h2 id="h-start">Lose weight before you change a single meal</h2><p>Three habits that move the scale without touching your menu. Lock these in first.</p></div>
+    <div class="habits">
+      <article class="habit flip" role="button" tabindex="0" aria-pressed="false"><div class="flip-inner"><div class="face front">
+        <svg class="jug" viewBox="0 0 200 240" role="img" aria-label="A one-gallon water jug">
+          <defs><clipPath id="jugBody"><path d="M82 44C62 58 34 68 34 100v110q0 18 18 18h96q18 0 18-18V100c0-32-28-42-48-56z"/></clipPath>
+          <linearGradient id="jugWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ee"/><stop offset="1" stop-color="#2f7fc0"/></linearGradient></defs>
+          <g clip-path="url(#jugBody)"><rect x="30" y="40" width="140" height="190" fill="#20262b"/>
+            <path d="M30 96q18-9 35 0t35 0 35 0 35 0v140H30z" fill="url(#jugWater)"/>
+            <path d="M46 112v96" stroke="#fff" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/></g>
+          <path d="M82 44C62 58 34 68 34 100v110q0 18 18 18h96q18 0 18-18V100c0-32-28-42-48-56z" fill="none" stroke="#e9e5dc" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M126 78q22 6 24 30v20q-18-8-24-26z" fill="#141414" stroke="#e9e5dc" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M82 44V30h36v14" fill="#20262b" stroke="#e9e5dc" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="76" y="12" width="48" height="20" rx="5" fill="#C99A4E"/>
+          <text x="100" y="190" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="38" fill="#fff">1 GAL</text>
+        </svg>
+        <span class="big">1 gallon a day</span><span class="hint">Tap for the research</span></div><div class="face back"><span class="eyebrow">Water · the research</span><p class="fact">In a 12-week study, adults who drank about 16 oz of water before each meal lost 44% more weight than those who didn't. Water fills you up, so you eat less without trying, and it replaces the calories you used to drink.</p><span class="hint">Tap to flip back</span></div></div></article>
+      <article class="habit flip" role="button" tabindex="0" aria-pressed="false"><div class="flip-inner"><div class="face front">
+        <svg class="jug" viewBox="0 0 200 240" role="img" aria-label="Two footprints"><g transform="translate(100 118) scale(1.45) translate(-100 -118)">
+          <g transform="translate(64 150) rotate(-12)"><path d="M0-46c16 0 24 14 22 32-2 14-6 22-6 34 0 6-34 6-34 0 0-12-6-22-8-36C-28-34-16-46 0-46z" fill="#e9e5dc"/><path d="M-17 30h34c2 14-4 24-17 24s-19-10-17-24z" fill="#e9e5dc"/></g><g transform="translate(136 86) rotate(12)"><path d="M0-46c16 0 24 14 22 32-2 14-6 22-6 34 0 6-34 6-34 0 0-12-6-22-8-36C-28-34-16-46 0-46z" fill="#C99A4E"/><path d="M-17 30h34c2 14-4 24-17 24s-19-10-17-24z" fill="#C99A4E"/></g>
+          </g>
+        </svg>
+        <span class="big">10,000 steps a day</span><span class="hint">Tap for the research</span></div><div class="face back"><span class="eyebrow">Steps · the research</span><p class="fact">10,000 steps burns roughly 300 to 500 calories a day for most people. That's about a pound of fat every week and a half from walking alone, with no change to what you eat.</p><span class="hint">Tap to flip back</span></div></div></article>
+      <article class="habit flip" role="button" tabindex="0" aria-pressed="false"><div class="flip-inner"><div class="face front">
+        <svg class="jug" viewBox="0 0 200 240" role="img" aria-label="A crescent moon and stars">
+          <defs><mask id="moonCut"><rect width="200" height="240" fill="#fff"/><circle cx="128" cy="96" r="66" fill="#000"/></mask></defs>
+          <circle cx="92" cy="124" r="78" fill="#C99A4E" mask="url(#moonCut)"/>
+          <g fill="#e9e5dc"><path d="M150 40l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path d="M176 104l3.500 9 9 3.500-9 3.500-3.500 9-3.500-9-9-3.500 9-3.500z"/><circle cx="118" cy="26" r="4"/></g>
+          <g fill="none" stroke="#e9e5dc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M128 150h26l-26 30h26"/><path d="M162 190h18l-18 20h18" stroke-opacity=".6"/></g>
+        </svg>
+        <span class="big">7 hours of sleep</span><p class="nap">Short on sleep? Take a nap to get there.</p><span class="hint">Tap for the research</span></div><div class="face back"><span class="eyebrow">Sleep · the research</span><p class="fact">When short sleepers in a University of Chicago study slept about an hour longer, they ate roughly 270 fewer calories a day without being told to diet. Less sleep raises hunger hormones and cravings.</p><span class="hint">Tap to flip back</span></div></div></article>
+    </div>
+  </section>
+
+  <section id="eating-out" aria-labelledby="h-out">
+    <div class="sec-head"><span class="eyebrow">Part 1 of 3</span><h2 id="h-out">When you eat out</h2><p>Order it like this and skip what's banned.</p></div>
+    <div class="rules">
+      <div><b>Protein first</b><span>Choose the protein, then build the rest of the plate around it.</span></div>
+      <div><b>One extra, not three</b><span>Drink, appetizer or dessert. Pick the one you want most.</span></div>
+      <div><b>Stop at satisfied</b><span>Box the rest. Tomorrow's lunch is already handled.</span></div>
+    </div>
+    <div class="orders" id="orders"></div>
+        <div class="next"><b>Guides coming next:</b><span>Starbucks</span><span>Subway</span><span>Taco Bell</span><span>Wendy's</span></div>
+  </section>
+
+  <section id="swaps" aria-labelledby="h-swaps">
+    <div class="sec-head"><span class="eyebrow">Part 2 of 3</span><h2 id="h-swaps">Swap the habit</h2><p>Quitting a habit leaves a hole. Filling it with something better is what sticks. Start with what you drink.</p></div>
+
+    <div class="sub-h"><h3>Fruity soda → sparkling water</h3><p>Zero calories. Zero sugar. About a dollar.</p></div>
+    <div class="pics photos" id="stores"></div>
+
+    <div class="sub-h"><h3>Your soda → prebiotic soda</h3><p>39 g of sugar down to 5 g or less.</p></div>
+    <div class="pics" id="sodas"></div>
+
+    <div class="sub-h"><h3>Snack swaps</h3><p>Same craving, better pick. Fruit always counts.</p></div>
+    <div class="pics" id="swapList"></div>
+  </section>
+
+  <section id="meal-prep" aria-labelledby="h-prep">
+    <div class="sec-head"><span class="eyebrow">Part 3 of 3</span><h2 id="h-prep">Easy meal prep</h2><p>One hour on Sunday covers most of the week. Every recipe here uses one pan, makes four meals and keeps four days in the fridge.</p></div>
+    <div class="recipes" id="recipes"></div>
+  </section>
+
+  <footer>General guidance for coaching clients, not medical advice. A gallon of water a day is fine for most healthy adults when it's spread through the day. Check with your doctor first if you have a kidney or heart condition. Tell Connor about allergies, medical conditions or weight-cut plans before changing how you eat.<br><br>Snack and recipe photos are from Wikimedia Commons contributors, used under Creative Commons licenses. Product photos belong to their brands.<br><br>© 2026 Simmons Performance Coaching</footer>
+</main>
+
+<script>
+const ORDERS = [
+  { name: "Chipotle", logo: "logo-chipotle.webp", img: "chipotle.webp", alt: "A Chipotle chicken burrito bowl", build: ["<b>Bowl.</b> Not a burrito.", "<b>Double rice.</b> White or brown.", "<b>Any meat.</b> Chicken, steak, barbacoa or carnitas.", ],
+    stats: [["~800", "Calories"], ["~48g", "Protein"]], statNote: "Double rice, chicken, beans, fajita veggies and salsa",
+    go: ["Black beans", "Pinto beans", "Fajita veggies", "Fresh tomato salsa", "Tomatillo green-chili salsa", "Tomatillo red-chili salsa", "Roasted chili-corn salsa", "Romaine lettuce"],
+    one: [["Cheese", "110"], ["Guacamole", "230"]],
+    no: [["Queso blanco", "120"], ["Sour cream", "110"], ["Chipotle-honey vinaigrette", "220"], ["Chips", "540"], ["Tortilla on the side", "320"]] },
+  { name: "CAVA", logo: "logo-cava.webp", img: "cava.webp", alt: "A CAVA rice bowl", build: ["<b>Bowl.</b> Not a pita.", "<b>Double rice.</b> Saffron basmati or brown basmati.", "<b>Any meat.</b> Grilled chicken, harissa honey chicken, steak or lamb.", ],
+    stats: [["~950", "Calories"], ["~50g", "Protein"]], statNote: "Double rice, grilled chicken, hummus, tzatziki, veggies and yogurt dill",
+    go: ["Hummus", "Tzatziki", "Roasted eggplant dip", "Shredded romaine", "Tomato + onion", "Persian cucumber", "Tomato + cucumber salad", "Pickled onions", "Cabbage slaw", "Fire-roasted corn", "Fiery broccoli", "Yogurt dill dressing", "Lemon herb tahini", "Skhug"],
+    one: [["Crazy Feta", "70"], ["Crumbled feta", ""], ["Avocado", ""]],
+    no: [["Pita crisps", ""], ["Side pita", "80+"], ["Falafel", "350"], ["Garlic dressing", "180"], ["Greek vinaigrette", "130"]] },
+  { name: "Chick-fil-A", logo: "logo-chickfila.webp", img: "chickfila.webp", alt: "Chick-fil-A grilled nuggets and a fruit cup", build: ["<b>Grilled nuggets.</b> 8 or 12 count.", "<b>One side.</b> Fruit cup or side salad.", "<b>Drink.</b> Diet lemonade or a diet soda."],
+    no: [["Waffle fries"], ["Anything fried"], ["Chick-fil-A sauce"], ["Milkshakes"], ["Regular lemonade or sweet tea"]], fair: "Stick to this order." },
+  { name: "Panda Express", logo: "logo-panda.webp", img: "panda.webp", alt: "Beef with peppers and white rice", build: ["<b>Plate.</b> One side, two entrées.", "<b>White rice</b> as the side.", "<b>Two protein portions.</b> Any entrée that isn't banned."],
+    no: [["Orange Chicken"], ["Beijing Beef"], ["SweetFire Chicken"], ["Honey Sesame Chicken"], ["Honey Walnut Shrimp"], ["Chow mein"], ["Fried rice"], ["Egg rolls and rangoons"]] }
+];
+const W = "https://www.walmart.com/search?q=", O = "https://drinkolipop.com/products/";
+const STORES = [
+  ["Walmart", "Clear American", "can-fanta-orange", "Fanta orange soda", "drink-clear-american", "Clear American Mandarin Orange sparkling water", W + "clear+american+sparkling+water"],
+  ["Tom Thumb", "Signature Select", "can-barqs-red", "Red creme soda", "drink-signature-select", "Signature Select Cherry Limeade sparkling water", "https://www.tomthumb.com/shop/search-results.html?q=signature+select+sparkling+water"],
+  ["Kroger", "Kroger Sparkling Water", "can-fanta-grape", "Fanta grape soda", "drink-kroger", "Kroger Mixed Berry sparkling water", "https://www.kroger.com/search?query=kroger+sparkling+water"]
+];
+// [soda, soda image, swap, swap image, swap link, other option, other link]
+const SODAS = [
+  ["Coke or Pepsi", "can-coke", "Olipop Vintage Cola", "can-olipop-cola", O + "vintage-cola", "Poppi Classic Cola", W + "poppi+classic+cola"],
+  ["Cherry Coke", "can-cherry-coke", "Poppi Cherry Cola", "can-poppi-cherry", W + "poppi+cherry+cola", "Olipop Cherry Cola", O + "cherry-cola"],
+  ["Dr Pepper", "can-dr-pepper", "Olipop Doctor Goodwin", "can-olipop-goodwin", O + "doctor-goodwin", "Poppi Doc Pop", W + "poppi+doc+pop"],
+  ["Sprite or 7UP", "can-sprite", "Poppi Lemon Lime", "can-poppi-lemon-lime", W + "poppi+lemon+lime", "Olipop Lemon Lime", O + "lemon-lime"],
+  ["Mountain Dew", "drink-mtn-dew", "Olipop Citrus Rush", "can-olipop-citrus-rush", O + "citrus-rush", "Poppi Alpine Blast", W + "poppi+alpine+blast"],
+  ["Root beer", "can-barqs", "Olipop Classic Root Beer", "can-olipop-classic-root-beer", O + "classic-root-beer", "Poppi Root Beer", W + "poppi+root+beer"],
+  ["Orange soda", "can-fanta-orange", "Olipop Orange Squeeze", "can-olipop-orange-squeeze", O + "orange-squeeze", "Poppi Orange", W + "poppi+orange"],
+  ["Grape soda", "can-fanta-grape", "Olipop Classic Grape", "can-olipop-classic-grape", O + "classic-grape", "Poppi Grape", W + "poppi+grape"],
+  ["Cream soda or Big Red", "can-barqs-creme", "Olipop Cream Soda", "can-olipop-cream-soda", O + "cream-soda", "Poppi Cream Soda", W + "poppi+cream+soda"],
+  ["Ginger ale", "can-canada-dry", "Olipop Ginger Ale", "can-olipop-ginger-ale", O + "ginger-ale", "Poppi Ginger Lime", W + "poppi+ginger+lime"]
+];
+// [instead of, snack, why, icon, order link]
+const SNACKS = [
+  ["chips", "Beef jerky", "Protein keeps you full. Chips never do.", "jerky", W + "beef+jerky"],
+  ["crackers", "String cheese", "About 80 calories and 7 g of protein a stick.", "cheese", W + "string+cheese"],
+  ["a pastry", "An apple", "Sweet, crunchy and filling. Any fruit works.", "apple", W + "honeycrisp+apples"],
+  ["candy", "Frozen grapes", "Freeze a bag. They eat like candy.", "grapes", W + "grapes"],
+  ["ice cream", "Greek yogurt and berries", "Plain yogurt, any fruit on top.", "yogurt", W + "plain+greek+yogurt"]
+];
+const flipTile = (front, back) => `<div class="pic flipt" role="button" tabindex="0" aria-pressed="false"><div class="pf">${front}<span class="hint">Tap to order</span></div><div class="pb">${back}<span class="hint">Tap to flip back</span></div></div>`;
+const buy = (label, url) => `<a class="buy" href="${url}" target="_blank" rel="noopener">${label}</a>`;
+const pimg = (f, alt) => `<img src="${f}.webp" alt="${alt}">`;
+const canSvg = (c, label, good) => `<svg viewBox="0 0 60 104" aria-hidden="true"><rect x="16" y="3" width="28" height="7" rx="2.500" fill="#b9b9b9"/><rect x="8" y="8" width="44" height="90" rx="9" fill="${good ? "#f6f0e2" : c}" stroke="#141414" stroke-opacity=".18"/>${good ? `<rect x="8" y="34" width="44" height="36" fill="${c}"/>` : ""}<rect x="13" y="16" width="4" height="74" rx="2" fill="#fff" opacity=".3"/><text x="30" y="${good ? 56 : 57}" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="${label.length > 7 ? 8 : label.length > 5 ? 10 : 12}" fill="#fff">${label}</text></svg>`;
+const bottleSvg = c => `<svg viewBox="0 0 60 104" aria-hidden="true"><rect x="23" y="2" width="14" height="8" rx="2" fill="${c}"/><path d="M24 10h12v12c0 8 12 10 12 24v48q0 6-6 6H18q-6 0-6-6V46c0-14 12-16 12-24z" fill="#dff1fb" stroke="#141414" stroke-opacity=".2"/><rect x="12" y="52" width="36" height="26" fill="${c}"/><circle cx="22" cy="40" r="2" fill="#fff"/><circle cx="34" cy="34" r="1.500" fill="#fff"/><circle cx="38" cy="88" r="2" fill="#fff"/><circle cx="24" cy="90" r="1.500" fill="#fff"/></svg>`;
+const arrow = `<span class="arr" aria-hidden="true">→</span>`;
+const RECIPES = [
+  { name: "Cajun shrimp fried rice", img: "recipe-fried-rice.webp", tags: ["Lunch or dinner", "One pan"], stats: ["25", "4", "~500", "~45g"],
+    ing: ["1.5 lb raw shrimp, peeled", "4 cups cooked rice, cold", "3 eggs", "12 oz bag frozen peas and carrots", "1 bell pepper, diced", "3 green onions, sliced", "2 cloves garlic, minced", "1 tbsp Cajun seasoning", "2 tbsp low-sodium soy sauce", "1 tbsp avocado oil"],
+    steps: ["Toss the shrimp in half the Cajun seasoning. Sear in half the oil over high heat, 2 minutes a side. Set aside.", "Scramble the eggs in the same pan. Set aside with the shrimp.", "Add the rest of the oil, then the bell pepper, garlic and frozen vegetables. Cook 3 minutes.", "Add the rice, soy sauce and remaining Cajun. Press it flat, let it crisp for 2 minutes, stir and repeat.", "Fold the shrimp, eggs and green onions back in. Split into four containers."] },
+  { name: "Lighter butter chicken and rice", img: "recipe-butter-chicken.webp", tags: ["Dinner", "One pan"], stats: ["35", "4", "~450", "~46g"],
+    ing: ["1.5 lb chicken breast, cubed", "1/2 cup plain nonfat Greek yogurt", "1 tbsp garam masala", "1 tsp cumin and 1 tsp paprika", "1 onion, diced", "3 cloves garlic, minced", "1 tbsp grated ginger", "15 oz can tomato sauce", "1 tbsp butter", "1/3 cup half-and-half", "3 cups cooked basmati rice", "Salt"],
+    steps: ["Mix the chicken with the yogurt, spices and a big pinch of salt. Let it sit 10 minutes, or overnight.", "Melt the butter in a deep pan. Cook the onion 4 minutes, then the garlic and ginger for 1 more.", "Add the chicken with all its marinade and cook 5 minutes.", "Pour in the tomato sauce and simmer 12 minutes, until the chicken is cooked through.", "Take it off the heat, stir in the half-and-half and serve over the rice."] },
+  { name: "Beef and sweet potato skillet", tags: ["Lunch or dinner", "One pan"], stats: ["30", "4", "~460", "~40g"],
+    ing: ["1.5 lb 93% lean ground beef", "2 large sweet potatoes, in 1/2-inch cubes", "12 oz bag frozen broccoli, or any frozen vegetable", "1 tbsp olive oil", "1 tsp garlic powder", "1 tsp smoked paprika", "1 tsp chili powder", "Salt and pepper"],
+    steps: ["Microwave the cubed sweet potatoes in a covered bowl for 5 minutes to give them a head start.", "Crisp them in the oil over medium-high heat, 6 to 8 minutes. Set aside.", "Brown the beef with the seasonings, about 6 minutes. Drain any extra fat.", "Add the frozen vegetables and a splash of water. Cover for 4 minutes.", "Toss the sweet potatoes back in and split into four containers."] }
+];
+
+const li = a => a.map(x => `<li>${x}</li>`).join("");
+const chip = a => a.map(([n, c]) => `<li>${n}${c ? `<small>${c} cal</small>` : ""}</li>`).join("");
+document.getElementById("orders").innerHTML = ORDERS.map(o => `
+  <article class="order">
+    ${o.img ? `<img class="card-photo" src="${o.img}" alt="${o.alt || ""}" loading="lazy">` : ""}
+    <div class="order-top"><div class="order-name">${o.logo ? `<img src="${o.logo}" alt="" width="52" height="52">` : ""}<h3>${o.name}</h3></div><ol class="build">${o.build.map(x => `<li><span>${x}</span></li>`).join("")}</ol></div>
+    <div class="order-body">
+      <div class="pick easy"><span class="k">Banned</span><ul class="chips">${li(o.no.map(x => x[0]))}</ul></div>
+      <p class="fair">${o.fair || "Anything else is fair game."}</p>
+    </div>
+  </article>`).join("");
+document.getElementById("stores").innerHTML = STORES.map(([w, n, a, aa, b, ba, url]) => flipTile(
+  `<div class="pic-row">${pimg(a, aa)}${arrow}${pimg(b, ba)}</div><b>${w}</b><span class="to">${n}</span>`,
+  `<div class="pic-row">${pimg(b, ba)}</div><b>${n}</b>${buy("Order at " + w, url)}`)).join("");
+document.getElementById("sodas").innerHTML = SODAS.map(([a, ia, o, io, url, p, purl]) => flipTile(
+  `<div class="pic-row">${pimg(ia, a.split(" or ")[0])}${arrow}${pimg(io, o)}</div><b>${a}</b><span class="to">${o}</span><span class="alt">or ${p}</span>`,
+  `<div class="pic-row">${pimg(io, o)}</div><b>${o}</b>${buy("Order this", url)}<a class="buy2" href="${purl}" target="_blank" rel="noopener">or ${p}</a>`)).join("");
+const snackSvg = (k, n) => `<img class="snack" src="snack-${k}.webp" alt="${n}">`;
+document.getElementById("swapList").innerHTML = SNACKS.map(([o, n, why, k, url]) => flipTile(
+  `<div class="pic-row">${snackSvg(k, n)}</div><span class="alt">Instead of ${o}</span><b>${n}</b>`,
+  `<div class="pic-row">${snackSvg(k, n)}</div><b>${n}</b><span class="alt">${why}</span>${buy("Order this", url)}`)).join("");
+const STAT = ["Minutes", "Servings", "Calories", "Protein"];
+document.getElementById("recipes").innerHTML = RECIPES.map(r => `
+  <article class="recipe">
+    ${r.img ? `<img class="card-photo" src="${r.img}" alt="${r.name}" loading="lazy">` : ""}<div class="recipe-top"><div class="tags">${r.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div><h3>${r.name}</h3></div>
+    <div class="stats">${r.stats.map((v, i) => `<div><b>${v}</b><span>${STAT[i]}</span></div>`).join("")}</div>
+    <div class="recipe-body">
+      <div><h4>Ingredients</h4><ul>${li(r.ing)}</ul></div>
+      <div><h4>Method</h4><ol>${li(r.steps)}</ol></div>
+    </div>
+  </article>`).join("");
+</script>
+<script>
+document.querySelectorAll(".habit.flip, .flipt").forEach(c => {
+  const t = () => c.setAttribute("aria-pressed", c.classList.toggle("on"));
+  c.addEventListener("click", e => { if (!e.target.closest("a")) t(); });
+  c.addEventListener("keydown", e => { if (e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); t(); } });
+});
+</script>
+</body>
+</html>
