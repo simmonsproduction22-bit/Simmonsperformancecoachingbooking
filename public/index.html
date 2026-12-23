@@ -1181,6 +1181,37 @@ async function coachPage(slug, sub = "") {
           <div class="sec-cta">${cta(`Book My ${introPrice} Intro`, "primary lg")}<span>30 minutes, 1-on-1. New clients only.</span></div>
         </div></section>` : ""}
 
+        <section class="block-sec" id="book"><div class="wrap">
+          <div class="intake">
+            <div class="side">
+              <div class="eyebrow">Quick inquiry</div>
+              <h2>${S ? `Book your ${introPrice} intro` : `Tell ${esc(firstName)} about your goals`}</h2>
+              <p>Takes 20 seconds. ${esc(firstName)} texts or calls you back personally to set your time.</p>
+            </div>
+            <form id="contact-form" novalidate>
+              <div class="ct-subject" hidden><span>Subject: <b></b></span><button type="button" class="sm ghost" data-clear-subject aria-label="Clear subject">Clear</button></div>
+              <input type="hidden" name="subject" id="ct-subject">
+              ${S?.tracks ? `<fieldset class="pick"><legend>What do you want to train?</legend>
+                <div class="pick-grid">${S.tracks.map((t) => `<label><input type="checkbox" name="tracks" value="${esc(t.key)}"><span>${esc(t.key)}</span></label>`).join("")}</div>
+                <p class="hint">Pick one or more.</p></fieldset>`
+              : `<div class="field"><label for="ct-msg">How can ${esc(firstName)} help?</label><input id="ct-msg" name="goal"></div>`}
+              <div class="field"><label for="ct-name">Name</label><input id="ct-name" name="name" required autocomplete="name"></div>
+              <div class="field"><label for="ct-phone">Phone number</label><input id="ct-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="(469) 555-0100"></div>
+              <input name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+              <button class="primary lg block" type="submit">${S ? `Book My ${introPrice} Intro` : "Get started"}</button><p class="err" role="status"></p>
+            </form>
+            <div class="side more">
+              ${phoneDigits ? `<p>Rather text or call?</p>
+              <a class="big-num" href="${smsHref}">${esc(coach.contactPhone)}</a>
+              <div class="row" style="gap:8px">
+                <a class="btn gold" href="${smsHref}">${ICON.text}Text ${esc(firstName)}</a>
+                <a class="btn outline" href="${telHref}">${ICON.phone}Call</a>
+              </div>` : ""}
+              ${coach.contactEmail ? `<a href="${esc(mailHref)}" style="color:#CFCAC0;font-size:13px;overflow-wrap:anywhere">${esc(coach.contactEmail)}</a>` : ""}
+            </div>
+          </div>
+        </div></section>
+
         <section class="block-sec" id="packages"><div class="wrap">
           <div class="sec-head"><div class="eyebrow">Pricing</div><h2>Simple pricing</h2></div>
           ${S?.pricing ? `
@@ -1285,37 +1316,6 @@ async function coachPage(slug, sub = "") {
           <div class="sec-head"><div class="eyebrow">FAQ</div><h2>Quick answers</h2></div>
           <div class="faq">${S.faq.map(([q, a], i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
         </div></section>` : ""}
-
-        <section class="block-sec" id="book"><div class="wrap">
-          <div class="intake">
-            <div class="side">
-              <div class="eyebrow">Quick inquiry</div>
-              <h2>${S ? `Book your ${introPrice} intro` : `Tell ${esc(firstName)} about your goals`}</h2>
-              <p>Takes 20 seconds. ${esc(firstName)} texts or calls you back personally to set your time.</p>
-            </div>
-            <form id="contact-form" novalidate>
-              <div class="ct-subject" hidden><span>Subject: <b></b></span><button type="button" class="sm ghost" data-clear-subject aria-label="Clear subject">Clear</button></div>
-              <input type="hidden" name="subject" id="ct-subject">
-              ${S?.tracks ? `<fieldset class="pick"><legend>What do you want to train?</legend>
-                <div class="pick-grid">${S.tracks.map((t) => `<label><input type="checkbox" name="tracks" value="${esc(t.key)}"><span>${esc(t.key)}</span></label>`).join("")}</div>
-                <p class="hint">Pick one or more.</p></fieldset>`
-              : `<div class="field"><label for="ct-msg">How can ${esc(firstName)} help?</label><input id="ct-msg" name="goal"></div>`}
-              <div class="field"><label for="ct-name">Name</label><input id="ct-name" name="name" required autocomplete="name"></div>
-              <div class="field"><label for="ct-phone">Phone number</label><input id="ct-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="(469) 555-0100"></div>
-              <input name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-              <button class="primary lg block" type="submit">${S ? `Book My ${introPrice} Intro` : "Get started"}</button><p class="err" role="status"></p>
-            </form>
-            <div class="side more">
-              ${phoneDigits ? `<p>Rather text or call?</p>
-              <a class="big-num" href="${smsHref}">${esc(coach.contactPhone)}</a>
-              <div class="row" style="gap:8px">
-                <a class="btn gold" href="${smsHref}">${ICON.text}Text ${esc(firstName)}</a>
-                <a class="btn outline" href="${telHref}">${ICON.phone}Call</a>
-              </div>` : ""}
-              ${coach.contactEmail ? `<a href="${esc(mailHref)}" style="color:#CFCAC0;font-size:13px;overflow-wrap:anywhere">${esc(coach.contactEmail)}</a>` : ""}
-            </div>
-          </div>
-        </div></section>
       </main>
       <footer><div class="wrap">
         ${S?.pages ? `<nav class="foot-links" aria-label="Training locations and programs">${S.pages.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}${S.googleReviewsUrl ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>` : ""}</nav>` : ""}
