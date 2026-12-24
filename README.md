@@ -152,3 +152,14 @@ The client portal is a separate small app in `public/portal/`, linked from the f
 - `public/portal/fuel/` is the Simmons fuel guide, copied as is and shown in the Nutrition tab.
 - `public/portal/supabase.js` is the Supabase browser library (v2.121.0), kept in the repo so the page loads nothing from other sites.
 - `scripts/build.mjs` ships `public/portal/` unchanged and leaves it out of the marketing-page checks.
+
+### Card payments in the portal (Stripe)
+
+Clients can pay for a pack by card from the pack's "Add lessons" sheet. They pay on Stripe's checkout page, come back to the portal, and the lessons are on their balance right away, with nothing to confirm. Zelle and Cash App stay available underneath. Card money goes to your own Stripe balance; Stripe's fee (about 2.9% + 30¢) comes out of it. No sales tax is added.
+
+- **Switch:** Hours → Getting paid → Card payments → Turn on. While it is off, clients see only Zelle and Cash App. The same card lists the latest card payments.
+- **Code:** `supabase/migrations/20261224000000_card_payments.sql` (database) and `supabase/functions/card-checkout` and `card-webhook` (edge functions in the Supabase project). They are deployed to Supabase directly, not by Netlify.
+- **Stripe key:** in Supabase, **Edge Functions → Secrets**, add `STRIPE_SECRET_KEY`. A restricted key with **Checkout Sessions: Write** is enough. Until it is there, "Pay by card" answers that card payments are not set up.
+- **Webhook (recommended):** so a payment still counts if the client closes the page before coming back. In Stripe, **Developers → Webhooks → Add endpoint** `https://sydyjflmqvxsmkxejpgh.supabase.co/functions/v1/card-webhook` with events `checkout.session.completed` and `checkout.session.expired`, then save its signing secret in Supabase as `STRIPE_WEBHOOK_SECRET`.
+- **Rules:** the price always comes from the database (including a client's own pricing), a checkout is counted once however many times Stripe reports it, and the amount Stripe charged must match the pack price.
+- **Refunds:** refund in the Stripe dashboard, then take the lessons off under Clients.
