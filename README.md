@@ -9,7 +9,7 @@ Built for one coach first, with multiple coaches supported from day one: each co
 Live at **https://simmonsperformancecoaching.netlify.app** (Netlify project `simmonsperformancecoaching`, deploys on every push to `main`).
 
 1. **Deploy on Netlify** from this repo. The build command (`node scripts/build.mjs`) builds the finished site into `dist/`: it pre-renders the home page so search engines and AI crawlers get the full copy without running scripts, writes the search info (JSON-LD), the four local landing pages, `/llms.txt` and the sitemap, and fills in the site address. Netlify Database is set up and every migration runs on deploy.
-2. **Create your coach account first** at `/admin`, using page address `simmons`. The very first account is filled in automatically from `src/defaults.ts`: name, headline, bio, credentials, Dallas location and training spots, contact email and phone, Zelle and Cash App, 12-hour cancel window, weekly hours (Mon–Fri 3–8 PM, Sat 9 AM–2 PM) and the packages (12-pack, 8-pack, single, $50 intro lesson for new clients, small groups). Change anything in Settings.
+2. **Create your coach account first** at `/admin`, using page address `simmons`. The very first account is filled in automatically from `src/defaults.ts`: name, headline, bio, credentials, Dallas location and training spots, contact email and phone, Zelle and Cash App, 12-hour cancel window, weekly hours (Mon–Fri 5 AM–8 PM, Sat 6 AM–8 PM, closed Sunday) and the packages (12-pack, 8-pack, single, $50 intro lesson for new clients, small groups). Change anything in Settings.
 3. **Turn on email**, the same setup as the Fortis MMA site (Netlify Forms):
    - In Netlify, open **Forms** and enable form detection, then redeploy once so the forms are picked up.
    - Under **Forms → Form notifications → Add notification → Email**, send to `Connor@SimmonsPerformanceCoaching.com`. Add one for each form (or "Any form"):
@@ -87,7 +87,7 @@ Stripe fees: about 2.9% + 30¢ per card payment (about $7.26 on $240). Transfers
 
 ## Packages, groups and corporate
 
-- **Private packages**: one price for N lessons. The **Packages** tab has a one-tap starter set: Single $125, 8-Pack $900 ($112.50 each), 12-Pack $1,200 ($100 each).
+- **Private packages**: one price for N lessons. The **Packages** tab has a one-tap starter set: Single $125, 8-Pack $880 ($110 each), 12-Pack $1,200 ($100 each).
 - **Small groups** (type "Small group"): the price is **per person** with a min/max headcount (starter: $50/person, 3–10 people). One client picks the headcount and pays for everyone, e.g. 4 people = $200. The booked lesson shows as "Group of 4", and closing it out releases the full $200.
 - **Premium corporate training**: a "Request a quote" form on the coach page sends requests to the **Requests** tab. **Create offer** makes a private package with a custom price and a link only that company can open (it's never listed publicly). They sign up through the link and pay by card like any other package, and it releases per session.
 - Clients with more than one kind of lesson left (say a private lesson and a group of 3) pick which one when booking.

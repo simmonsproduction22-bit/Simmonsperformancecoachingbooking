@@ -98,7 +98,7 @@ const business = {
   email: BUSINESS.email, telephone: "+1-469-307-6899", priceRange: "$50-$125",
   address, location: { "@type": "Place", name: BUSINESS.gym, address },
   areaServed: areaServed(BUSINESS.areas),
-  openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: BUSINESS.hours.days, opens: BUSINESS.hours.opens, closes: BUSINESS.hours.closes }],
+  openingHoursSpecification: BUSINESS.hours.spans.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
   founder: { "@id": ID.coach }, employee: { "@id": ID.coach },
   paymentAccepted: "Zelle, Cash App",
   hasOfferCatalog: { "@type": "OfferCatalog", name: "Private coaching, group training and on-site training", itemListElement: SERVICES.map(offer) },
