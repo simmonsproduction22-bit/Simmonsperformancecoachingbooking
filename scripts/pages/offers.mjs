@@ -61,11 +61,12 @@ export const OFFER_PAGES = [
         "You do not have to fight or spar. Training is built around strength and conditioning, and padwork can be added if you want it. Read more about <a href=\"/strength-conditioning-coach-dallas/\">strength and conditioning coaching</a>.",
       ] },
     ],
-    faq: ["Do I have to fight", "Do I need any", "Where do we train", "What hours"],
+    faq: ["Do I have to fight", "Do I need any", "What hours"],
     extraFaq: [
       ["How much is the 8-Week Weight Loss Transformation?", `${usd(O.price)}, paid upfront. It includes ${O.sessions} private sessions, your roadmap, and weekly verified weigh-ins.`],
       ["What is the weight loss goal?", `${O.percentPerWeek}% of your starting body weight per week for ${O.weeks} weeks, which is ${O.percentPerWeek * O.weeks}% in total. For example, at a starting weight of ${O.slider.start} lb the goal is ${(O.slider.start * O.percentPerWeek / 100).toFixed(1)} lb per week and ${(O.slider.start * O.percentPerWeek * O.weeks / 100).toFixed(1)} lb over the 8 weeks.`],
       ["What do I get if I hit the goal?", `${usd(O.cashBack)} cash back, or a ${usd(O.credit)} credit toward continuing your training. You choose.`],
+      ["Where are the sessions held?", "At Fortis MMA, 301 Texas St in Downtown Dallas, 1-on-1 with Connor."],
       ["What are the fair-play terms?", `Attend at least ${O.minSessions} of the ${O.sessions} sessions (about 90% attendance), keep your goal weight at or above a healthy BMI, and no extreme water cutting. All weigh-ins are verified.`],
     ],
   },
