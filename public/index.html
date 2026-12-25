@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-site-verification" content="kTlDIEV2IMtwjzFmeH0_u-afFmji01lDF45SUJVXhYs" />
 <title>Simmons Performance Coaching | Private Strength, Striking, Grappling &amp; MMA Coaching in Dallas</title>
 <!-- seo:start (search and link previews; __SITE_URL__ is filled in at build time by scripts/build.mjs) -->
 <meta name="description" content="Private strength and conditioning, striking, grappling and MMA coaching with Connor Simmons. Train in Downtown Dallas at Fortis MMA, in Richardson, or right in your office or home. No fighting required. Book a $50, 30-minute intro lesson.">
@@ -25,6 +26,24 @@
 <!-- seo:end -->
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- ga:start (optional GA4; measurement ID is filled at deploy from GA_MEASUREMENT_ID) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.GA_MEASUREMENT_ID = "__GA_MEASUREMENT_ID__";
+(function () {
+  var id = String(window.GA_MEASUREMENT_ID || "").trim();
+  if (!/^G-[A-Z0-9]+$/i.test(id)) return;
+  function gtag(){ window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag("js", new Date());
+  gtag("config", id);
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+  document.head.appendChild(s);
+})();
+</script>
+<!-- ga:end -->
 <meta name="theme-color" content="#F8F7F4">
 <!-- preload:hero (the build adds a preload for the top photo here) -->
 <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-900.woff2" crossorigin>
@@ -801,6 +820,19 @@ function notify(form, fields) {
   const body = new URLSearchParams({ "form-name": form, ...Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, String(v ?? "")])) });
   return fetch("/", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body }).catch(() => {});
 }
+/** Fire a conversion event through gtag when GA4/GTM is present; otherwise push to dataLayer. */
+function trackEvent(name, params = {}) {
+  if (typeof window.gtag === "function") {
+    window.gtag("event", name, params);
+    return;
+  }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: name, ...params });
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="tel:"]');
+  if (a) trackEvent("click_call", { link_url: a.getAttribute("href") || "" });
+});
 const money = (c) => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -1033,6 +1065,7 @@ function wireContact(firstName, slug) {
     const goal = tracks.join(", ") || String(f.goal || "").trim();
     await notify("contact", { subject: topic ? `Website inquiry: ${topic}` : "Website inquiry", topic, name: f.name, email: "", phone: f.phone, tracks: tracks.join(", "), goal,
       message: `${topic ? `Subject: ${topic}\n` : ""}Wants to train: ${goal || "not picked"}`, page: slug });
+    trackEvent("generate_lead", { form_name: "contact" });
     cf.reset(); setSubject(""); $(".err", cf).textContent = ""; toast(`Sent! ${firstName} will text or call you soon.`);
   });
   barWatch?.disconnect();
@@ -1595,7 +1628,7 @@ async function coachPage(slug, sub = "") {
         <li><strong>Technical data:</strong> your IP address with payment submissions, used only to block spam.</li></ul>
       <h2>How we use it</h2><p>To confirm payments, schedule and run your lessons, and reply to you. We don't sell your information, share it with advertisers, or use it for ads.</p>
       <h2>Payments</h2><p>You pay us directly by Zelle or Cash App and upload a screenshot of the payment. We never see your card or bank details: we only see the screenshot you upload and the payment in our own account.</p>
-      <h2>Where it's stored</h2><p>The site and its data are hosted by Netlify. Messages sent through the contact forms are delivered by email. Sign-in uses a token saved on your device; we don't use advertising cookies or trackers.</p>
+      <h2>Where it's stored</h2><p>The site and its data are hosted by Netlify. Messages sent through the contact forms are delivered by email. Sign-in uses a token saved on your device. If Google Analytics is enabled, it records page visits and conversion events such as form submissions and call-button clicks. We don't use advertising cookies or sell your information.</p>
       <h2>Your choices</h2><p>You can ask to see, correct or delete your information at any time: ${contact}. We keep booking and payment records only as long as we need them for our business records.</p>
       <h2>Children</h2><p>Lessons for anyone under 18 are booked by a parent or guardian, who provides the contact details.</p>
       <h2>Changes</h2><p>If this policy changes, we'll update it here and change the date above.</p>`;
@@ -1665,6 +1698,7 @@ async function coachPage(slug, sub = "") {
       handleForm($("form", body), async (f) => {
         await api("POST", `/c/${slug}/inquiries`, f);
         notify("quote-request", { name: f.name, company: f.company, email: f.email, phone: f.phone, group_size: f.groupSize, message: f.message });
+        trackEvent("generate_lead", { form_name: "quote-request" });
         close(); toast(`Request sent. ${firstName} will be in touch.`);
       });
     });
@@ -1748,6 +1782,7 @@ async function coachPage(slug, sub = "") {
               const where = venue;
               await api("POST", `/c/${slug}/lessons`, { startsAt: pick, note: $("#b-note").value, purchaseId: chosen?.credit.purchaseId, location: where }, token);
               notify("lesson-booked", { name: me.client.name, email: me.client.email, phone: me.client.phone, when: fmtWhen(pick, tz), where, note: $("#b-note").value });
+              trackEvent("generate_lead", { form_name: "lesson-booked" });
             }
             close(); toast(moving ? "Lesson moved" : "Lesson booked"); await loadMe(); draw();
           } catch (x) { $(".err", body).textContent = x.message; go.disabled = false; }
