@@ -12,12 +12,14 @@ export const BUSINESS = {
   city: "Dallas",
   region: "TX",
   areas: ["Downtown Dallas, TX", "Richardson, TX"],
+  // Matches the Google Business Profile. 5:00 to 8:00 AM on weekdays is the priority morning block at Fortis MMA.
   hours: {
-    spans: [
+    spec: [
       { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "05:00", closes: "20:00" },
       { days: ["Saturday"], opens: "06:00", closes: "20:00" },
     ],
-    text: "Monday to Friday, 5:00 AM to 8:00 PM, and Saturday, 6:00 AM to 8:00 PM (closed Sunday)",
+    text: "Monday to Friday, 5:00 AM to 8:00 PM. Saturday, 6:00 AM to 8:00 PM. Closed Sunday",
+    short: "Mon to Fri 5 AM to 8 PM · Sat 6 AM to 8 PM · Sun closed",
   },
   cancelWindow: "12-hour cancellation window",
   googleReviews: "https://g.page/r/CeX-iZJrM7IqEAI/review",
@@ -38,7 +40,7 @@ export const TRACKS = [
 export const SERVICES = [
   { name: "30-Minute Intro Lesson", price: 50, note: "new clients only", text: "A 30-minute 1-on-1 session with Connor for new clients." },
   { name: "Single Private Lesson", price: 125, note: "one 60-minute lesson", text: "One 60-minute private session." },
-  { name: "Private Lesson Packages", price: [100, 119], unit: "lesson", note: "per 60-minute lesson", text: "60-minute private sessions. The per-lesson rate depends on the package." },
+  { name: "Private Lesson Packages", price: [100, 115], unit: "lesson", note: "per 60-minute lesson", text: "60-minute private sessions. 4 lessons $460, 8 lessons $880, 12 lessons $1,200." },
   { name: "Small Group Training (3+ people)", price: 50, unit: "person", note: "per person", text: "Three or more people training together. Priced per person." },
   { name: "In-Office / In-Home Training", price: null, quote: "Ask Connor", text: "Private training at your office or home in Downtown Dallas or Richardson." },
   { name: "Corporate Wellness & Team Events", price: null, quote: "Custom quote", text: "Sessions for teams, in your office or at the gym. Every event is quoted to fit the group." },
@@ -74,16 +76,16 @@ export const HOME_SNAPSHOT = {
 };
 
 // An example 60-minute session, as shown on the home page.
-const SESSION_STEPS = [
+export const SESSION_STEPS = [
   ["Warm-up (5 min)", "Mobility and movement to get going."],
   ["Fundamentals (10 to 15 min)", "Stance, footwork, and clean basics."],
   ["Technique (20 min)", "Padwork, drilling, or lifting, depending on your track."],
   ["Conditioning (20 min)", "Strength and conditioning work to finish."],
 ];
-const SESSION_NOTE = "This is an example. Every session is customized around whether you're training strength, striking, grappling, or MMA.";
+export const SESSION_NOTE = "This is an example. Every session is customized around whether you're training strength, striking, grappling, or MMA.";
 
 // The coaching and training photos in /public: [file, what it shows, focal point kept in view when cropped].
-const PHOTO = {
+export const PHOTO = {
   mitts: ["/coach-mitts.jpg", "Connor Simmons holding focus mitts for a private lesson", "50% 20%"],
   mitts2: ["/coach-mitts-2.jpg", "Connor Simmons ready with focus mitts", "50% 18%"],
   drill: ["/train-athletes.jpg", "A partner striking drill with a coach watching", "38% 45%"],
@@ -104,7 +106,7 @@ export const LANDING_PAGES = [
     slug: "downtown-dallas-mma-boxing",
     navLabel: "Downtown Dallas MMA & Boxing",
     title: "Private MMA & Boxing Lessons in Downtown Dallas | Simmons Performance Coaching",
-    description: "1-on-1 MMA and boxing coaching with Connor Simmons at Fortis MMA, 301 Texas St in Downtown Dallas. Beginners welcome. Monday to Friday, 5 AM to 8 PM, and Saturday, 6 AM to 8 PM. Book a $50 intro lesson.",
+    description: "1-on-1 MMA and boxing coaching with Connor Simmons at Fortis MMA, 301 Texas St in Downtown Dallas. Beginners welcome. Book a $50, 30-minute intro lesson.",
     eyebrow: "Fortis MMA · 301 Texas St · Downtown Dallas",
     h1: ["Private MMA & Boxing in", "Downtown Dallas"],
     lede: "1-on-1 coaching with Connor Simmons at Fortis MMA, 301 Texas St. Learn real striking and grappling, get a hard workout, and fit it around your workday.",
@@ -116,7 +118,7 @@ export const LANDING_PAGES = [
     sections: [
       { h2: "Train at Fortis MMA, 301 Texas St", p: [
         "Private lessons take place at Fortis MMA in Downtown Dallas. Regular sessions are 60 minutes, 1-on-1 with Connor, and built around your level and your goals. New clients start with a $50, 30-minute intro lesson.",
-        "Sessions run Monday through Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM, with early-morning slots for people who train before work.",
+        "Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM. Weekday mornings from 5:00 to 8:00 AM are the priority block at Fortis MMA for people who train before work.",
         "Work downtown and can't get away from the office? Connor also brings private training to you. See <a href=\"/in-office-corporate-wellness-dallas/\">in-office training in Downtown Dallas</a>.",
       ] },
       { h2: "Example 60-minute session", p: [SESSION_NOTE], list: SESSION_STEPS },
@@ -133,8 +135,8 @@ export const LANDING_PAGES = [
   {
     slug: "richardson-private-mma-training",
     navLabel: "Richardson Private MMA Training",
-    title: "Private MMA, Striking & Grappling Coaching in Richardson, TX | Simmons Performance Coaching",
-    description: "Private MMA, striking and grappling coaching in Richardson, TX with Connor Simmons. 1-on-1 sessions for beginners through competitive athletes, plus in-home and in-office training. Book a $50 intro lesson.",
+    title: "Private MMA & Boxing Coach in Richardson, TX | Simmons Performance Coaching",
+    description: "Private MMA, striking and grappling coaching in Richardson, TX with Connor Simmons. 1-on-1 sessions for every level, in-home or in-office. Book a $50 intro lesson.",
     eyebrow: "Private coaching · Richardson, TX",
     h1: ["Private MMA, Striking & Grappling Coaching in", "Richardson"],
     lede: "1-on-1 coaching with Connor Simmons for people who live or work in Richardson. Train in Richardson, at Fortis MMA in Downtown Dallas, or at your home or office.",
@@ -146,7 +148,7 @@ export const LANDING_PAGES = [
     sections: [
       { h2: "Private coaching for Richardson", p: [
         "Connor coaches private sessions in Richardson by appointment, and brings on-site training to homes and offices in Richardson.",
-        "Prefer a full gym? In-gym private lessons are at Fortis MMA, 301 Texas St in Downtown Dallas. Sessions run Monday through Friday, 5:00 AM to 8:00 PM, and Saturday, 6:00 AM to 8:00 PM.",
+        "Prefer a full gym? In-gym private lessons are at Fortis MMA, 301 Texas St in Downtown Dallas. Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM.",
       ] },
       { h2: "Striking, grappling, or both", list: [
         ["Striking", "Boxing and Muay Thai fundamentals: stance, footwork, combinations, and defense."],
@@ -163,8 +165,8 @@ export const LANDING_PAGES = [
   },
   {
     slug: "in-office-corporate-wellness-dallas",
-    navLabel: "In-Office Training & Corporate Wellness",
-    title: "In-Office Private Training & Corporate Wellness in Downtown Dallas & Richardson | Simmons Performance Coaching",
+    navLabel: "In-Office & Corporate Wellness",
+    title: "In-Office Training & Corporate Wellness in Dallas | Simmons Performance Coaching",
     description: "In-office private MMA, boxing and fitness training in Downtown Dallas and Richardson, plus corporate wellness sessions and team events with Connor Simmons.",
     eyebrow: "On-site training · Downtown Dallas & Richardson",
     h1: ["In-Office Private Training &", "Corporate Wellness"],
@@ -177,7 +179,7 @@ export const LANDING_PAGES = [
     sections: [
       { h2: "Private training in your office", p: [
         "No commute and no gym bag to plan around. Connor comes to your office or home in Downtown Dallas or Richardson for a 60-minute private session built around your goals.",
-        "Train strength and conditioning, striking, grappling, or MMA. Sessions are available Monday through Friday, 5:00 AM to 8:00 PM, and Saturday, 6:00 AM to 8:00 PM.",
+        "Train strength and conditioning, striking, grappling, or MMA. Sessions are available Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM.",
         "Not sure yet? Start with a $50, 30-minute intro lesson and decide from there.",
       ] },
       { h2: "Corporate wellness and team events", p: [
@@ -193,8 +195,8 @@ export const LANDING_PAGES = [
   {
     slug: "beginner-mma-fitness-dallas",
     navLabel: "Beginner MMA, Boxing & Fitness",
-    title: "Beginner Private MMA, Boxing & Fitness Coaching in Dallas | Simmons Performance Coaching",
-    description: "Private MMA, boxing and fitness coaching for complete beginners in Dallas. No experience needed, gloves and wraps provided. Start with a $50 intro lesson with Connor Simmons.",
+    title: "Beginner MMA, Boxing & Fitness Coaching in Dallas | Simmons Performance Coaching",
+    description: "Private MMA, boxing and fitness coaching for complete beginners in Dallas. No experience needed, gloves and wraps provided. Start with a $50 intro lesson.",
     eyebrow: "Zero experience needed · Dallas, TX",
     h1: ["Beginner Private MMA, Boxing &", "Fitness Coaching"],
     lede: "Never thrown a punch? Good. Most of Connor's private clients start as complete beginners. Learn real technique step by step and get a hard workout, 1-on-1, at your pace.",
@@ -214,10 +216,10 @@ export const LANDING_PAGES = [
       ], list: SESSION_STEPS },
       { h2: "Fitness you actually use", p: [
         "You learn real striking and grappling fundamentals while getting a full-body workout, with strength and conditioning built into the session.",
-        "Train at Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home. Sessions run Monday through Friday, 5:00 AM to 8:00 PM, and Saturday, 6:00 AM to 8:00 PM.",
+        "Train at Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home. Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM.",
       ] },
       { h2: "After the intro", p: [
-        "A single 60-minute private lesson is $125, and lesson packages are $100 to $119 per lesson, depending on the package. Reschedule or cancel at least 12 hours ahead and the lesson goes back on your balance.",
+        "A single 60-minute private lesson is $125, and lesson packages are $100 to $115 per lesson, depending on the package. Reschedule or cancel at least 12 hours ahead and the lesson goes back on your balance.",
       ] },
     ],
     faq: ["Do I need any", "Do I have to fight", "How much is the intro", "What should I bring", "Where do we train", "Do you train teens"],
