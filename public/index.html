@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simmons Performance Coaching | Private Strength, Striking, Grappling &amp; MMA Coaching in Dallas</title>
-<!-- seo:start (search and link previews; __SITE_URL__ is filled in at deploy by scripts/stamp-site-url.mjs) -->
+<!-- seo:start (search and link previews; __SITE_URL__ is filled in at build time by scripts/build.mjs) -->
 <meta name="description" content="Private strength and conditioning, striking, grappling and MMA coaching with Connor Simmons. Train in Downtown Dallas at Fortis MMA, in Richardson, or right in your office or home. No fighting required. Book a $50, 30-minute intro lesson.">
 <link rel="canonical" href="__SITE_URL__/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Simmons Performance Coaching">
 <meta property="og:title" content="Simmons Performance Coaching | Private Strength, Striking, Grappling &amp; MMA Coaching in Dallas">
 <meta property="og:description" content="Private strength and conditioning, striking, grappling and MMA coaching with Connor Simmons. Train in Downtown Dallas at Fortis MMA, in Richardson, or right in your office or home. No fighting required. Book a $50, 30-minute intro lesson.">
@@ -24,11 +26,17 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#F8F7F4">
-<link rel="preload" as="image" href="/coach-mitts.jpg" fetchpriority="high">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- preload:hero (the build adds a preload for the top photo here) -->
+<link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-900.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope.woff2" crossorigin>
 <style>
+/* Fonts are served from this site (public/fonts), so the page waits on nobody else. The "Fallback" faces are Arial
+   resized to the same width as the real fonts, so text does not move when they arrive. */
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/fonts/manrope.woff2") format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 900; font-display: swap; src: url("/fonts/big-shoulders-900.woff2") format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/big-shoulders-800.woff2") format("woff2"); }
+@font-face { font-family: "Display Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial"); font-weight: 800 900; size-adjust: 69%; ascent-override: 128%; descent-override: 32%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback"; src: local("Arial"); size-adjust: 103.3%; }
 /* Bright, clean, high-contrast. Warm white canvas, stone surfaces, charcoal type, refined gold accents,
    and occasional dark charcoal bands (credential strip, primary buttons) for punch. Photos show in natural color. */
 :root {
@@ -44,8 +52,8 @@
   --radius: 18px; --radius-sm: 10px;
   --shadow: 0 1px 2px rgba(17,17,17,.04), 0 12px 32px -18px rgba(17,17,17,.18);
   --glow: 0 0 0 1px rgba(176,130,59,.5), 0 18px 40px -20px rgba(176,130,59,.55);
-  --display: "Big Shoulders Display", "Oswald", "Arial Narrow", Impact, sans-serif;
-  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Big Shoulders Display", "Display Fallback", "Arial Narrow", Impact, sans-serif;
+  --body: "Manrope", "Body Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -155,6 +163,7 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* Photos: natural color, no grading. */
 .ph { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--stone); min-height: 160px; }
+picture { display: contents; }
 .ph.has-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .ph svg.fig { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 86%; width: auto; opacity: .35; }
 .ph .ph-label { position: absolute; left: 12px; bottom: 12px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(17,17,17,.6); padding: 4px 9px; border-radius: 99px; }
@@ -408,6 +417,14 @@ details > summary::-webkit-details-marker { display: none; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 22px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); font-weight: 700; }
 .foot-links a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .foot-links a:hover { text-decoration: underline; }
+.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 32px; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+.foot-cols h2 { font: 800 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 4px; }
+.foot-cols ul { list-style: none; margin: 0; padding: 0; }
+.foot-cols a { color: var(--text); text-decoration: none; font-weight: 700; display: flex; align-items: center; min-height: 44px; }
+.foot-cols a:hover { text-decoration: underline; }
+@media (max-width: 760px) { .foot-cols { grid-template-columns: 1fr; gap: 18px; } }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 10px; font-weight: 800; text-decoration: none; }
+.skip:focus { top: 12px; }
 /* FAQ */
 .faq { display: grid; gap: 10px; max-width: 860px; }
 .faq details { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
@@ -594,6 +611,8 @@ function ph(label) {
     <span class="ph-label">${esc(label)}</span></div>`;
 }
 /** The coach's photo, cropped to fill its frame. */
+// Small copies of each photo (public/img/). Written by scripts/make-images.py: [name, hash, width, height, widths, has AVIF].
+const IMG = /*images:start*/{"/coach-mitts-2.jpg":["coach-mitts-2","a1ab4bd9",899,1350,[320,480,640,800],true],"/coach-mitts.jpg":["coach-mitts","5f769644",899,1350,[320,480,640,800],true],"/coach.jpg":["coach","ab427870",1400,933,[320,480,640,800,1080,1400],true],"/corporate.jpg":["corporate","5626c38e",1600,649,[320,480,640,800,1080,1400],true],"/groups.jpg":["groups","f969b11b",1400,817,[320,480,640,800,1080,1400],true],"/hero.jpg":["hero","b877e7ad",1206,1384,[320,480,640,800,1080],true],"/logo-mask.webp":["logo-mask","29d587eb",512,512,[96,192],false],"/logo.webp":["logo","4e461bff",512,512,[96,192],false],"/train-athletes.jpg":["train-athletes","70f4c360",1280,853,[320,480,640,800,1080,1280],true],"/train-padwork.jpg":["train-padwork","3b815967",1280,853,[320,480,640,800,1080,1280],true],"/train-team.jpg":["train-team","be7a9ab7",1280,853,[320,480,640,800,1080,1280],true]}/*images:end*/;
 const PHOTOS = { coach: "/coach-mitts-2.jpg", hero: "/coach-mitts.jpg", groups: "/groups.jpg", corporate: "/corporate.jpg", logo: "/logo.webp", logoMask: "/logo-mask.webp" };
 // ======================================================================
 // Site content for Connor's page (/simmons). Edit copy, photos, reviews, travel fee and FAQ here.
@@ -680,11 +699,33 @@ const SITE_CONTENT = {
       { name: "In-Office & In-Home", area: "Downtown Dallas & Richardson" },
     ],
     // Local pages linked from the footer (built by scripts/build.mjs from scripts/site-data.mjs).
-    pages: [
-      ["/downtown-dallas-mma-boxing/", "Downtown Dallas MMA & Boxing"],
-      ["/richardson-private-mma-training/", "Richardson Private MMA Training"],
-      ["/in-office-corporate-wellness-dallas/", "In-Office Training & Corporate Wellness"],
-      ["/beginner-mma-fitness-dallas/", "Beginner MMA, Boxing & Fitness"],
+    // Footer links, in three groups. The build fails if a page it makes is missing from this list.
+    pageGroups: [
+      ["Locations", [
+        ["/downtown-dallas-mma-boxing/", "Downtown Dallas MMA & Boxing"],
+        ["/richardson-private-mma-training/", "Richardson Private MMA Training"],
+        ["/in-office-corporate-wellness-dallas/", "In-Office & Corporate Wellness"],
+        ["/uptown-dallas-private-training/", "Private Training Near Uptown"],
+        ["/deep-ellum-private-mma-boxing/", "Deep Ellum Private MMA & Boxing"],
+        ["/design-district-private-training/", "Design District Strength Coach"],
+        ["/victory-park-private-training/", "Victory Park Private Training"],
+      ]],
+      ["Training", [
+        ["/private-boxing-lessons-dallas/", "Private Boxing Lessons"],
+        ["/private-muay-thai-kickboxing-dallas/", "Private Muay Thai & Kickboxing"],
+        ["/private-jiu-jitsu-lessons-dallas/", "Private Jiu-Jitsu Lessons"],
+        ["/private-wrestling-lessons-dallas/", "Private Wrestling Lessons"],
+        ["/strength-conditioning-coach-dallas/", "Strength & Conditioning Coach"],
+        ["/beginner-mma-fitness-dallas/", "Beginner MMA, Boxing & Fitness"],
+      ]],
+      ["Guides", [
+        ["/guides/first-private-lesson/", "Your First Private Lesson"],
+        ["/guides/boxing-vs-muay-thai/", "Boxing vs Muay Thai"],
+        ["/guides/do-you-have-to-spar/", "Do You Have to Spar?"],
+        ["/guides/private-lessons-vs-group-classes/", "Private Lessons vs Group Classes"],
+        ["/guides/how-often-should-beginners-train/", "How Often Should You Train?"],
+        ["/guides/", "All guides"],
+      ]],
     ],
     // Shown on the page and copied into the search info (FAQPage) at build time, so the two always match.
     faq: [
@@ -713,11 +754,30 @@ const ICON = {
   card: `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 4v8h16V9H4zm0-2h16V7H4v0zm2 6h5v2H6v-2z"/></svg>`,
 };
 /** The SPC badge with a gold light sweeping across it. */
+/** Address of one small copy of a photo: the widest one that is at most `max` pixels wide. */
+function imgUrl(src, max, ext) {
+  const m = IMG[src]; if (!m) return src;
+  const w = m[4].filter((x) => x <= max).pop() || m[4][0];
+  return w ? `/img/${m[0]}-${w}.${m[1]}.${ext || (m[5] ? "avif" : "webp")}` : src;
+}
+/**
+ * A photo as the browser should load it: AVIF or WebP at the width the screen needs, with its real size so the page
+ * never jumps while it loads. `sizes` says how wide the photo is shown; `eager` is for the one photo at the top.
+ */
+function pic(src, alt, pos, sizes, eager) {
+  const m = IMG[src];
+  const attrs = `alt="${esc(alt)}"${m ? ` width="${m[2]}" height="${m[3]}"` : ""} ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}${pos ? ` style="object-position:${esc(pos)}"` : ""}`;
+  if (!m || !m[4].length) return `<img src="${esc(src)}" ${attrs}>`;
+  const set = (ext) => m[4].map((w) => `/img/${m[0]}-${w}.${m[1]}.${ext} ${w}w`).join(", ");
+  const sz = sizes || "(max-width: 640px) 92vw, (max-width: 1100px) 50vw, 560px";
+  return `<picture>${m[5] ? `<source type="image/avif" srcset="${set("avif")}" sizes="${sz}">` : ""}<source type="image/webp" srcset="${set("webp")}" sizes="${sz}"><img src="${esc(src)}" ${attrs}></picture>`;
+}
 function logoMark(size = "") {
-  return `<span class="logo-mark ${size}" aria-hidden="true" style="--logo-mask:url('${PHOTOS.logoMask}')"><img src="${PHOTOS.logo}" alt=""></span>`;
+  const big = size === "md" || size === "lg";
+  return `<span class="logo-mark ${size}" aria-hidden="true" style="--logo-mask:url('${big ? PHOTOS.logoMask : imgUrl(PHOTOS.logoMask, 96)}')"><img src="${big ? PHOTOS.logo : imgUrl(PHOTOS.logo, 96)}"${big ? "" : ` srcset="${imgUrl(PHOTOS.logo, 96)} 1x, ${imgUrl(PHOTOS.logo, 192)} 2x"`} width="96" height="96" alt=""></span>`;
 }
 function photo(alt, position = "50% 30%", src = PHOTOS.coach) {
-  return `<div class="ph has-img"><img src="${src}" alt="${esc(alt)}" loading="lazy" style="object-position:${position}"></div>`;
+  return `<div class="ph has-img">${pic(src, alt, position)}</div>`;
 }
 const venueList = (v) => String(v || "").split(/\s*·\s*|\n/).map((x) => x.trim()).filter(Boolean);
 const isHome = (v) => /home/i.test(v);
@@ -890,8 +950,16 @@ async function slotPicker(el, tz, maxDays, fetchSlots, onPick) {
 // ======================================================================
 const app = $("#app");
 let keepStatic = false; // true while the pre-rendered home page is on screen and live data is still loading
+/** Marks a page search engines should skip (dashboard, sign-in, an address with no page). */
+function noindex() {
+  let m = document.querySelector('meta[name="robots"]');
+  if (!m) { m = document.createElement("meta"); m.name = "robots"; document.head.appendChild(m); }
+  m.content = "noindex";
+}
 function route() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
+  if (path !== "/") { const c = document.querySelector('link[rel="canonical"]'); if (c) c.href = location.origin + path; }
+  if (path === "/admin" || location.search) noindex();
   // The home page is Connor's page: skip the coach lookup and go straight there.
   // The page arrives already drawn (pre-rendered at build time). Keep it on screen for the home page; clear it anywhere else.
   const pre = app.dataset.prerendered || ""; delete app.dataset.prerendered;
@@ -977,7 +1045,8 @@ async function coachPage(slug, sub = "") {
       app.onclick = (ev) => { const b = ev.target.closest('[data-act="go"]'); if (b) { ev.preventDefault(); goTo(b.dataset.to); } };
       return wireContact("Connor", slug);
     }
-    app.innerHTML = `<div class="wrap auth"><div class="card"><h2>Page not found</h2><p class="muted">There's no coach at this address.</p><a href="/">Go home</a></div></div>`;
+    noindex(); document.title = "Page not found | Simmons Performance Coaching";
+    app.innerHTML = `<div class="wrap auth"><div class="card"><h1>Page not found</h1><p class="muted">There's nothing at this address.</p><a class="btn primary" href="/">Go to the home page</a></div></div>`;
     return;
   }
   const coach = pub.coach, tz = coach.timezone;
@@ -1075,7 +1144,7 @@ async function coachPage(slug, sub = "") {
     const jump = (to, label, cls = "") => `<a ${cls ? `class="${cls}" ` : ""}href="#${to}" data-act="go" data-to="${to}">${label}</a>`;
     const payNames = payMethods.map((m) => m[0] === "card" ? "card" : m[1]);
     const payList = payNames.length === 2 ? payNames.join(" or ") : payNames.join(", ").replace(/, ([^,]+)$/, ", or $1");
-    const ph = (src, pos, alt) => `<div class="ph has-img"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" style="object-position:${esc(pos || "50% 40%")}"></div>`;
+    const ph = (src, pos, alt, sizes) => `<div class="ph has-img">${pic(src, alt, pos || "50% 40%", sizes)}</div>`;
 
     const introPrice = intro ? money(intro.priceCents) : "$50";
     const cta = (label, cls) => me && me.creditsRemaining ? `<button class="btn ${cls}" data-act="book">Book a lesson</button>` : jump("book", label, "btn " + cls);
@@ -1105,7 +1174,7 @@ async function coachPage(slug, sub = "") {
             <div class="hero-first">
               <div class="hero-photo-wrap">
                 <div class="hero-accent" aria-hidden="true"></div>
-                <div class="hero-photo"><img src="${esc(P.hero || PHOTOS.hero)}" alt="${esc(coach.personName || coach.name)} holding focus mitts for a private lesson" fetchpriority="high" style="object-position:${esc(P.heroPosition || "50% 30%")}">
+                <div class="hero-photo">${pic(P.hero || PHOTOS.hero, `${coach.personName || coach.name} holding focus mitts for a private lesson`, P.heroPosition || "50% 30%", "(max-width: 880px) 92vw, 420px", true)}
                   ${S?.googleRating ? `<div class="tag"><b>★ ${esc(S.googleRating)}</b><span>Rated on Google<br>Private 1-on-1 coaching</span></div>` : ""}
                 </div>
               </div>
@@ -1176,7 +1245,7 @@ async function coachPage(slug, sub = "") {
           <div class="sec-head"><div class="eyebrow">What you can train</div><h2>Pick your track</h2>
             <p>You don't need to do full MMA to train with ${esc(firstName)}. Choose one track, or mix them.</p></div>
           <div class="tracks">${S.tracks.map((t) => `
-            <article class="track">${ph(t.photo, t.position, t.alt)}
+            <article class="track">${ph(t.photo, t.position, t.alt, "(max-width: 640px) 240px, (max-width: 1100px) 46vw, 290px")}
               <div class="track-body"><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></div></article>`).join("")}</div>
           <div class="sec-cta">${cta(`Book My ${introPrice} Intro`, "primary lg")}<span>30 minutes, 1-on-1. New clients only.</span></div>
         </div></section>` : ""}
@@ -1252,7 +1321,7 @@ async function coachPage(slug, sub = "") {
           <div class="paystrip">${ICON.card}<span>${canPay ? `<b>Pay with ${esc(payList)}.</b> No account needed. ` : "<b>Online payment isn't set up yet.</b> "}Reschedule or cancel up to ${coach.cancelWindowHours} hours before a session and it goes right back on your balance.</span></div>`}
         </div></section>
 
-        ${S?.phonePhotos ? `<div class="m-photos" aria-label="Training photos">${S.phonePhotos.map((x) => ph(x.photo, x.position, x.alt)).join("")}</div>` : ""}
+        ${S?.phonePhotos ? `<div class="m-photos" aria-label="Training photos">${S.phonePhotos.map((x) => ph(x.photo, x.position, x.alt, "78vw")).join("")}</div>` : ""}
 
         ${S?.sessionFlow ? `
         <section class="block-sec stone" id="sessions"><div class="wrap">
@@ -1318,7 +1387,7 @@ async function coachPage(slug, sub = "") {
         </div></section>` : ""}
       </main>
       <footer><div class="wrap">
-        ${S?.pages ? `<nav class="foot-links" aria-label="Training locations and programs">${S.pages.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}${S.googleReviewsUrl ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>` : ""}</nav>` : ""}
+        ${S?.pageGroups ? `<nav class="foot-cols" aria-label="All pages">${S.pageGroups.map(([group, links]) => `<div><h2>${esc(group)}</h2><ul>${links.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("")}${group === "Guides" && S.googleReviewsUrl ? `<li><a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a></li>` : ""}</ul></div>`).join("")}</nav>` : ""}
         <div class="row spread">
         <span class="brand" style="font-size:16px">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></span>
         <span class="foot-contact">

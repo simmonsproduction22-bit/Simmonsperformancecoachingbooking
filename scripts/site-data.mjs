@@ -68,16 +68,16 @@ export const HOME_SNAPSHOT = {
 };
 
 // An example 60-minute session, as shown on the home page.
-const SESSION_STEPS = [
+export const SESSION_STEPS = [
   ["Warm-up (5 min)", "Mobility and movement to get going."],
   ["Fundamentals (10 to 15 min)", "Stance, footwork, and clean basics."],
   ["Technique (20 min)", "Padwork, drilling, or lifting, depending on your track."],
   ["Conditioning (20 min)", "Strength and conditioning work to finish."],
 ];
-const SESSION_NOTE = "This is an example. Every session is customized around whether you're training strength, striking, grappling, or MMA.";
+export const SESSION_NOTE = "This is an example. Every session is customized around whether you're training strength, striking, grappling, or MMA.";
 
 // The coaching and training photos in /public: [file, what it shows, focal point kept in view when cropped].
-const PHOTO = {
+export const PHOTO = {
   mitts: ["/coach-mitts.jpg", "Connor Simmons holding focus mitts for a private lesson", "50% 20%"],
   mitts2: ["/coach-mitts-2.jpg", "Connor Simmons ready with focus mitts", "50% 18%"],
   drill: ["/train-athletes.jpg", "A partner striking drill with a coach watching", "38% 45%"],
@@ -98,7 +98,7 @@ export const LANDING_PAGES = [
     slug: "downtown-dallas-mma-boxing",
     navLabel: "Downtown Dallas MMA & Boxing",
     title: "Private MMA & Boxing Lessons in Downtown Dallas | Simmons Performance Coaching",
-    description: "1-on-1 MMA and boxing coaching with Connor Simmons at Fortis MMA, 301 Texas St in Downtown Dallas. Beginners welcome. Monday to Saturday, 6 AM to 8 PM. Book a $50 intro lesson.",
+    description: "1-on-1 MMA and boxing coaching with Connor Simmons at Fortis MMA, 301 Texas St in Downtown Dallas. Beginners welcome. Book a $50, 30-minute intro lesson.",
     eyebrow: "Fortis MMA · 301 Texas St · Downtown Dallas",
     h1: ["Private MMA & Boxing in", "Downtown Dallas"],
     lede: "1-on-1 coaching with Connor Simmons at Fortis MMA, 301 Texas St. Learn real striking and grappling, get a hard workout, and fit it around your workday.",
@@ -128,7 +128,7 @@ export const LANDING_PAGES = [
     slug: "richardson-private-mma-training",
     navLabel: "Richardson Private MMA Training",
     title: "Private MMA, Striking & Grappling Coaching in Richardson, TX | Simmons Performance Coaching",
-    description: "Private MMA, striking and grappling coaching in Richardson, TX with Connor Simmons. 1-on-1 sessions for beginners through competitive athletes, plus in-home and in-office training. Book a $50 intro lesson.",
+    description: "Private MMA, striking and grappling coaching in Richardson, TX with Connor Simmons. 1-on-1 sessions for every level, in-home or in-office. Book a $50 intro lesson.",
     eyebrow: "Private coaching · Richardson, TX",
     h1: ["Private MMA, Striking & Grappling Coaching in", "Richardson"],
     lede: "1-on-1 coaching with Connor Simmons for people who live or work in Richardson. Train in Richardson, at Fortis MMA in Downtown Dallas, or at your home or office.",
@@ -157,7 +157,7 @@ export const LANDING_PAGES = [
   },
   {
     slug: "in-office-corporate-wellness-dallas",
-    navLabel: "In-Office Training & Corporate Wellness",
+    navLabel: "In-Office & Corporate Wellness",
     title: "In-Office Private Training & Corporate Wellness in Downtown Dallas & Richardson | Simmons Performance Coaching",
     description: "In-office private MMA, boxing and fitness training in Downtown Dallas and Richardson, plus corporate wellness sessions and team events with Connor Simmons.",
     eyebrow: "On-site training · Downtown Dallas & Richardson",
@@ -188,7 +188,7 @@ export const LANDING_PAGES = [
     slug: "beginner-mma-fitness-dallas",
     navLabel: "Beginner MMA, Boxing & Fitness",
     title: "Beginner Private MMA, Boxing & Fitness Coaching in Dallas | Simmons Performance Coaching",
-    description: "Private MMA, boxing and fitness coaching for complete beginners in Dallas. No experience needed, gloves and wraps provided. Start with a $50 intro lesson with Connor Simmons.",
+    description: "Private MMA, boxing and fitness coaching for complete beginners in Dallas. No experience needed, gloves and wraps provided. Start with a $50 intro lesson.",
     eyebrow: "Zero experience needed · Dallas, TX",
     h1: ["Beginner Private MMA, Boxing &", "Fitness Coaching"],
     lede: "Never thrown a punch? Good. Most of Connor's private clients start as complete beginners. Learn real technique step by step and get a hard workout, 1-on-1, at your pace.",

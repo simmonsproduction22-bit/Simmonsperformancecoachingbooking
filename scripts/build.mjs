@@ -2,12 +2,32 @@
 //   1. Pre-renders the home page: runs the page's own script here with the saved public data
 //      (scripts/site-data.mjs), so the HTML already holds the headline, services, prices and FAQ.
 //   2. Writes the search info (JSON-LD) from the same content, so the FAQ markup always matches the page.
-//   3. Builds the four local landing pages, /llms.txt, /sitemap.xml and /site.css.
-//   4. Fills in the site address and checks the result (missing copy or a banned word fails the build).
+//   3. Builds the search pages (locations, disciplines, nearby areas, beginner guides), /llms.txt and /sitemap.xml.
+//   4. Makes it fast: the stylesheet is minified and placed inside each page, the app script is minified into its
+//      own cached file, and the top photo of every page is preloaded in AVIF.
+//   5. Fills in the site address and checks the result (missing copy or a banned word fails the build).
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 import { BUSINESS, HOME_SNAPSHOT, LANDING_PAGES, SERVICES, TRACKS } from "./site-data.mjs";
+import { DISCIPLINE_PAGES } from "./pages/disciplines.mjs";
+import { AREA_PAGES } from "./pages/areas.mjs";
+import { GUIDES } from "./pages/guides.mjs";
+
+const IMAGES = JSON.parse(await readFile(new URL("./images.json", import.meta.url), "utf8"));
+// Every page besides the home page, in the groups the footer shows them in.
+const GROUPS = [
+  ["Locations", [...LANDING_PAGES.filter((p) => /downtown|richardson|in-office/.test(p.slug)), ...AREA_PAGES]],
+  ["Training", [...DISCIPLINE_PAGES, ...LANDING_PAGES.filter((p) => /beginner/.test(p.slug))]],
+  ["Guides", GUIDES],
+];
+const PAGES = GROUPS.flatMap(([group, pages]) => pages.map((p) => ({ ...p, group })));
+const PUBLISHED = "2026-12-26"; // first published date shown to search engines for the guides
+
+// The minifier is a dev dependency. Without it the build still works; the files are just a little bigger.
+const esbuild = await import("esbuild").catch(() => null);
+const minify = async (code, loader) => esbuild ? (await esbuild.transform(code, { loader, minify: true, target: loader === "css" ? ["chrome90", "safari14", "firefox90"] : "es2020", legalComments: "none" })).code.trim() : code.trim();
 
 const SITE = (process.env.URL || "https://simmonsperformancecoaching.com").replace(/\/+$/, "");
 const root = new URL("../", import.meta.url);
@@ -16,6 +36,27 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const usd = (n) => "$" + n.toLocaleString("en-US");
 const priceLine = (s) => s.price == null ? s.quote : `${Array.isArray(s.price) ? `${usd(s.price[0])}–${usd(s.price[1])}` : usd(s.price)}${s.unit ? ` / ${s.unit}` : ""}`;
 const jsonLd = (data) => `<script type="application/ld+json">\n${JSON.stringify(data, null, 2).replaceAll("</", "<\\/")}\n</script>`;
+
+/** Same as pic() in public/index.html: AVIF or WebP at the width the screen needs, with the photo's real size. */
+function pic(src, alt, pos, sizes, eager) {
+  const m = IMAGES[src];
+  const attrs = `alt="${esc(alt)}"${m ? ` width="${m.w}" height="${m.h}"` : ""} ${eager ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'}${pos ? ` style="object-position:${esc(pos)}"` : ""}`;
+  if (!m || !m.widths.length) return `<img src="${esc(src)}" ${attrs}>`;
+  const set = (ext) => m.widths.map((w) => `/img/${m.name}-${w}.${m.hash}.${ext} ${w}w`).join(", ");
+  const sz = sizes || "(max-width: 640px) 92vw, (max-width: 1100px) 50vw, 560px";
+  return `<picture>${m.formats.includes("avif") ? `<source type="image/avif" srcset="${set("avif")}" sizes="${sz}">` : ""}<source type="image/webp" srcset="${set("webp")}" sizes="${sz}"><img src="${esc(src)}" ${attrs}></picture>`;
+}
+const HERO_SIZES = "(max-width: 880px) 92vw, 420px";
+/** Tells the browser to start loading a page's top photo before it has read the page. */
+function preloadHero(src) {
+  const m = IMAGES[src];
+  if (!m || !m.widths.length) return `<link rel="preload" as="image" href="${src}" fetchpriority="high">`;
+  const ext = m.formats.includes("avif") ? "avif" : "webp";
+  return `<link rel="preload" as="image" type="image/${ext}" imagesrcset="${m.widths.map((w) => `/img/${m.name}-${w}.${m.hash}.${ext} ${w}w`).join(", ")}" imagesizes="${HERO_SIZES}" fetchpriority="high">`;
+}
+const small = (src, max) => { const m = IMAGES[src], w = m.widths.filter((x) => x <= max).pop(); return `/img/${m.name}-${w}.${m.hash}.webp`; };
+// Lets the browser fetch the next page as soon as a link is touched, so moving between pages feels instant.
+const SPECULATION = `<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin*"}},{"not":{"href_matches":"/portal/*"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>`;
 
 await rm(dist, { recursive: true, force: true });
 await cp(pub, dist, { recursive: true });
@@ -80,67 +121,37 @@ const person = {
   description: BUSINESS.bio, worksFor: { "@id": ID.business }, knowsAbout: BUSINESS.disciplines.concat(["Brazilian Jiu-Jitsu", "Wrestling", "Kickboxing"]),
   email: BUSINESS.email, telephone: "+1-469-307-6899", image: `${SITE}/coach-mitts.jpg`,
 };
-const homeLd = jsonLd({ "@context": "https://schema.org", "@graph": [business, person, faqPage(S.faq, `${SITE}/#faq`)] });
+const website = { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: BUSINESS.name, publisher: { "@id": ID.business }, inLanguage: "en-US" };
+const homeLd = jsonLd({ "@context": "https://schema.org", "@graph": [website, business, person,
+  { "@type": "WebPage", "@id": `${SITE}/#webpage`, url: `${SITE}/`, name: source.match(/<title>([^<]*)<\/title>/)[1].replaceAll("&amp;", "&"), description, isPartOf: { "@id": `${SITE}/#website` }, about: { "@id": ID.business }, primaryImageOfPage: `${SITE}/coach-mitts.jpg`, inLanguage: "en-US" },
+  faqPage(S.faq, `${SITE}/#faq`)] });
 
-const marker = source.match(/<!-- jsonld:home[^>]*-->/);
-if (!marker || !source.includes('<div id="app"></div>')) throw new Error("public/index.html is missing the jsonld:home marker or the empty #app element.");
-const homePage = source.replace(marker[0], homeLd).replace('<div id="app"></div>', `<div id="app" data-prerendered="${HOME_SNAPSHOT.coach.slug}">${homeHtml}</div>`);
+const marker = source.match(/<!-- jsonld:home[^>]*-->/), heroMarker = source.match(/<!-- preload:hero[^>]*-->/);
+if (!marker || !heroMarker || !source.includes('<div id="app"></div>')) throw new Error("public/index.html is missing the jsonld:home marker, the preload:hero marker or the empty #app element.");
 
-// ---------------------------------------------------------------- 3. landing pages, llms.txt, sitemap
+// The stylesheet stays inside the page (nothing to wait for); the app script moves to its own minified, cached file.
+const cssMin = await minify(css, "css");
+const appJs = await minify(appScript, "js");
+const appFile = `assets/app.${createHash("sha1").update(appJs).digest("hex").slice(0, 10)}.js`;
+const homePage = (source.slice(0, source.indexOf("<style>") + 7) + cssMin + source.slice(source.indexOf("</style>"), source.lastIndexOf("<script>"))
+  + `<script src="/${appFile}" defer></script>\n${SPECULATION}` + source.slice(source.lastIndexOf("</script>") + 9))
+  .replace(marker[0], homeLd).replace(heroMarker[0], preloadHero(S.photos.hero))
+  .replace('<div id="app"></div>', `<div id="app" data-prerendered="${HOME_SNAPSHOT.coach.slug}">${homeHtml}</div>`);
+
+// ---------------------------------------------------------------- 3. search pages, llms.txt, sitemap
 const homeFaq = (starts) => starts.map((start) => {
-  const hit = S.faq.find(([q]) => q.startsWith(start));
-  if (!hit) throw new Error(`Landing page FAQ "${start}…" isn't in the home page FAQ.`);
-  return hit;
+  const hit = S.faq.filter(([q]) => q.startsWith(start));
+  if (hit.length !== 1) throw new Error(`Page FAQ "${start}…" must match exactly one home page question (found ${hit.length}).`);
+  return hit[0];
 });
-const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('/logo-mask.webp')"><img src="/logo.webp" alt=""></span>`;
-const footLinks = `<nav class="foot-links" aria-label="Training locations and programs"><a href="/">Home</a>${LANDING_PAGES.map((p) => `<a href="/${p.slug}/">${esc(p.navLabel)}</a>`).join("")}<a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a></nav>`;
+const rich = (t) => /<a href="\//.test(t) ? t : esc(t); // list text may carry a link to another page
+const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('${small("/logo-mask.webp", 96)}')"><img src="${small("/logo.webp", 96)}" srcset="${small("/logo.webp", 96)} 1x, ${small("/logo.webp", 192)} 2x" width="96" height="96" alt=""></span>`;
+const footLinks = `<nav class="foot-cols" aria-label="All pages">${GROUPS.map(([group, pages]) => `<div><h2>${esc(group)}</h2><ul>${group === "Locations" ? `<li><a href="/">Home</a></li>` : ""}${pages.map((p) => `<li><a href="/${p.slug}/">${esc(p.navLabel)}</a></li>`).join("")}${group === "Guides" ? `<li><a href="/guides/">All guides</a></li><li><a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a></li>` : ""}</ul></div>`).join("")}</nav>`;
 
-function landingPage(p) {
-  const url = `${SITE}/${p.slug}/`, faq = homeFaq(p.faq);
-  const services = p.services.map((name) => SERVICES.find((s) => s.name === name) ?? (() => { throw new Error(`Unknown service "${name}" on /${p.slug}/`); })());
-  const ld = jsonLd({ "@context": "https://schema.org", "@graph": [
-    { "@type": "Service", "@id": `${url}#service`, name: p.h1.join(" "), serviceType: p.serviceType, description: p.description, url,
-      provider: { "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business, name: BUSINESS.name, url: `${SITE}/`, telephone: "+1-469-307-6899", email: BUSINESS.email, address },
-      areaServed: areaServed(p.area),
-      hasOfferCatalog: { "@type": "OfferCatalog", name: p.serviceType, itemListElement: services.map(offer) } },
-    { "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: BUSINESS.name, item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: p.navLabel, item: url }] },
-    faqPage(faq, `${url}#faq`),
-  ] });
-  const img = ([src, alt, pos]) => `<div class="ph has-img"><img src="${src}" alt="${esc(alt)}" loading="lazy" style="object-position:${pos}"></div>`;
-  const section = (s, i) => `
-    <section class="block-sec${i % 2 ? " stone" : ""}"><div class="wrap lp-sec">
-      <h2>${esc(s.h2)}</h2>
-      ${(s.p || []).map((t) => `<p>${t}</p>`).join("\n      ")}
-      ${s.list ? `<ul class="lp-list">${s.list.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ul>` : ""}
-    </div></section>`;
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(p.title)}</title>
-<meta name="description" content="${esc(p.description)}">
-<link rel="canonical" href="${url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="${esc(BUSINESS.name)}">
-<meta property="og:title" content="${esc(p.title)}">
-<meta property="og:description" content="${esc(p.description)}">
-<meta property="og:image" content="${SITE}/og.jpg">
-<meta property="og:url" content="${url}">
-<meta name="twitter:card" content="summary_large_image">
-${ld}
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#F8F7F4">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css">
-<style>
+const PAGE_CSS = await minify(`
 .lp-sec { max-width: 860px; }
 .lp-sec p { font-size: 17px; color: var(--text-2); }
+.lp-sec p a, .lp-list a { color: var(--accent-text); font-weight: 700; text-underline-offset: 3px; }
 .lp-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
 .lp-list li { padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); display: grid; gap: 2px; }
 .lp-list span { color: var(--text-2); }
@@ -148,6 +159,15 @@ ${ld}
 .lp-gallery .ph { aspect-ratio: 4 / 3; min-height: 0; }
 .lp-coach { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 44px); align-items: center; max-width: 980px; }
 .lp-coach .ph { aspect-ratio: 4 / 5; min-height: 0; }
+.crumbs { font-size: 13px; font-weight: 700; color: var(--text-2); margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.crumbs a { color: var(--text-2); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.crumbs a:hover { text-decoration: underline; }
+.crumbs span[aria-hidden] { color: var(--faint); }
+.lp-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 18px; }
+.lp-more a { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 76px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 800; transition: border-color .15s, transform .15s; }
+.lp-more a small { font-weight: 600; color: var(--text-2); font-size: 13px; }
+.lp-more a:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lp-byline { font-size: 14px; color: var(--text-2); margin: 14px 0 0; }
 @media (max-width: 640px) {
   .lp-gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
   .lp-gallery .ph:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
@@ -163,9 +183,42 @@ ${ld}
 .lp-cta p { color: #CFCAC0; max-width: 52ch; margin: 0 auto 22px; }
 .lp-cta .btn.outline { border-color: rgba(255,255,255,.4); color: #fff; }
 .lp-cta .row { justify-content: center; }
-</style>
+`, "css");
+
+/** The parts every search page shares: <head>, top bar, footer and the phone bottom bar. */
+function shell({ url, title, description, ld, heroSrc, type = "website", body }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${url}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="${esc(BUSINESS.name)}">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${SITE}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="${url}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${SITE}/og.jpg">
+${ld}
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#F8F7F4">
+${heroSrc ? preloadHero(heroSrc) + "\n" : ""}<link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-900.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/manrope.woff2" crossorigin>
+<style>${cssMin}${PAGE_CSS}</style>
 </head>
 <body class="has-bar">
+<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
   <div class="head-left"><a class="brand" href="/">${logo}<span class="brand-name">${esc(BUSINESS.name)}</span></a></div>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
@@ -173,47 +226,8 @@ ${ld}
     <a class="btn sm primary call-btn head-cta" href="/#book">Book $50 intro</a>
   </div>
 </div></header>
-<main>
-  <section class="hero"><div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <div class="eyebrow">${esc(p.eyebrow)}</div>
-        <h1 class="display">${esc(p.h1[0])} <span class="gold">${esc(p.h1[1])}</span></h1>
-        <p class="lede">${esc(p.lede)}</p>
-        <div class="hero-cta">
-          <a class="btn primary lg" href="/#book">Book My $50 Intro</a>
-          <a class="btn outline lg" href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a>
-        </div>
-      </div>
-      <div class="hero-photo-wrap"><div class="hero-accent" aria-hidden="true"></div>
-        <div class="hero-photo"><img src="${p.photo[0]}" alt="${esc(p.photo[1])}" fetchpriority="high" style="object-position:${p.photo[2]}"></div>
-      </div>
-    </div>
-  </div></section>
-${section(p.sections[0], 0)}
-  <div class="wrap lp-gallery">${p.gallery.map(img).join("")}</div>
-${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
-  <section class="block-sec${p.sections.length % 2 ? " stone" : ""}"><div class="wrap lp-sec">
-    <h2>Pricing</h2>
-    <div class="table-wrap"><table class="lp-prices"><tbody>
-      ${services.map((s) => `<tr><td>${esc(s.name)}<span>${esc(s.text)}</span></td><td>${esc(priceLine(s))}</td></tr>`).join("\n      ")}
-    </tbody></table></div>
-    <p class="small muted" style="margin-top:12px">${esc(BUSINESS.cancelWindow[0].toUpperCase() + BUSINESS.cancelWindow.slice(1))}. Hours: ${esc(BUSINESS.hours.text)}.</p>
-  </div></section>
-  <section class="block-sec${p.sections.length % 2 ? "" : " stone"}"><div class="wrap lp-coach">
-    ${img(["/coach.jpg", "Coach Connor Simmons", "80% 30%"])}
-    <div class="lp-sec"><h2>About your coach</h2>
-    <p>${esc(BUSINESS.bio)}</p></div>
-  </div></section>
-  <section class="block-sec${p.sections.length % 2 ? " stone" : ""}" id="faq"><div class="wrap">
-    <div class="sec-head"><div class="eyebrow">FAQ</div><h2>Quick answers</h2></div>
-    <div class="faq">${faq.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
-  </div></section>
-  <section class="block-sec lp-cta"><div class="wrap">
-    <h2>Start with a $50, 30-minute intro</h2>
-    <p>Pick what you want to train and leave your name and number. Connor texts or calls you back personally to set your time.</p>
-    <div class="row"><a class="btn gold lg" href="/#book">Book My $50 Intro</a><a class="btn outline lg" href="sms:${BUSINESS.phoneE164}">Text ${esc(BUSINESS.phone)}</a></div>
-  </div></section>
+<main id="main">
+${body}
 </main>
 <footer><div class="wrap">
   ${footLinks}
@@ -223,11 +237,124 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
   </div>
 </div></footer>
 <div class="mobile-bar"><a class="btn primary" href="/#book">$50 Intro · 30 min</a><a class="btn gold" href="sms:${BUSINESS.phoneE164}">Text Connor</a></div>
+${SPECULATION}
 </body>
 </html>
 `;
 }
+const provider = { "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business, name: BUSINESS.name, url: `${SITE}/`, telephone: "+1-469-307-6899", email: BUSINESS.email, address };
+const crumbsLd = (trail) => ({ "@type": "BreadcrumbList", itemListElement: trail.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
+const crumbsHtml = (trail) => `<nav class="crumbs" aria-label="Breadcrumb">${trail.map(([name, item], i) => i === trail.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : `<a href="${item.replace(SITE, "") || "/"}">${esc(name)}</a><span aria-hidden="true">/</span>`).join("")}</nav>`;
+const ctaBand = `<section class="block-sec lp-cta"><div class="wrap">
+    <h2>Start with a $50, 30-minute intro</h2>
+    <p>Pick what you want to train and leave your name and number. Connor texts or calls you back personally to set your time.</p>
+    <div class="row"><a class="btn gold lg" href="/#book">Book My $50 Intro</a><a class="btn outline lg" href="sms:${BUSINESS.phoneE164}">Text ${esc(BUSINESS.phone)}</a></div>
+  </div></section>`;
+const hero = (p, trail) => `<section class="hero"><div class="wrap">
+    ${crumbsHtml(trail)}
+    <div class="hero-grid">
+      <div class="hero-first">
+        <div class="hero-photo-wrap"><div class="hero-accent" aria-hidden="true"></div>
+          <div class="hero-photo">${pic(p.photo[0], p.photo[1], p.photo[2], HERO_SIZES, true)}</div>
+        </div>
+        <div class="hero-top">
+          <div class="eyebrow">${esc(p.eyebrow)}</div>
+          <h1 class="display">${esc(p.h1[0])} <span class="gold">${esc(p.h1[1])}</span></h1>
+        </div>
+      </div>
+      <div class="hero-rest">
+        <p class="lede">${esc(p.lede)}</p>
+        ${p.kind === "guide" ? `<p class="lp-byline">By ${esc(BUSINESS.coach)}, ${esc(BUSINESS.name)}</p>` : ""}
+        <div class="hero-cta">
+          <a class="btn primary lg" href="/#book">Book My $50 Intro</a>
+          <a class="btn outline lg" href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a>
+        </div>
+      </div>
+    </div>
+  </div></section>`;
 
+/** Three or four other pages worth reading next: the rest of this page's group first, then one from each other group. */
+function related(p) {
+  const same = PAGES.filter((x) => x.group === p.group && x.slug !== p.slug);
+  const at = PAGES.filter((x) => x.group === p.group).findIndex((x) => x.slug === p.slug);
+  const pickSame = [same[at % same.length], same[(at + 1) % same.length]];
+  const others = GROUPS.filter(([g]) => g !== p.group).map(([, pages]) => pages[at % pages.length]);
+  return [...new Set([...pickSame, ...others])].slice(0, 4);
+}
+
+function landingPage(p) {
+  const url = `${SITE}/${p.slug}/`, guide = p.kind === "guide";
+  const faq = [...homeFaq(p.faq), ...(p.extraFaq || [])];
+  const services = p.services.map((name) => SERVICES.find((s) => s.name === name) ?? (() => { throw new Error(`Unknown service "${name}" on /${p.slug}/`); })());
+  const trail = [["Home", `${SITE}/`], ...(guide ? [["Guides", `${SITE}/guides/`]] : []), [p.navLabel, url]];
+  const main = guide
+    ? { "@type": "Article", "@id": `${url}#article`, headline: p.h1.join(" "), description: p.description, url, mainEntityOfPage: url, image: `${SITE}${p.photo[0]}`,
+        datePublished: PUBLISHED, dateModified: today, inLanguage: "en-US", author: { "@id": ID.coach, "@type": "Person", name: BUSINESS.coach, url: `${SITE}/#about` }, publisher: { "@id": ID.business, "@type": "Organization", name: BUSINESS.name, logo: { "@type": "ImageObject", url: `${SITE}/apple-touch-icon.png` } } }
+    : { "@type": "Service", "@id": `${url}#service`, name: p.h1.join(" "), serviceType: p.serviceType, description: p.description, url, image: `${SITE}${p.photo[0]}`,
+        provider, areaServed: areaServed(p.area),
+        hasOfferCatalog: { "@type": "OfferCatalog", name: p.serviceType, itemListElement: services.map(offer) } };
+  const ld = jsonLd({ "@context": "https://schema.org", "@graph": [main, crumbsLd(trail), faqPage(faq, `${url}#faq`)] });
+  const img = ([src, alt, pos], sizes) => `<div class="ph has-img">${pic(src, alt, pos, sizes)}</div>`;
+  const section = (s, i) => `
+    <section class="block-sec${i % 2 ? " stone" : ""}"><div class="wrap lp-sec">
+      <h2>${esc(s.h2)}</h2>
+      ${(s.p || []).map((t) => `<p>${t}</p>`).join("\n      ")}
+      ${s.list ? `<ul class="lp-list">${s.list.map(([t, d]) => `<li><b>${esc(t)}</b><span>${rich(d)}</span></li>`).join("")}</ul>` : ""}
+    </div></section>`;
+  let n = p.sections.length; // keeps the light/stone bands alternating whatever a page includes
+  const band = () => (n++ % 2 ? " stone" : "");
+  const body = `  ${hero(p, trail)}
+${section(p.sections[0], 0)}
+  ${p.gallery ? `<div class="wrap lp-gallery">${p.gallery.map((g) => img(g, "(max-width: 640px) 92vw, 380px")).join("")}</div>` : ""}
+${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
+  ${guide ? "" : `<section class="block-sec${band()}"><div class="wrap lp-sec">
+    <h2>Pricing</h2>
+    <div class="table-wrap"><table class="lp-prices"><tbody>
+      ${services.map((s) => `<tr><td>${esc(s.name)}<span>${esc(s.text)}</span></td><td>${esc(priceLine(s))}</td></tr>`).join("\n      ")}
+    </tbody></table></div>
+    <p class="small muted" style="margin-top:12px">${esc(BUSINESS.cancelWindow[0].toUpperCase() + BUSINESS.cancelWindow.slice(1))}. Hours: ${esc(BUSINESS.hours.text)}.</p>
+  </div></section>`}
+  <section class="block-sec${band()}"><div class="wrap lp-coach">
+    ${img(["/coach.jpg", "Coach Connor Simmons", "80% 30%"], "(max-width: 640px) 92vw, 400px")}
+    <div class="lp-sec"><h2>About your coach</h2>
+    <p>${esc(BUSINESS.bio)}</p></div>
+  </div></section>
+  <section class="block-sec${band()}" id="faq"><div class="wrap">
+    <div class="sec-head"><div class="eyebrow">FAQ</div><h2>Quick answers</h2></div>
+    <div class="faq">${faq.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+  </div></section>
+  <section class="block-sec${band()}"><div class="wrap lp-sec" style="max-width:none">
+    <h2>${guide ? "Keep reading" : "More ways to train"}</h2>
+    <div class="lp-more">${related(p).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}<small>${esc(x.group === "Guides" ? "Guide" : x.group === "Locations" ? "Location" : "Training")}</small></a>`).join("")}</div>
+  </div></section>
+  ${ctaBand}`;
+  return shell({ url, title: p.title, description: p.description, ld, heroSrc: p.photo[0], type: guide ? "article" : "website", body });
+}
+
+/** /guides/: one simple page that lists every guide. */
+function guidesIndex() {
+  const url = `${SITE}/guides/`, title = `Beginner Guides: Boxing, Muay Thai, MMA & Private Lessons | ${BUSINESS.name}`;
+  const description = "Short, plain guides for beginners from Connor Simmons: your first private lesson, boxing vs Muay Thai, sparring, private lessons vs classes, and how often to train.";
+  const trail = [["Home", `${SITE}/`], ["Guides", url]];
+  const ld = jsonLd({ "@context": "https://schema.org", "@graph": [
+    { "@type": "CollectionPage", "@id": `${url}#page`, url, name: "Beginner guides", description, isPartOf: { "@id": `${SITE}/#website` },
+      mainEntity: { "@type": "ItemList", itemListElement: GUIDES.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/${g.slug}/`, name: g.h1.join(" ") })) } },
+    crumbsLd(trail)] });
+  const body = `  <section class="hero"><div class="wrap">
+    ${crumbsHtml(trail)}
+    <div class="eyebrow">Beginner guides</div>
+    <h1 class="display">Straight answers for <span class="gold">your first lesson</span></h1>
+    <p class="lede">Short guides from ${esc(BUSINESS.coach)} for people who are new to boxing, Muay Thai, grappling, or MMA.</p>
+  </div></section>
+  <section class="block-sec stone"><div class="wrap lp-sec" style="max-width:none">
+    <h2>All guides</h2>
+    <div class="lp-more">${GUIDES.map((g) => `<a href="/${g.slug}/">${esc(g.h1.join(" "))}<small>${esc(g.lede)}</small></a>`).join("")}</div>
+  </div></section>
+  ${ctaBand}`;
+  return shell({ url, title, description, ld, body });
+}
+
+const today = new Date().toISOString().slice(0, 10);
 const llms = `# ${BUSINESS.name}
 
 > Private 1-on-1 strength and conditioning, striking, grappling, and MMA coaching with Coach ${BUSINESS.coach} in Downtown Dallas and Richardson, Texas. Clients do not have to do full MMA or fight: each track stands on its own. Beginners welcome. New clients start with a $50, 30-minute intro lesson.
@@ -260,59 +387,77 @@ ${SERVICES.map((s) => `- ${s.name}: ${s.price == null ? `no listed price (${s.qu
 
 ## Pages
 - [Home: pricing, FAQ and booking](${SITE}/)
-${LANDING_PAGES.map((p) => `- [${p.h1.join(" ")}](${SITE}/${p.slug}/): ${p.description}`).join("\n")}
+${GROUPS.map(([group, pages]) => `\n### ${group}\n${pages.map((p) => `- [${p.h1.join(" ")}](${SITE}/${p.slug}/): ${p.description}`).join("\n")}`).join("\n")}
 
 ## Frequently asked questions
 ${S.faq.map(([q, a]) => `### ${q}\n${a}`).join("\n\n")}
 `;
 
-const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["", ...LANDING_PAGES.map((p) => p.slug + "/")].map((path) => `  <url><loc>${SITE}/${path}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
+${["", ...PAGES.map((p) => p.slug + "/"), "guides/"].map((path) => `  <url><loc>${SITE}/${path}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
 </urlset>
 `;
 
 // ---------------------------------------------------------------- 4. write, stamp, check
 const stamp = (text) => text.replaceAll("__SITE_URL__", SITE);
+await mkdir(new URL("assets/", dist), { recursive: true });
+await writeFile(new URL(appFile, dist), appJs);
 await writeFile(new URL("index.html", dist), stamp(homePage));
-await writeFile(new URL("site.css", dist), css.trim() + "\n");
 await writeFile(new URL("llms.txt", dist), llms);
 await writeFile(new URL("sitemap.xml", dist), sitemap);
 await writeFile(new URL("robots.txt", dist), stamp(await readFile(new URL("robots.txt", pub), "utf8")));
-for (const p of LANDING_PAGES) {
+for (const p of PAGES) {
   await mkdir(new URL(`${p.slug}/`, dist), { recursive: true });
   await writeFile(new URL(`${p.slug}/index.html`, dist), landingPage(p));
 }
+await writeFile(new URL("guides/index.html", dist), guidesIndex());
+// Netlify serves each page folder directly; these lines make sure the single-page-app rule never answers for one.
+await writeFile(new URL("_redirects", dist), [...PAGES.map((p) => p.slug), "guides"].map((slug) => `/${slug}/*  /${slug}/index.html  200`).join("\n") + "\n");
 
 const problems = [];
 const need = (file, text, ...parts) => { for (const part of parts) if (!text.includes(part)) problems.push(`${file}: missing "${part}"`); };
 const built = {};
-for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml|css)$/.test(f) && !f.replaceAll("\\", "/").startsWith("portal/"))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
+for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml)$/.test(f) && !f.replaceAll("\\", "/").startsWith("portal/"))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
 const home = built["index.html"];
-need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100–$115", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', ...TRACKS.map(([t]) => esc(t)));
+need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100–$115", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', `src="/${appFile}"`, 'rel="preload" as="image"', ...TRACKS.map(([t]) => esc(t)));
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));
-for (const p of LANDING_PAGES) need(`${p.slug}/index.html`, built[`${p.slug}/index.html`], "<h1", esc(p.h1[1]), '"FAQPage"', 'href="/#book"', BUSINESS.phone);
-for (const p of LANDING_PAGES) need("sitemap.xml", built["sitemap.xml"], `${SITE}/${p.slug}/`);
+for (const p of PAGES) {
+  const file = `${p.slug}/index.html`, text = built[file];
+  need(file, text, "<h1", esc(p.h1[1]), '"FAQPage"', 'href="/#book"', BUSINESS.phone, '"BreadcrumbList"');
+  need("sitemap.xml", built["sitemap.xml"], `${SITE}/${p.slug}/`);
+  need("index.html (footer link)", home, `href="/${p.slug}/"`);
+  need("llms.txt", built["llms.txt"], `${SITE}/${p.slug}/`);
+  if (p.navLabel.length > 34) problems.push(`${file}: link label is longer than 34 characters`);
+  if (p.description.length < 110 || p.description.length > 165) problems.push(`${file}: description is ${p.description.length} characters (aim for 140 to 160)`);
+}
+for (const [what, list] of [["title", PAGES.map((p) => p.title)], ["description", PAGES.map((p) => p.description)], ["address", PAGES.map((p) => p.slug)]]) {
+  if (new Set(list).size !== list.length) problems.push(`Two pages share the same ${what}.`);
+}
 need("llms.txt", built["llms.txt"], BUSINESS.email, BUSINESS.phone, BUSINESS.hours.text);
+// Every small photo copy the pages can ask for must exist.
+for (const [src, m] of Object.entries(IMAGES)) for (const w of m.widths) for (const ext of m.formats) {
+  if (!existsSync(new URL(`img/${m.name}-${w}.${m.hash}.${ext}`, dist))) problems.push(`public/img is missing a copy of ${src} (run python3 scripts/make-images.py)`);
+}
 // Brand rules: the old address, the word "practice" for the business, any certification claim, a leftover placeholder.
 for (const [file, text] of Object.entries(built)) {
-  for (const [label, re] of [["old SimmonsMMA name/address", /simmonsmma/i], ['the word "practice"', /\bpractice\b/i], ["a certification claim", /\bcertifi/i], ["an unfilled __SITE_URL__", /__SITE_URL__/]]) {
+  for (const [label, re] of [["old SimmonsMMA name/address", /simmonsmma/i], ['the word "practice"', /\bpractic/i], ["a certification claim", /\bcertifi/i], ["an unfilled __SITE_URL__", /__SITE_URL__/], ["a link to Google Fonts", /fonts\.googleapis/]]) {
     if (re.test(text)) problems.push(`${file}: contains ${label}`);
   }
 }
 // Things that must be gone: sign-in links, old prices, a 60-minute intro, any price beside corporate wellness.
-for (const [file, text] of Object.entries(built).filter(([f]) => f.endsWith("index.html"))) {
-  const page = file === "index.html" ? text.slice(0, text.indexOf("<script>\n\"use strict\"")) : text; // rendered HTML, not the app's script
-  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", /\$(880|1,200|150)\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i]]) {
+for (const [file, page] of Object.entries(built).filter(([f]) => f.endsWith("index.html"))) {
+  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", /\$(880|1,200|150)\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i], ["a price next to corporate wellness", /Corporate Wellness[^<]{0,80}\$\d/i], ["a free offer", /\bfree (intro|lesson|trial|session|class)/i]]) {
     if (re.test(page)) problems.push(`${file}: still shows ${label}`);
   }
+  if ((page.match(/<h1[\s>]/g) || []).length !== 1) problems.push(`${file}: needs exactly one <h1>`);
   // Every local link and image must exist in dist/ (or be a page the app serves).
-  for (const [, url] of page.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
-    const path = url.slice(1), appRoute = /^(admin|connor-simmons\/(privacy|terms))?$/.test(path);
+  for (const [, attr] of page.matchAll(/(?:href|src|srcset|imagesrcset)="([^"]*)"/g)) for (const url of attr.split(",").map((u) => u.trim().split(/\s+/)[0]).filter((u) => u.startsWith("/") && !u.startsWith("//"))) {
+    const path = url.slice(1).split(/[#?]/)[0], appRoute = /^(admin|connor-simmons\/(privacy|terms))?$/.test(path);
     if (!appRoute && !existsSync(new URL(path.endsWith("/") ? path + "index.html" : path, dist))) problems.push(`${file}: broken link ${url}`);
   }
-  for (const [, id] of page.matchAll(/href="\/?#([\w-]+)"/g)) if (!home.includes(`id="${id}"`)) problems.push(`${file}: jump link #${id} has no target on the home page`);
+  for (const [, id] of page.matchAll(/href="\/?#([\w-]+)"/g)) if (!home.includes(`id="${id}"`) && !page.includes(`id="${id}"`)) problems.push(`${file}: jump link #${id} has no target`);
 }
-if (problems.length) { console.error("Build check failed:\n  " + problems.join("\n  ")); process.exit(1); }
-console.log(`Built dist/ for ${SITE}: home page pre-rendered (${Math.round(homeHtml.length / 1024)} KB of content), ${LANDING_PAGES.length} landing pages, llms.txt, sitemap.xml.`);
+if (problems.length) { console.error("Build check failed:\n  " + [...new Set(problems)].join("\n  ")); process.exit(1); }
+const kb = async (f) => Math.round((await readFile(new URL(f, dist))).length / 1024);
+console.log(`Built dist/ for ${SITE}: home page pre-rendered (${await kb("index.html")} KB page + ${await kb(appFile)} KB script), ${PAGES.length} search pages + /guides/, llms.txt, sitemap.xml${esbuild ? "" : " (not minified: esbuild is not installed)"}.`);
