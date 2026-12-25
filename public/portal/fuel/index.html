@@ -290,7 +290,7 @@ table.match { width: 100%; min-width: 520px; border-collapse: collapse; font-siz
 
 /* recipes open on tap */
 .recipe-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 22px; }
-.rbtn, .gbtn { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font: 800 14px/1 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rbtn, .gbtn { padding: 14px 18px; touch-action: manipulation; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font: 800 14px/1 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rbtn.dark, .gbtn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
 .rbtn.added { background: #EEF7F1; border-color: rgba(30,122,70,.35); color: var(--ok); }
 .recipe-body[hidden] { display: none; }
@@ -301,7 +301,7 @@ table.match { width: 100%; min-width: 520px; border-collapse: collapse; font-siz
 .prow { display: grid; gap: 8px; }
 .prow .k, .staples .k { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); }
 .gchips { display: flex; flex-wrap: wrap; gap: 6px; }
-.gchip { padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font: 600 14px/1.1 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gchip { padding: 11px 14px; touch-action: manipulation; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font: 600 14px/1.1 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .gchip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .ptotal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--ink); color: #fff; border-radius: var(--radius-sm); overflow: hidden; }
 .ptotal div { padding: 12px 6px 10px; text-align: center; display: grid; gap: 2px; border-left: 1px solid #2c2c2c; }

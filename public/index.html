@@ -684,7 +684,7 @@ const SITE_CONTENT = {
     pricing: {
       intro: { title: "30-Minute Intro Lesson", note: "New clients only", text: "A 30-minute 1-on-1 session with Connor, built around what you want to train." },
       single: { title: "Single Lesson", price: "$125", text: "One 60-minute private session." },
-      lessons: { title: "Lesson Packages", price: "$100–$119", unit: "/ lesson", text: "60-minute private sessions. The per-lesson rate depends on the package." },
+      lessons: { title: "Lesson Packages", price: "$100 to $115", unit: "/ lesson", text: "60-minute private sessions. The per-lesson rate depends on the package." },
       extras: [
         { title: "Small Group", detail: "3 or more people training together", price: "$50 / person", label: "Set up a group", msg: "I'd like to set up a small group lesson for ___ people." },
         { title: "In-Office / In-Home Training", detail: "Downtown Dallas & Richardson", price: "", label: "Ask about on-site", msg: "I'm interested in training at my office or home. I'm in ___ and I'm free on ___." },
@@ -711,7 +711,7 @@ const SITE_CONTENT = {
       ["Do I have to fight or spar?", "No. Strength and conditioning clients train for general fitness, weight loss, and strength, with no fighting or sparring required. Striking, grappling, and MMA are taught step by step, and sparring is never required."],
       ["What can I train?", "Four tracks: strength and conditioning, striking (boxing, Muay Thai, and kickboxing), grappling (Jiu-Jitsu and wrestling), or full MMA, which combines all three. Pick one or mix them."],
       ["How much is the intro lesson and what happens in it?", "The intro lesson is $50 for new clients. It is a 30-minute 1-on-1 session with Connor, built around the track you want to train."],
-      ["How much are private lessons after the intro?", "A single 60-minute private lesson is $125. Lesson packages are $100 to $119 per lesson, depending on the package. Small group training for three or more people is $50 per person."],
+      ["How much are private lessons after the intro?", "A single 60-minute private lesson is $125. Lesson packages are $100 to $115 per lesson, depending on the package. Small group training for three or more people is $50 per person."],
       ["Where do we train?", "At Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home."],
       ["Can you come to my office or home in Downtown Dallas or Richardson?", "Yes. Connor brings private training to offices and homes in Downtown Dallas and Richardson. Send your address and the days that work for you."],
       ["What should I bring to my first lesson?", "Athletic clothes, water, and an open mind. Gloves and hand wraps are provided."],
@@ -2153,7 +2153,7 @@ async function coachApp() {
           <div class="row spread"><h3 style="margin:0">${esc(p.name)}</h3>${p.active ? "" : `<span class="pill">Hidden</span>`}</div>
           ${p.isOffer ? `<div><span class="pill accent">Private offer${p.offerFor ? " · " + esc(p.offerFor) : ""}</span></div>` : ""}
           <div class="price">${money(p.priceCents)}${p.kind === "group" ? ` <span class="muted" style="font-size:15px;font-weight:500">per person</span>` : ""}</div>
-          <p class="muted small">${p.kind === "group" ? `${p.minPeople}–${p.maxPeople} people · ` : ""}${p.lessonCount} lesson${p.lessonCount > 1 ? "s" : ""}${p.kind === "group" ? "" : ` · ${money(Math.floor(p.priceCents / p.lessonCount))} per lesson`}${p.expiresDays ? ` · ${p.expiresDays}-day use-by` : ""}</p>
+          <p class="muted small">${p.kind === "group" ? `${p.minPeople} to ${p.maxPeople} people · ` : ""}${p.lessonCount} lesson${p.lessonCount > 1 ? "s" : ""}${p.kind === "group" ? "" : ` · ${money(Math.floor(p.priceCents / p.lessonCount))} per lesson`}${p.expiresDays ? ` · ${p.expiresDays}-day use-by` : ""}</p>
           <p class="desc small" style="white-space:pre-line">${esc(p.description)}</p>
           <div class="row"><button class="sm" data-act="pkg" data-id="${p.id}">Edit</button>
           ${p.isOffer ? `<button class="sm" data-act="copy" data-text="${esc(offerUrl(p))}">Copy offer link</button>` : ""}</div>
@@ -2218,7 +2218,7 @@ async function coachApp() {
         <p class="muted small">Clients can book ${d.coach.lessonMinutes}-minute lessons starting every ${d.coach.slotStepMinutes} minutes inside these windows. Times are ${esc(tzLabel(tz()))}.</p>
         <div class="card" id="av">${[1, 2, 3, 4, 5, 6, 0].map((wd) => `
           <div class="avail-day"><strong style="padding-top:8px">${DOW[wd]}</strong><div>
-            ${wins.map((w, i) => w.weekday === wd ? `<div class="win"><input type="time" value="${minToTime(w.startMin)}" data-i="${i}" data-k="startMin" aria-label="${DOW[wd]} start"><span class="muted">–</span><input type="time" value="${minToTime(w.endMin === 1440 ? 1439 : w.endMin)}" data-i="${i}" data-k="endMin" aria-label="${DOW[wd]} end"><button class="sm ghost" data-rm="${i}" aria-label="Remove">✕</button></div>` : "").join("")}
+            ${wins.map((w, i) => w.weekday === wd ? `<div class="win"><input type="time" value="${minToTime(w.startMin)}" data-i="${i}" data-k="startMin" aria-label="${DOW[wd]} start"><span class="muted">to</span><input type="time" value="${minToTime(w.endMin === 1440 ? 1439 : w.endMin)}" data-i="${i}" data-k="endMin" aria-label="${DOW[wd]} end"><button class="sm ghost" data-rm="${i}" aria-label="Remove">✕</button></div>` : "").join("")}
             <button class="sm ghost" data-add="${wd}">+ Add hours</button>
           </div></div>`).join("")}
         </div>
@@ -2231,7 +2231,7 @@ async function coachApp() {
             <div class="field"><label for="off-e">Last day off</label><input id="off-e" name="end" type="date" required></div>
             <div class="field"><label for="off-n">Note</label><input id="off-n" name="note" placeholder="Vacation"></div>
           </div><button class="sm primary" type="submit">Add time off</button><p class="err"></p></form>
-          <div class="list" style="margin-top:12px">${d.timeOff.length ? d.timeOff.map((o) => `<div class="item"><div class="grow">${fmtDate(o.startsAt, tz())} – ${fmtDate(Date.parse(o.endsAt) - 1, tz())}${o.note ? ` <span class="muted">· ${esc(o.note)}</span>` : ""}</div><button class="sm" data-act="del-off" data-id="${o.id}">Remove</button></div>`).join("") : `<div class="empty">No time off scheduled.</div>`}</div>
+          <div class="list" style="margin-top:12px">${d.timeOff.length ? d.timeOff.map((o) => `<div class="item"><div class="grow">${fmtDate(o.startsAt, tz())} to ${fmtDate(Date.parse(o.endsAt) - 1, tz())}${o.note ? ` <span class="muted">· ${esc(o.note)}</span>` : ""}</div><button class="sm" data-act="del-off" data-id="${o.id}">Remove</button></div>`).join("") : `<div class="empty">No time off scheduled.</div>`}</div>
         </div>`;
       $("#av", v).oninput = (e) => {
         const i = e.target.dataset.i; if (i === undefined) return;
