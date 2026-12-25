@@ -123,6 +123,9 @@ async function prerenderHome() {
   return { html: appEl.innerHTML.trim(), content: sandbox.__content };
 }
 const { html: homeHtml, content: S } = await prerenderHome();
+// The About section, exactly as the home page draws it, so every page shows the same one.
+const ABOUT = (homeHtml.match(/<section class="block-sec" id="about">[\s\S]*?<\/section>/) || [""])[0].replace(' id="about"', "");
+if (!ABOUT) throw new Error("Could not find the About section on the home page.");
 
 // ---------------------------------------------------------------- 2. search info (JSON-LD)
 const ID = { business: `${SITE}/#business`, coach: `${SITE}/#connor-simmons` };
@@ -239,9 +242,7 @@ const PAGE_CSS = await minify(`
 .lp-more .thumb { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; min-height: 0; }
 .lp-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-block: 0 clamp(40px, 6vw, 72px); }
 .lp-gallery .ph { aspect-ratio: 4 / 3; min-height: 0; }
-.lp-coach { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(20px, 4vw, 44px); align-items: center; }
 main .faq, main .sec-head { margin-inline: 0; }
-.lp-coach .ph { aspect-ratio: 4 / 5; min-height: 0; }
 .crumbs { font-size: 13px; font-weight: 700; color: var(--text-2); margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .crumbs a { color: var(--text-2); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .crumbs a:hover { text-decoration: underline; }
@@ -277,8 +278,6 @@ main .faq, main .sec-head { margin-inline: 0; }
 @media (max-width: 640px) {
   .lp-gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
   .lp-gallery .ph:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
-  .lp-coach { grid-template-columns: 1fr; }
-  .lp-coach .ph { aspect-ratio: 4 / 3; }
   .lp-cta .btn { width: 100%; }
 }
 .lp-prices { width: 100%; }
@@ -326,7 +325,6 @@ ${heroSrc ? preloadHero(heroSrc) + "\n" : ""}<link rel="preload" as="font" type=
 </head>
 <body class="has-bar">
 <a class="skip" href="#main">Skip to content</a>
-${url.includes(OFFER_PAGES[0].slug) ? "" : `<a class="offer-strip" href="/${OFFER_PAGES[0].slug}/"><b>New Year 8-Week Challenge</b><span class="long">Hit your goal, get ${usd(WEIGHT_OFFER.cashBack)} back.</span><span class="go">${WEIGHT_OFFER.spotsLeft} spots remaining<span aria-hidden="true">&nbsp;→</span></span></a>`}
 <header class="top"><div class="wrap">
   <div class="head-left"><a class="brand" href="/">${logo}<span class="brand-name">${esc(BUSINESS.name)}</span></a></div>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
@@ -405,7 +403,7 @@ function weightWidget() {
           <div><dt>Over ${o.weeks} weeks (${o.percentPerWeek * o.weeks}%)</dt><dd id="wl-total">${f(s.start * pct * o.weeks)} lb</dd></div>
           <div class="wl-goal"><dt>Goal weight</dt><dd id="wl-goal">${f(s.start * (1 - pct * o.weeks))} lb</dd></div>
         </dl>
-        <p class="wl-reward">Hit it within the fair-play terms and get <b>${usd(o.cashBack)} cash back</b>, or a ${usd(o.credit)} credit toward a ${o.creditToward}.</p>
+        <p class="wl-reward">Hit it within the fair-play terms and get <b>${usd(o.cashBack)} cash back</b>, or another ${o.bonusLessons} lessons to continue your journey.</p>
       </div>
     </div>
   </div></section>
@@ -472,11 +470,8 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
     <p class="small muted" style="margin-top:12px">${esc(BUSINESS.cancelWindow[0].toUpperCase() + BUSINESS.cancelWindow.slice(1))}. Hours: ${esc(BUSINESS.hours.text)}.</p>
     ${p.note ? `<p class="small muted">${esc(p.note)}</p>` : ""}
   </div></div></section>`}
-  <section class="block-sec${band()}"><div class="wrap lp-coach">
-    ${img(["/coach.jpg", "Coach Connor Simmons", "80% 30%"], "(max-width: 640px) 92vw, 400px")}
-    <div class="lp-sec"><h2>About your coach</h2>
-    <p>${esc(BUSINESS.bio)}</p></div>
-  </div></section>
+  ${p.gallery2 ? `<div class="wrap lp-gallery" style="padding-top:clamp(28px,5vw,56px)">${p.gallery2.map((g, i) => img(g, i ? "(max-width: 640px) 46vw, 380px" : "(max-width: 640px) 92vw, 380px")).join("")}</div>` : ""}
+  ${ABOUT.replace('class="block-sec"', `class="block-sec${band()}"`)}
   <section class="block-sec${band()}" id="faq"><div class="wrap">
     <div class="sec-head"><div class="eyebrow">FAQ</div><h2>Quick answers</h2></div>
     <div class="faq">${faq.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
@@ -533,7 +528,7 @@ ${BUSINESS.bio}
 ${SERVICES.map((s) => `- ${s.name}: ${s.price == null ? `no listed price (${s.quote.toLowerCase()})` : `${priceLine(s)}${s.note ? ` (${s.note})` : ""}`}. ${s.text}`).join("\n")}
 
 ## Current offer
-- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back within ${WEIGHT_OFFER.cashBackDays} business days or a ${usd(WEIGHT_OFFER.credit)} credit toward a ${WEIGHT_OFFER.creditToward}. Fair-play terms: at least ${WEIGHT_OFFER.minSessions} of ${WEIGHT_OFFER.sessions} sessions attended, ${WEIGHT_OFFER.noticeHours} hours of notice to move a session, ${WEIGHT_OFFER.habitLogging}% habit logging, all ${WEIGHT_OFFER.checkIns} weekly check-ins, weigh-ins on the same scale in the same ${WEIGHT_OFFER.weighWindowHours}-hour morning window, the ${WEIGHT_OFFER.trendLimit}% rolling trend rule, and a goal weight at or above a BMI of ${WEIGHT_OFFER.bmiFloor}. This is coaching, not medical advice. Details: ${SITE}/${OFFER_PAGES[0].slug}/
+- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back within ${WEIGHT_OFFER.cashBackDays} business days or another ${WEIGHT_OFFER.bonusLessons} private lessons to continue training. Fair-play terms: at least ${WEIGHT_OFFER.minSessions} of ${WEIGHT_OFFER.sessions} sessions attended, ${WEIGHT_OFFER.noticeHours} hours of notice to move a session, ${WEIGHT_OFFER.habitLogging}% habit logging, all ${WEIGHT_OFFER.checkIns} weekly check-ins, weigh-ins on the same scale in the same ${WEIGHT_OFFER.weighWindowHours}-hour morning window, the ${WEIGHT_OFFER.trendLimit}% rolling trend rule, and a goal weight at or above a BMI of ${WEIGHT_OFFER.bmiFloor}. This is coaching, not medical advice. Details: ${SITE}/${OFFER_PAGES[0].slug}/
 
 ## Policies
 - Hours: ${BUSINESS.hours.text}

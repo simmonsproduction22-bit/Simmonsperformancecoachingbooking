@@ -201,7 +201,7 @@ picture { display: contents; }
 .personal svg { color: var(--accent); width: 18px; height: 18px; flex: 0 0 auto; }
 .personal span { flex: 0 1 auto; }
 .personal .sm { min-height: 32px; padding: 4px 14px; border-width: 1.5px; }
-.hero-photo { position: relative; height: clamp(360px, calc(100vh - 250px), 600px); border-radius: 28px; overflow: hidden; background: var(--stone); box-shadow: 0 30px 60px -30px rgba(17,17,17,.45); }
+.hero-photo { position: relative; height: clamp(360px, calc(100vh - 320px), 600px); border-radius: 28px; overflow: hidden; background: var(--stone); box-shadow: 0 30px 60px -30px rgba(17,17,17,.45); }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-photo .tag { position: absolute; left: 16px; bottom: 16px; background: #fff; color: var(--text); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: center; }
 .hero-photo .tag b { font: 900 26px/1 var(--display); color: var(--accent); }
@@ -239,19 +239,14 @@ picture { display: contents; }
 .cred-strip li.star::before { display: none; }
 .cred-strip li .star { color: var(--accent-2); }
 .cred-strip a { color: #fff; text-decoration: none; }
-.offer-strip { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 8px; min-height: 44px; padding: 6px 14px; background: var(--accent-2); color: var(--ink); font-size: 14px; line-height: 1.25; text-align: center; text-decoration: none; }
-.offer-strip b { font-weight: 800; }
-.offer-strip .go { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.offer-strip:hover .go { text-decoration-thickness: 2px; }
-@media (max-width: 640px) { .offer-strip { font-size: 13px; } .offer-strip .long { display: none; } }
 .promo { padding: 16px 0 0; }
-.promo a { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; padding: 14px 18px; border-radius: 18px; border: 1.5px solid var(--accent-2); background: var(--surface); color: var(--text); text-decoration: none; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .15s ease; }
+.promo a { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; padding: 14px 18px; border-radius: 18px; border: 1.5px solid var(--accent-2); background: var(--accent-2); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .15s ease; }
 .promo a:hover { transform: translateY(-1px); box-shadow: var(--glow); }
-.promo-tag { background: var(--accent-2); color: var(--ink); }
+.promo-tag { background: var(--ink); color: #fff; }
 .promo-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0; }
 .promo-text b { font: 900 clamp(20px, 2.2vw, 26px)/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; }
-.promo-text span { color: var(--text-2); font-size: 15px; }
-.promo-go { font-weight: 800; color: var(--accent-text); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+.promo-text span { color: var(--ink); font-size: 15px; }
+.promo-go { font-weight: 800; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
 .roster { background: var(--stone); border-bottom: 1px solid var(--border); }
 .roster .wrap { display: flex; align-items: center; gap: 18px; padding-block: 16px; }
 .roster p { margin: 0; font-weight: 600; color: var(--text); font-size: 15px; }
@@ -574,7 +569,7 @@ picture { display: contents; }
   .card { padding: 20px; }
   .price { font-size: 38px; }
   /* First screen on a phone: photo, headline, the four tracks, and it ends on the "where you train" line. */
-  .hero-first { min-height: calc(100svh - var(--head-h, 71px) - var(--bar-h, 71px) - 24px - 44px); gap: 12px; }
+  .hero-first { min-height: calc(100svh - var(--head-h, 71px) - var(--bar-h, 71px) - 24px); gap: 12px; }
   .hero-photo-wrap { flex: 1 1 0; min-height: 190px; max-height: 60svh; display: flex; }
   .hero-photo { aspect-ratio: auto; flex: 1 1 auto; height: auto; width: 100%; }
   .hero-tracks { font-size: 15px; margin-top: 10px; }
@@ -597,7 +592,7 @@ picture { display: contents; }
   .roster .dot { margin-top: 6px; }
   footer .row { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
-@media (max-width: 374px) { .hero-first { min-height: calc(100svh - 71px - 91px - 28px - 44px); } .hero-photo-wrap { min-height: 150px; } }
+@media (max-width: 374px) { .hero-first { min-height: calc(100svh - 71px - 91px - 28px); } .hero-photo-wrap { min-height: 150px; } }
 @keyframes cred-run { to { transform: translateX(-50%); } }
 /* Moving between pages cross-fades instead of flashing, in browsers that support it. */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root) { animation-duration: .18s; } }
@@ -687,7 +682,7 @@ const SITE_CONTENT = {
     ],
     phoneBand: { photo: "/train-athletes.jpg", position: "38% 45%", alt: "A partner striking drill with a coach watching" },
     // The offer strip under the accolades bar. Remove this block to take it off the home page.
-    promo: { tag: "New Year offer · 2 spots remaining", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back.", cta: "See how it works", strip: ["New Year 8-Week Challenge", "Hit your goal, get $1,000 back.", "2 spots remaining"], href: "/8-week-weight-loss-transformation/" },
+    promo: { tag: "New Year offer · 2 spots remaining", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back, or another 10 lessons.", cta: "See how it works", href: "/8-week-weight-loss-transformation/" },
     googleRating: "5.0",
     googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
@@ -732,6 +727,7 @@ const SITE_CONTENT = {
       single: { title: "Single Lesson", price: "$125", text: "One 60-minute private session." },
       lessons: { title: "Lesson Packages", price: "$100 to $115", unit: "/ lesson", text: "60-minute private sessions. 4 lessons $460, 8 lessons $880, 12 lessons $1,200." },
       extras: [
+        { title: "Couples Therapy", detail: "A private training session for two. Train together.", price: "", label: "Ask about couples", msg: "We'd like to book a Couples Therapy session for two. We're free on ___." },
         { title: "Small Group", detail: "3 or more people training together", price: "$50 / person", label: "Set up a group", msg: "I'd like to set up a small group lesson for ___ people." },
         { title: "In-Office / In-Home Training", detail: "Downtown Dallas & Richardson", price: "", label: "Ask about on-site", msg: "I'm interested in training at my office or home. I'm in ___ and I'm free on ___." },
         { title: "Corporate Wellness", detail: "Team sessions and events", price: "Custom quote", quote: true, label: "Request a quote" },
@@ -1193,7 +1189,6 @@ async function coachPage(slug, sub = "") {
     const introPrice = intro ? money(intro.priceCents) : "$50";
     const cta = (label, cls) => me && me.creditsRemaining ? `<button class="btn ${cls}" data-act="book">Book a lesson</button>` : jump("book", label, "btn " + cls);
     const html = `
-      ${S?.promo?.strip ? `<a class="offer-strip" href="${S.promo.href}"><b>${esc(S.promo.strip[0])}</b><span class="long">${esc(S.promo.strip[1])}</span><span class="go">${esc(S.promo.strip[2])}<span aria-hidden="true">&nbsp;→</span></span></a>` : ""}
       <header class="top"><div class="wrap">
         <div class="head-left">
           <a class="brand" href="${slug === HOME_SLUG ? "/" : "/" + esc(slug)}">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></a>

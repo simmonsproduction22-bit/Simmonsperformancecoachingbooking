@@ -9,10 +9,10 @@ import { BUSINESS, PHOTO } from "../site-data.mjs";
 export const WEIGHT_OFFER = {
   name: "New Year 8-Week Weight Loss Transformation",
   weeks: 8, percentPerWeek: 1, sessions: 24, minSessions: 22,
-  price: 3000, cashBack: 1000, cashBackDays: 5, credit: 1200, creditToward: "12-pack",
+  price: 3000, cashBack: 1000, cashBackDays: 5, bonusLessons: 10,
   noticeHours: 12, habitLogging: 80, checkIns: 8, weighWindowHours: 2, trendLimit: 2.5, bmiFloor: 18.5,
   spotsLeft: 2, // shown in the strip at the top of every page and on the offer page; change it here and in the promo line of public/index.html
-  slider: { min: 140, max: 340, start: 210 },
+  slider: { min: 140, max: 400, start: 210 },
 };
 const O = WEIGHT_OFFER, usd = (n) => "$" + n.toLocaleString("en-US");
 const text = `sms:${BUSINESS.phoneE164}?&body=${encodeURIComponent("Hi Connor, I'm interested in the 8-Week Weight Loss Transformation.")}`;
@@ -28,6 +28,7 @@ export const OFFER_PAGES = [
     lede: `The goal is ${O.percentPerWeek}% of your starting body weight each week for ${O.weeks} weeks. You get ${O.sessions} private sessions, a roadmap, and ${O.checkIns} weekly check-ins. Hit the goal and get ${usd(O.cashBack)} back.`,
     photo: PHOTO.mitts2,
     gallery: [PHOTO.floor, PHOTO.drill, PHOTO.team],
+    gallery2: [PHOTO.mitts, PHOTO.striking, PHOTO.fight],
     serviceType: "8-week private weight loss coaching program",
     area: ["Downtown Dallas, TX"],
     widget: "weight",
@@ -35,7 +36,7 @@ export const OFFER_PAGES = [
     prices: [
       [O.name, `${O.sessions} private sessions over ${O.weeks} weeks, your roadmap, and ${O.checkIns} weekly check-ins with verified weigh-ins. Paid upfront.`, usd(O.price)],
       ["Hit your goal: cash back", `Paid within ${O.cashBackDays} business days of your final verified weigh-in, when you meet the fair-play terms.`, usd(O.cashBack)],
-      ["Or: continuation credit", `A larger credit toward a ${O.creditToward} of private lessons, instead of the cash.`, usd(O.credit)],
+      ["Or: keep training", `Another ${O.bonusLessons} private lessons to continue your journey, instead of the cash.`, `${O.bonusLessons} lessons`],
     ],
     note: "This is coaching, not medical advice. Results depend on your effort and are not guaranteed. Talk to your doctor before you start a weight loss program.",
     sections: [
@@ -44,11 +45,11 @@ export const OFFER_PAGES = [
         [`Train ${O.sessions} times`, `${O.sessions} private, 1-on-1 sessions with Connor across the ${O.weeks} weeks.`],
         ["Follow your roadmap", `A plan for the full ${O.weeks} weeks, built around your starting point, with daily habits to log.`],
         ["Check in every week", `${O.checkIns} weekly check-ins, each with a verified weigh-in, so you always know where you stand.`],
-        ["Hit the goal, get paid back", `Reach your goal weight and choose ${usd(O.cashBack)} cash back or a ${usd(O.credit)} credit toward a ${O.creditToward}.`],
+        ["Hit the goal, get paid back", `Reach your goal weight and choose ${usd(O.cashBack)} cash back or another ${O.bonusLessons} lessons to continue your journey.`],
       ] },
       { h2: "What you pay and what you get back", p: [
         `The program is ${usd(O.price)}, paid upfront. That covers all ${O.sessions} private sessions, your roadmap, and the ${O.checkIns} weekly check-ins with verified weigh-ins.`,
-        `When you hit your goal within the fair-play terms, you choose your reward: ${usd(O.cashBack)} cash back, paid within ${O.cashBackDays} business days, or a ${usd(O.credit)} credit toward a ${O.creditToward} of private lessons.`,
+        `When you hit your goal within the fair-play terms, you choose your reward: ${usd(O.cashBack)} cash back, paid within ${O.cashBackDays} business days, or another ${O.bonusLessons} private lessons to continue your journey.`,
       ] },
       { h2: "Fair-play terms", p: [
         "The reward is for doing it the right way. To qualify, you need all of these:",
@@ -70,7 +71,7 @@ export const OFFER_PAGES = [
     extraFaq: [
       ["How much is the 8-Week Weight Loss Transformation?", `${usd(O.price)}, paid upfront. It includes ${O.sessions} private sessions, your roadmap, and ${O.checkIns} weekly check-ins with verified weigh-ins.`],
       ["What is the weight loss goal?", `${O.percentPerWeek}% of your starting body weight per week for ${O.weeks} weeks, which is ${O.percentPerWeek * O.weeks}% in total. For example, at a starting weight of ${O.slider.start} lb the goal is ${(O.slider.start * O.percentPerWeek / 100).toFixed(1)} lb per week and ${(O.slider.start * O.percentPerWeek * O.weeks / 100).toFixed(1)} lb over the ${O.weeks} weeks.`],
-      ["What do I get if I hit the goal?", `${usd(O.cashBack)} cash back, paid within ${O.cashBackDays} business days, or a ${usd(O.credit)} credit toward a ${O.creditToward} of private lessons. You choose.`],
+      ["What do I get if I hit the goal?", `${usd(O.cashBack)} cash back, paid within ${O.cashBackDays} business days, or another ${O.bonusLessons} private lessons to continue your journey. You choose.`],
       ["What are the fair-play terms?", `Attend at least ${O.minSessions} of the ${O.sessions} sessions, give ${O.noticeHours} hours of notice to move a session, complete at least ${O.habitLogging}% of your habit logging and all ${O.checkIns} weekly check-ins, weigh in on the same scale inside the same ${O.weighWindowHours}-hour morning window, stay within the ${O.trendLimit}% rolling trend rule, and keep your goal weight at or above a BMI of ${O.bmiFloor}.`],
       ["Where are the sessions held?", "At Fortis MMA, 301 Texas St in Downtown Dallas, 1-on-1 with Connor."],
     ],
