@@ -38,7 +38,7 @@ export const TRACKS = [
 export const SERVICES = [
   { name: "30-Minute Intro Lesson", price: 50, note: "new clients only", text: "A 30-minute 1-on-1 session with Connor for new clients." },
   { name: "Single Private Lesson", price: 125, note: "one 60-minute lesson", text: "One 60-minute private session." },
-  { name: "Private Lesson Packages", price: [100, 115], unit: "lesson", note: "per 60-minute lesson", text: "60-minute private sessions. The per-lesson rate depends on the package." },
+  { name: "Private Lesson Packages", price: [100, 119], unit: "lesson", note: "per 60-minute lesson", text: "60-minute private sessions. The per-lesson rate depends on the package." },
   { name: "Small Group Training (3+ people)", price: 50, unit: "person", note: "per person", text: "Three or more people training together. Priced per person." },
   { name: "In-Office / In-Home Training", price: null, quote: "Ask Connor", text: "Private training at your office or home in Downtown Dallas or Richardson." },
   { name: "Corporate Wellness & Team Events", price: null, quote: "Custom quote", text: "Sessions for teams, in your office or at the gym. Every event is quoted to fit the group." },
