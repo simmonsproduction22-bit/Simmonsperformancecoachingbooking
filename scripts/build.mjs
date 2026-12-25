@@ -14,12 +14,13 @@ import { BUSINESS, HOME_SNAPSHOT, LANDING_PAGES, SERVICES, TRACKS } from "./site
 import { DISCIPLINE_PAGES } from "./pages/disciplines.mjs";
 import { AREA_PAGES } from "./pages/areas.mjs";
 import { GUIDES } from "./pages/guides.mjs";
+import { OFFER_PAGES, WEIGHT_OFFER } from "./pages/offers.mjs";
 
 const IMAGES = JSON.parse(await readFile(new URL("./images.json", import.meta.url), "utf8"));
 // Every page besides the home page, in the groups the footer shows them in.
 const GROUPS = [
   ["Locations", [...LANDING_PAGES.filter((p) => /downtown|richardson|in-office/.test(p.slug)), ...AREA_PAGES]],
-  ["Training", [...DISCIPLINE_PAGES, ...LANDING_PAGES.filter((p) => /beginner/.test(p.slug))]],
+  ["Training", [...DISCIPLINE_PAGES, ...LANDING_PAGES.filter((p) => /beginner/.test(p.slug)), ...OFFER_PAGES]],
   ["Guides", GUIDES],
 ];
 const PAGES = GROUPS.flatMap(([group, pages]) => pages.map((p) => ({ ...p, group })));
@@ -139,7 +140,7 @@ const business = {
   email: BUSINESS.email, telephone: "+1-469-307-6899", priceRange: "$50-$125",
   address, location: { "@type": "Place", name: BUSINESS.gym, address },
   areaServed: areaServed(BUSINESS.areas),
-  openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: BUSINESS.hours.days, opens: BUSINESS.hours.opens, closes: BUSINESS.hours.closes }],
+  openingHoursSpecification: BUSINESS.hours.spec.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
   founder: { "@id": ID.coach }, employee: { "@id": ID.coach },
   paymentAccepted: "Zelle, Cash App",
   hasOfferCatalog: { "@type": "OfferCatalog", name: "Private coaching, group training and on-site training", itemListElement: SERVICES.map(offer) },
@@ -196,6 +197,29 @@ main .faq, main .sec-head { margin-inline: 0; }
 .lp-more a { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 76px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 800; transition: border-color .15s, transform .15s; }
 .lp-more a small { font-weight: 600; color: var(--text-2); font-size: 13px; }
 .lp-more a:hover { border-color: var(--accent); transform: translateY(-1px); }
+.wl { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 48px); align-items: center; }
+.wl-head p { color: var(--text-2); font-size: 17px; margin: 10px 0 0; }
+.wl-card { background: var(--ink); color: #fff; border-radius: 24px; padding: clamp(22px, 4vw, 40px); box-shadow: 0 30px 60px -30px rgba(17,17,17,.6); }
+.wl-label { display: block; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-2); }
+.wl-big { display: block; font: 900 clamp(56px, 9vw, 88px)/1 var(--display); margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+#wl-range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+#wl-range::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(to right, var(--accent-2) var(--fill, 35%), #3a3a3a var(--fill, 35%)); }
+#wl-range::-moz-range-track { height: 10px; border-radius: 99px; background: #3a3a3a; }
+#wl-range::-moz-range-progress { height: 10px; border-radius: 99px; background: var(--accent-2); }
+#wl-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 34px; height: 34px; margin-top: -12px; border-radius: 50%; background: #fff; border: 4px solid var(--accent-2); box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+#wl-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid var(--accent-2); box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+#wl-range:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; border-radius: 99px; }
+.wl-ends { display: flex; justify-content: space-between; font-size: 13px; color: #CFCAC0; font-weight: 700; }
+.wl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 22px 0 0; }
+.wl-stats div { background: #1F1F1F; border: 1px solid #2E2E2E; border-radius: 14px; padding: 14px; }
+.wl-stats dt { font-size: 12px; font-weight: 700; color: #CFCAC0; }
+.wl-stats dd { margin: 6px 0 0; font: 900 clamp(26px, 3.4vw, 36px)/1 var(--display); font-variant-numeric: tabular-nums; }
+.wl-stats .wl-goal { background: var(--accent-2); border-color: var(--accent-2); color: var(--ink); }
+.wl-stats .wl-goal dt { color: var(--ink); }
+.wl-reward { margin: 18px 0 0; color: #CFCAC0; font-size: 15px; }
+.wl-reward b { color: #fff; }
+@media (max-width: 880px) { .wl { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .wl-stats { grid-template-columns: 1fr 1fr; } .wl-stats .wl-goal { grid-column: 1 / -1; } }
 .lp-byline { font-size: 14px; color: var(--text-2); margin: 14px 0 0; }
 @media (max-width: 640px) {
   .lp-gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -263,7 +287,7 @@ ${body}
   ${footLinks}
   <div class="row spread">
     <a class="brand" href="/" style="font-size:16px">${logo}<span class="brand-name">${esc(BUSINESS.name)}</span></a>
-    <span class="foot-contact"><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a><span>Call or text <a href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a></span><span>© ${new Date().getFullYear()} · <a href="/connor-simmons/privacy">Privacy</a> · <a href="/connor-simmons/terms">Terms</a> · <a href="/portal/">Client login</a></span></span>
+    <span class="foot-contact"><span class="foot-hours">${esc(BUSINESS.hours.short)}</span><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a><span>Call or text <a href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a></span><span>© ${new Date().getFullYear()} · <a href="/connor-simmons/privacy">Privacy</a> · <a href="/connor-simmons/terms">Terms</a> · <a href="/portal/">Client login</a></span></span>
   </div>
 </div></footer>
 <div class="mobile-bar"><a class="btn primary" href="/#book">$50 Intro · 30 min</a><a class="btn gold" href="sms:${BUSINESS.phoneE164}">Text Connor</a></div>
@@ -296,12 +320,50 @@ const hero = (p, trail) => `<section class="hero"><div class="wrap">
         <p class="lede">${esc(p.lede)}</p>
         ${p.kind === "guide" ? `<p class="lp-byline">By ${esc(BUSINESS.coach)}, ${esc(BUSINESS.name)}</p>` : ""}
         <div class="hero-cta">
-          <a class="btn primary lg" href="/#book">Book My $50 Intro</a>
+          <a class="btn primary lg" href="${p.cta ? esc(p.cta.href) : "/#book"}">${p.cta ? esc(p.cta.label) : "Book My $50 Intro"}</a>
           <a class="btn outline lg" href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a>
         </div>
       </div>
     </div>
   </div></section>`;
+
+/** The Starting Weight slider on the weight loss offer. The numbers are filled in for the default weight, so the page reads right even before its script runs. */
+function weightWidget() {
+  const o = WEIGHT_OFFER, s = o.slider, pct = o.percentPerWeek / 100;
+  const f = (n) => n.toFixed(1);
+  return `<section class="block-sec stone" id="calculator"><div class="wrap">
+    <div class="wl">
+      <div class="wl-head"><div class="eyebrow">Your target</div><h2>Slide to your starting weight</h2>
+        <p>The goal is ${o.percentPerWeek}% of your starting body weight per week, for ${o.weeks} weeks.</p></div>
+      <div class="wl-card">
+        <label class="wl-label" for="wl-range">Starting weight</label>
+        <output class="wl-big" id="wl-start" for="wl-range">${s.start} lb</output>
+        <input type="range" id="wl-range" min="${s.min}" max="${s.max}" step="1" value="${s.start}" aria-describedby="wl-ends" style="--fill:${((s.start - s.min) / (s.max - s.min) * 100).toFixed(1)}%">
+        <div class="wl-ends" id="wl-ends"><span>${s.min} lb</span><span>${s.max} lb</span></div>
+        <dl class="wl-stats" aria-live="polite">
+          <div><dt>Each week (${o.percentPerWeek}%)</dt><dd id="wl-week">${f(s.start * pct)} lb</dd></div>
+          <div><dt>Over ${o.weeks} weeks (${o.percentPerWeek * o.weeks}%)</dt><dd id="wl-total">${f(s.start * pct * o.weeks)} lb</dd></div>
+          <div class="wl-goal"><dt>Goal weight</dt><dd id="wl-goal">${f(s.start * (1 - pct * o.weeks))} lb</dd></div>
+        </dl>
+        <p class="wl-reward">Hit it within the fair-play terms and get <b>${usd(o.cashBack)} cash back</b>, or a ${usd(o.credit)} continuation credit.</p>
+      </div>
+    </div>
+  </div></section>
+  <script>(function () {
+    var r = document.getElementById("wl-range"); if (!r) return;
+    var per = ${pct}, weeks = ${o.weeks}, id = function (x) { return document.getElementById(x); };
+    function show() {
+      var w = Number(r.value), min = Number(r.min), max = Number(r.max);
+      id("wl-start").textContent = w + " lb";
+      id("wl-week").textContent = (w * per).toFixed(1) + " lb";
+      id("wl-total").textContent = (w * per * weeks).toFixed(1) + " lb";
+      id("wl-goal").textContent = (w * (1 - per * weeks)).toFixed(1) + " lb";
+      r.style.setProperty("--fill", ((w - min) / (max - min) * 100) + "%");
+      r.setAttribute("aria-valuetext", w + " pounds");
+    }
+    r.addEventListener("input", show); show();
+  })();</script>`;
+}
 
 /** Three or four other pages worth reading next: the rest of this page's group first, then one from each other group. */
 function related(p) {
@@ -315,14 +377,15 @@ function related(p) {
 function landingPage(p) {
   const url = `${SITE}/${p.slug}/`, guide = p.kind === "guide";
   const faq = [...homeFaq(p.faq), ...(p.extraFaq || [])];
-  const services = p.services.map((name) => SERVICES.find((s) => s.name === name) ?? (() => { throw new Error(`Unknown service "${name}" on /${p.slug}/`); })());
+  const services = (p.services || []).map((name) => SERVICES.find((s) => s.name === name) ?? (() => { throw new Error(`Unknown service "${name}" on /${p.slug}/`); })());
   const trail = [["Home", `${SITE}/`], ...(guide ? [["Guides", `${SITE}/guides/`]] : []), [p.navLabel, url]];
   const main = guide
     ? { "@type": "Article", "@id": `${url}#article`, headline: p.h1.join(" "), description: p.description, url, mainEntityOfPage: url, image: `${SITE}${p.photo[0]}`,
         datePublished: PUBLISHED, dateModified: today, inLanguage: "en-US", author: { "@id": ID.coach, "@type": "Person", name: BUSINESS.coach, url: `${SITE}/#about` }, publisher: { "@id": ID.business, "@type": "Organization", name: BUSINESS.name, logo: { "@type": "ImageObject", url: `${SITE}/apple-touch-icon.png` } } }
     : { "@type": "Service", "@id": `${url}#service`, name: p.h1.join(" "), serviceType: p.serviceType, description: p.description, url, image: `${SITE}${p.photo[0]}`,
         provider, areaServed: areaServed(p.area),
-        hasOfferCatalog: { "@type": "OfferCatalog", name: p.serviceType, itemListElement: services.map(offer) } };
+        ...(p.prices ? { offers: { "@type": "Offer", name: p.prices[0][0], description: p.prices[0][1], price: p.prices[0][2].replace(/[$,]/g, ""), priceCurrency: "USD", url } }
+          : { hasOfferCatalog: { "@type": "OfferCatalog", name: p.serviceType, itemListElement: services.map(offer) } }) };
   const ld = jsonLd({ "@context": "https://schema.org", "@graph": [main, crumbsLd(trail), faqPage(faq, `${url}#faq`)] });
   const img = ([src, alt, pos], sizes) => `<div class="ph has-img">${pic(src, alt, pos, sizes)}</div>`;
   const section = (s, i) => `
@@ -335,14 +398,16 @@ function landingPage(p) {
   const band = () => (n++ % 2 ? " stone" : "");
   const body = `  ${hero(p, trail)}
 ${section(p.sections[0], 0)}
+  ${p.widget === "weight" ? weightWidget() : ""}
   ${p.gallery ? `<div class="wrap lp-gallery">${p.gallery.map((g, i) => img(g, i ? "(max-width: 640px) 46vw, 380px" : "(max-width: 640px) 92vw, 380px")).join("")}</div>` : ""}
 ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
   ${guide ? "" : `<section class="block-sec${band()}"><div class="wrap"><div class="lp-sec">
     <h2>Pricing</h2>
     <div class="table-wrap"><table class="lp-prices"><tbody>
-      ${services.map((s) => `<tr><td>${esc(s.name)}<span>${esc(s.text)}</span></td><td>${esc(priceLine(s))}</td></tr>`).join("\n      ")}
+      ${(p.prices || services.map((s) => [s.name, s.text, priceLine(s)])).map(([name, text, price]) => `<tr><td>${esc(name)}<span>${esc(text)}</span></td><td>${esc(price)}</td></tr>`).join("\n      ")}
     </tbody></table></div>
     <p class="small muted" style="margin-top:12px">${esc(BUSINESS.cancelWindow[0].toUpperCase() + BUSINESS.cancelWindow.slice(1))}. Hours: ${esc(BUSINESS.hours.text)}.</p>
+    ${p.note ? `<p class="small muted">${esc(p.note)}</p>` : ""}
   </div></div></section>`}
   <section class="block-sec${band()}"><div class="wrap lp-coach">
     ${img(["/coach.jpg", "Coach Connor Simmons", "80% 30%"], "(max-width: 640px) 92vw, 400px")}
@@ -357,7 +422,7 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
     <h2>${guide ? "Keep reading" : "More ways to train"}</h2>
     <div class="lp-more">${related(p).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}<small>${esc(x.group === "Guides" ? "Guide" : x.group === "Locations" ? "Location" : "Training")}</small></a>`).join("")}</div>
   </div></section>
-  ${ctaBand}`;
+  ${p.cta ? ctaBand.replace("Start with a $50, 30-minute intro", "Ready to start your 8 weeks?").replace("Pick what you want to train and leave your name and number. Connor texts or calls you back personally to set your time.", "Text Connor to claim your spot. He confirms your starting weight and target with you before you begin.").replace('href="/#book">Book My $50 Intro', `href="${esc(p.cta.href)}">${esc(p.cta.label)}`) : ctaBand}`;
   return shell({ url, title: p.title, description: p.description, ld, heroSrc: p.photo[0], type: guide ? "article" : "website", body });
 }
 
@@ -402,6 +467,9 @@ ${BUSINESS.bio}
 
 ## Services and pricing
 ${SERVICES.map((s) => `- ${s.name}: ${s.price == null ? `no listed price (${s.quote.toLowerCase()})` : `${priceLine(s)}${s.note ? ` (${s.note})` : ""}`}. ${s.text}`).join("\n")}
+
+## Current offer
+- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back or a ${usd(WEIGHT_OFFER.credit)} continuation credit. Fair-play terms: at least ${WEIGHT_OFFER.minSessions} of ${WEIGHT_OFFER.sessions} sessions attended, goal weight at or above a healthy BMI, no extreme water cutting. Details: ${SITE}/${OFFER_PAGES[0].slug}/
 
 ## Policies
 - Hours: ${BUSINESS.hours.text}
@@ -470,7 +538,7 @@ need("google2dc6f1fb4a4322b3.html", built["google2dc6f1fb4a4322b3.html"] || "", 
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));
 for (const p of PAGES) {
   const file = `${p.slug}/index.html`, text = built[file];
-  need(file, text, "<h1", esc(p.h1[1]), '"FAQPage"', 'href="/#book"', BUSINESS.phone, '"BreadcrumbList"');
+  need(file, text, "<h1", esc(p.h1[1]), '"FAQPage"', p.cta ? esc(p.cta.href) : 'href="/#book"', BUSINESS.phone, '"BreadcrumbList"');
   need("sitemap.xml", built["sitemap.xml"], `${SITE}/${p.slug}/`);
   need("index.html (footer link)", home, `href="/${p.slug}/"`);
   need("llms.txt", built["llms.txt"], `${SITE}/${p.slug}/`);
@@ -481,6 +549,8 @@ for (const [what, list] of [["title", PAGES.map((p) => p.title)], ["description"
   if (new Set(list).size !== list.length) problems.push(`Two pages share the same ${what}.`);
 }
 need("llms.txt", built["llms.txt"], BUSINESS.email, BUSINESS.phone, BUSINESS.hours.text);
+need("index.html (hours)", home, esc(S.hours), esc(S.hoursShort), '"opens": "05:00"');
+if (S.hours !== BUSINESS.hours.text || S.hoursShort !== BUSINESS.hours.short) problems.push("Hours in public/index.html and scripts/site-data.mjs do not match.");
 // Every small photo copy the pages can ask for must exist.
 for (const [src, m] of Object.entries(IMAGES)) for (const w of m.widths) for (const ext of m.formats) {
   if (!existsSync(new URL(`img/${m.name}-${w}.${m.hash}.${ext}`, dist))) problems.push(`public/img is missing a copy of ${src} (run python3 scripts/make-images.py)`);
@@ -493,7 +563,7 @@ for (const [file, text] of Object.entries(built)) {
 }
 // Things that must be gone: sign-in links, old prices, a 60-minute intro, any price beside corporate wellness.
 for (const [file, page] of Object.entries(built).filter(([f]) => f.endsWith("index.html"))) {
-  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", /\$(880|1,200|150)\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i], ["a price next to corporate wellness", /Corporate Wellness[^<]{0,80}\$\d/i], ["a free offer", /\bfree (intro|lesson|trial|session|class)/i]]) {
+  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", OFFER_PAGES.some((o) => file.startsWith(o.slug + "/")) ? /\$(880|150)\b/ : /\$(880|1,200|150)\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i], ["the old hours", /Monday (to|through) Saturday,? (between )?6(:00)? AM|6:00 AM to 8:00 PM, Monday/i], ["a price next to corporate wellness", /Corporate Wellness[^<]{0,80}\$\d/i], ["a free offer", /\bfree (intro|lesson|trial|session|class)/i]]) {
     if (re.test(page)) problems.push(`${file}: still shows ${label}`);
   }
   if ((page.match(/<h1[\s>]/g) || []).length !== 1) problems.push(`${file}: needs exactly one <h1>`);

@@ -239,6 +239,14 @@ picture { display: contents; }
 .cred-strip li.star::before { display: none; }
 .cred-strip li .star { color: var(--accent-2); }
 .cred-strip a { color: #fff; text-decoration: none; }
+.promo { padding: 16px 0 0; }
+.promo a { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; padding: 14px 18px; border-radius: 18px; border: 1.5px solid var(--accent-2); background: var(--surface); color: var(--text); text-decoration: none; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .15s ease; }
+.promo a:hover { transform: translateY(-1px); box-shadow: var(--glow); }
+.promo-tag { background: var(--accent-2); color: var(--ink); }
+.promo-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0; }
+.promo-text b { font: 900 clamp(20px, 2.2vw, 26px)/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.promo-text span { color: var(--text-2); font-size: 15px; }
+.promo-go { font-weight: 800; color: var(--accent-text); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
 .roster { background: var(--stone); border-bottom: 1px solid var(--border); }
 .roster .wrap { display: flex; align-items: center; gap: 18px; padding-block: 16px; }
 .roster p { margin: 0; font-weight: 600; color: var(--text); font-size: 15px; }
@@ -662,7 +670,8 @@ const SITE_CONTENT = {
     // One line under the headline: the four things you can train.
     trackLine: ["Strength", "Striking", "Grappling", "MMA"],
     where: "Train in Downtown Dallas at Fortis MMA or in your office.",
-    hours: "Monday to Saturday, 6:00 AM to 8:00 PM",
+    hours: "Monday to Friday, 5:00 AM to 8:00 PM. Saturday, 6:00 AM to 8:00 PM. Closed Sunday",
+    hoursShort: "Mon to Fri 5 AM to 8 PM · Sat 6 AM to 8 PM · Sun closed",
     subhead: "Look like a fighter, feel like a fighter, and fit it around your workday.",
     subhead2: "1-on-1 coaching with Connor Simmons, built around your goals. Connor coaches everyone from complete beginners to former UFC and NFL athletes.",
     // The bar under the hero. Shown once on the page.
@@ -676,6 +685,8 @@ const SITE_CONTENT = {
       { photo: "/hero.jpg", position: "68% 45%", alt: "Clinch work against the cage during an MMA fight" },
     ],
     phoneBand: { photo: "/train-athletes.jpg", position: "38% 45%", alt: "A partner striking drill with a coach watching" },
+    // The offer strip under the accolades bar. Remove this block to take it off the home page.
+    promo: { tag: "New Year offer", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back.", cta: "See how it works", href: "/8-week-weight-loss-transformation/" },
     googleRating: "5.0",
     googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
@@ -751,6 +762,7 @@ const SITE_CONTENT = {
         ["/private-wrestling-lessons-dallas/", "Private Wrestling Lessons"],
         ["/strength-conditioning-coach-dallas/", "Strength & Conditioning Coach"],
         ["/beginner-mma-fitness-dallas/", "Beginner MMA, Boxing & Fitness"],
+        ["/8-week-weight-loss-transformation/", "8-Week Weight Loss Transformation"],
       ]],
       ["Guides", [
         ["/guides/first-private-lesson/", "Your First Private Lesson"],
@@ -771,7 +783,7 @@ const SITE_CONTENT = {
       ["Where do we train?", "At Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home."],
       ["Can you come to my office or home in Downtown Dallas or Richardson?", "Yes. Connor brings private training to offices and homes in Downtown Dallas and Richardson. Send your address and the days that work for you."],
       ["What should I bring to my first lesson?", "Athletic clothes, water, and an open mind. Gloves and hand wraps are provided."],
-      ["What hours are available?", "6:00 AM to 8:00 PM, Monday through Saturday."],
+      ["What hours are available?", "Monday to Friday, 5:00 AM to 8:00 PM, and Saturday, 6:00 AM to 8:00 PM. Closed Sunday. Weekday mornings from 5:00 to 8:00 AM are the priority block at Fortis MMA."],
       ["What is the cancellation policy?", "There is a 12-hour cancellation window. Reschedule or cancel at least 12 hours before your session and the lesson goes right back onto your balance."],
       ["Do you train teens, kids, and older adults?", "Yes. Connor trains everyone from teens and kids to retirees in their 70s, and every session is adjusted to your age, fitness, and goals. A parent or guardian books for anyone under 18."],
     ],
@@ -1251,6 +1263,11 @@ async function coachPage(slug, sub = "") {
             : `<span><span class="star">★</span> ${esc(S.googleRating)} on Google</span>`}</li>` : ""}</ul>`).join("")}
         </div></div></section>` : ""}
 
+        ${S?.promo ? `
+        <section class="promo" aria-label="${esc(S.promo.tag)}"><div class="wrap">
+          <a href="${S.promo.href}"><span class="pill promo-tag">${esc(S.promo.tag)}</span><span class="promo-text"><b>${esc(S.promo.title)}</b><span>${esc(S.promo.text)}</span></span><span class="promo-go">${esc(S.promo.cta)}<span aria-hidden="true"> →</span></span></a>
+        </div></section>` : ""}
+
         <div class="wrap">
         ${me ? `
         <section class="section">
@@ -1439,6 +1456,7 @@ async function coachPage(slug, sub = "") {
         <div class="row spread">
         <span class="brand" style="font-size:16px">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></span>
         <span class="foot-contact">
+          ${S?.hoursShort ? `<span class="foot-hours">${esc(S.hoursShort)}</span>` : ""}
           ${coach.contactEmail ? `<a href="${esc(mailHref)}">${esc(coach.contactEmail)}</a>` : ""}
           ${coach.contactPhone ? `<span>Call or text <a href="${telHref}">${esc(coach.contactPhone)}</a></span>` : ""}
           <span>© ${new Date().getFullYear()} · <a href="/${esc(slug)}/privacy">Privacy</a> · <a href="/${esc(slug)}/terms">Terms</a> · <a href="/portal/">Client login</a></span>

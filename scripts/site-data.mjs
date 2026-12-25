@@ -12,7 +12,15 @@ export const BUSINESS = {
   city: "Dallas",
   region: "TX",
   areas: ["Downtown Dallas, TX", "Richardson, TX"],
-  hours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "06:00", closes: "20:00", text: "Monday to Saturday, 6:00 AM to 8:00 PM" },
+  // Matches the Google Business Profile. 5:00 to 8:00 AM on weekdays is the priority morning block at Fortis MMA.
+  hours: {
+    spec: [
+      { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "05:00", closes: "20:00" },
+      { days: ["Saturday"], opens: "06:00", closes: "20:00" },
+    ],
+    text: "Monday to Friday, 5:00 AM to 8:00 PM. Saturday, 6:00 AM to 8:00 PM. Closed Sunday",
+    short: "Mon to Fri 5 AM to 8 PM · Sat 6 AM to 8 PM · Sun closed",
+  },
   cancelWindow: "12-hour cancellation window",
   googleReviews: "https://g.page/r/CeX-iZJrM7IqEAI/review",
   bio: "Connor Simmons holds a 3-1 amateur MMA record, has competed in more than 200 grappling matches, and has fought professional Muay Thai in Thailand. He coaches everyone from complete beginners to competitive athletes, including former NFL and UFC athletes.",
@@ -110,7 +118,7 @@ export const LANDING_PAGES = [
     sections: [
       { h2: "Train at Fortis MMA, 301 Texas St", p: [
         "Private lessons take place at Fortis MMA in Downtown Dallas. Regular sessions are 60 minutes, 1-on-1 with Connor, and built around your level and your goals. New clients start with a $50, 30-minute intro lesson.",
-        "Sessions run Monday through Saturday between 6:00 AM and 8:00 PM, with limited early-morning slots from 6 to 9 AM for people who train before work.",
+        "Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM. Weekday mornings from 5:00 to 8:00 AM are the priority block at Fortis MMA for people who train before work.",
         "Work downtown and can't get away from the office? Connor also brings private training to you. See <a href=\"/in-office-corporate-wellness-dallas/\">in-office training in Downtown Dallas</a>.",
       ] },
       { h2: "Example 60-minute session", p: [SESSION_NOTE], list: SESSION_STEPS },
@@ -140,7 +148,7 @@ export const LANDING_PAGES = [
     sections: [
       { h2: "Private coaching for Richardson", p: [
         "Connor coaches private sessions in Richardson by appointment, and brings on-site training to homes and offices in Richardson.",
-        "Prefer a full gym? In-gym private lessons are at Fortis MMA, 301 Texas St in Downtown Dallas. Sessions run Monday through Saturday, 6:00 AM to 8:00 PM.",
+        "Prefer a full gym? In-gym private lessons are at Fortis MMA, 301 Texas St in Downtown Dallas. Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM.",
       ] },
       { h2: "Striking, grappling, or both", list: [
         ["Striking", "Boxing and Muay Thai fundamentals: stance, footwork, combinations, and defense."],
@@ -171,7 +179,7 @@ export const LANDING_PAGES = [
     sections: [
       { h2: "Private training in your office", p: [
         "No commute and no gym bag to plan around. Connor comes to your office or home in Downtown Dallas or Richardson for a 60-minute private session built around your goals.",
-        "Train strength and conditioning, striking, grappling, or MMA. Sessions are available Monday through Saturday, 6:00 AM to 8:00 PM.",
+        "Train strength and conditioning, striking, grappling, or MMA. Sessions are available Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM.",
         "Not sure yet? Start with a $50, 30-minute intro lesson and decide from there.",
       ] },
       { h2: "Corporate wellness and team events", p: [
@@ -208,7 +216,7 @@ export const LANDING_PAGES = [
       ], list: SESSION_STEPS },
       { h2: "Fitness you actually use", p: [
         "You learn real striking and grappling fundamentals while getting a full-body workout, with strength and conditioning built into the session.",
-        "Train at Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home. Sessions run Monday through Saturday, 6:00 AM to 8:00 PM.",
+        "Train at Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home. Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM.",
       ] },
       { h2: "After the intro", p: [
         "A single 60-minute private lesson is $125, and lesson packages are $100 to $115 per lesson, depending on the package. Reschedule or cancel at least 12 hours ahead and the lesson goes back on your balance.",

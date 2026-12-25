@@ -35,7 +35,7 @@ export const DISCIPLINE_PAGES = [
         "You can also keep it to boxing only. Regular 60-minute lessons end with conditioning, so you leave tired either way.",
       ] },
       { h2: "Where, when, and how to start", p: [
-        "Boxing lessons are at Fortis MMA, 301 Texas St in Downtown Dallas, Monday to Saturday between 6:00 AM and 8:00 PM. Connor provides the gloves and hand wraps.",
+        "Boxing lessons are at Fortis MMA, 301 Texas St in Downtown Dallas. Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM. Connor provides the gloves and hand wraps.",
         "New clients begin with a $50, 30-minute intro lesson. <a href=\"/#book\">Book your intro</a> or text Connor at (469) 307-6899.",
       ] },
     ],
@@ -74,7 +74,7 @@ export const DISCIPLINE_PAGES = [
         "Muay Thai is also one half of full MMA. You can add grappling whenever you like, or never.",
       ] },
       { h2: "Getting started", p: [
-        "Lessons are 1-on-1 at Fortis MMA, 301 Texas St, Downtown Dallas. Times are open from 6:00 AM to 8:00 PM, Monday to Saturday.",
+        "Lessons are 1-on-1 at Fortis MMA, 301 Texas St, Downtown Dallas. Times are open Monday to Friday from 5:00 AM to 8:00 PM, and Saturday from 6:00 AM to 8:00 PM.",
         "Your first visit is a $50, 30-minute intro lesson for new clients. After that, see <a href=\"/#packages\">lesson prices and packages</a>.",
       ] },
     ],
@@ -113,7 +113,7 @@ export const DISCIPLINE_PAGES = [
         "Add striking and the two become full MMA. Each piece also stands alone.",
       ] },
       { h2: "Book your first lesson", p: [
-        "Connor teaches Jiu-Jitsu at Fortis MMA, 301 Texas St in Downtown Dallas, six days a week, 6:00 AM to 8:00 PM.",
+        "Connor teaches Jiu-Jitsu at Fortis MMA, 301 Texas St in Downtown Dallas, Monday to Saturday. Weekdays start at 5:00 AM and Saturdays at 6:00 AM, and the last sessions finish by 8:00 PM.",
         "If you are a new client, you start with a $50, 30-minute intro lesson. Wear athletic clothes and bring water. <a href=\"/#book\">Book online</a> or email Connor@SimmonsPerformanceCoaching.com.",
       ] },
     ],
@@ -150,7 +150,7 @@ export const DISCIPLINE_PAGES = [
         "Wrestling pairs with <a href=\"/private-jiu-jitsu-lessons-dallas/\">private Jiu-Jitsu lessons</a>: one gets the match to the mat, the other finishes it there. You can train either one alone.",
       ] },
       { h2: "Where and how to start", p: [
-        "Wrestling lessons are held at Fortis MMA, 301 Texas St, Downtown Dallas. Sessions are open Monday to Saturday, from 6:00 AM until 8:00 PM.",
+        "Wrestling lessons are held at Fortis MMA, 301 Texas St, Downtown Dallas. Sessions are open on weekdays from 5:00 AM until 8:00 PM, and on Saturday from 6:00 AM until 8:00 PM.",
         "The first step is a $50, 30-minute intro lesson for new clients. <a href=\"/#book\">Book your intro lesson</a>, or see the <a href=\"/#faq\">full FAQ</a> first.",
       ] },
     ],
@@ -188,7 +188,7 @@ export const DISCIPLINE_PAGES = [
       ], list: SESSION_STEPS },
       { h2: "Where, when, and how to start", p: [
         "Train at Fortis MMA, 301 Texas St in Downtown Dallas, or have Connor come to you. He brings <a href=\"/in-office-corporate-wellness-dallas/\">in-office and in-home training</a> to Downtown Dallas and Richardson.",
-        "Sessions run Monday to Saturday, 6:00 AM to 8:00 PM. Book a $50, 30-minute intro lesson to begin; it is for new clients. If you get curious about hitting pads later, <a href=\"/private-boxing-lessons-dallas/\">private boxing lessons</a> are the easiest add.",
+        "Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM. Book a $50, 30-minute intro lesson to begin; it is for new clients. If you get curious about hitting pads later, <a href=\"/private-boxing-lessons-dallas/\">private boxing lessons</a> are the easiest add.",
       ] },
     ],
     faq: ["Do I have to fight", "Do I need any", "Can you come to my office", "Do you train teens", "How much is the intro", "What hours"],

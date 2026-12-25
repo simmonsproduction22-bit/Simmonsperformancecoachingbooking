@@ -35,7 +35,7 @@ export const GUIDES = [
       ], list: SESSION_STEPS },
       { h2: "You set the pace", p: [
         "Need a breather? Take one. Want to go over a move again? Ask. A private lesson moves at your speed, and sparring is never required.",
-        "The first step is the $50, 30-minute intro lesson for new clients. You can <a href=\"/#book\">book it here</a>. Lessons run Monday to Saturday between 6:00 AM and 8:00 PM.",
+        "The first step is the $50, 30-minute intro lesson for new clients. You can <a href=\"/#book\">book it here</a>. Lessons run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM.",
       ] },
     ],
     faq: ["What should I bring", "Do I need any", "How much is the intro", "Where do we train", "What is the cancellation"],
@@ -180,7 +180,7 @@ export const GUIDES = [
         "This is general guidance, not medical advice. If you have an injury or a health concern, talk to your doctor before you start, and let Connor know so he can adjust the session.",
       ] },
       { h2: "Find your starting point", p: [
-        "The $50, 30-minute intro lesson is a good time to talk through your week with Connor and settle on a plan that fits. Lessons run Monday to Saturday, 6:00 AM to 8:00 PM, and you can <a href=\"/#book\">book the intro here</a>.",
+        "The $50, 30-minute intro lesson is a good time to talk through your week with Connor and settle on a plan that fits. Lessons run on weekdays from 5:00 AM to 8:00 PM and on Saturday from 6:00 AM to 8:00 PM, and you can <a href=\"/#book\">book the intro here</a>.",
         "Wondering whether hard contact comes with the plan? Read <a href=\"/guides/do-you-have-to-spar/\">do you have to spar to train MMA</a>.",
       ] },
     ],
