@@ -592,7 +592,7 @@ const need = (file, text, ...parts) => { for (const part of parts) if (!text.inc
 const built = {};
 for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml)$/.test(f) && !f.replaceAll("\\", "/").startsWith("portal/"))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
 const home = built["index.html"];
-need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100 to $115", "$460", "$880", "$1,200", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', `src="/${appFile}"`, 'rel="preload" as="image"', 'name="google-site-verification"', ...TRACKS.map(([t]) => esc(t)));
+need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100 to $115", "$460", "$880", "$1,200", "Couples Therapy", "From $150", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', `src="/${appFile}"`, 'rel="preload" as="image"', 'name="google-site-verification"', ...TRACKS.map(([t]) => esc(t)));
 need("google2dc6f1fb4a4322b3.html", built["google2dc6f1fb4a4322b3.html"] || "", "google-site-verification: google2dc6f1fb4a4322b3.html");
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));
 for (const p of PAGES) {
@@ -625,7 +625,7 @@ for (const [file, text] of Object.entries(built)) {
 }
 // Things that must be gone: sign-in links, old prices, a 60-minute intro, any price beside corporate wellness.
 for (const [file, page] of Object.entries(built).filter(([f]) => f.endsWith("index.html"))) {
-  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", /\$(900|150)\b/], ["the old package range", /\$119\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i], ["the old hours", /Monday (to|through) Saturday,? (between )?6(:00)? AM|6:00 AM to 8:00 PM, Monday/i], ["a price next to corporate wellness", /Corporate Wellness[^<]{0,80}\$\d/i], ["a free offer", /\bfree (intro|lesson|trial|session|class)/i]]) {
+  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", /\$900\b/], ["the old package range", /\$119\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i], ["the old hours", /Monday (to|through) Saturday,? (between )?6(:00)? AM|6:00 AM to 8:00 PM, Monday/i], ["a price next to corporate wellness", /Corporate Wellness[^<]{0,80}\$\d/i], ["a free offer", /\bfree (intro|lesson|trial|session|class)/i]]) {
     if (re.test(page)) problems.push(`${file}: still shows ${label}`);
   }
   // No em or en dashes and no spaced hyphens in anything a visitor or a search engine reads.
