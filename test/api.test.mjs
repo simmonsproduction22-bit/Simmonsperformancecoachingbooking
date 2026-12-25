@@ -158,7 +158,7 @@ test("groups, private offers, quote requests, starter packages", async () => {
   ok(await call("PUT", "/api/coach/profile", { minNoticeHours: 0 }, coach));
   ok(await call("PUT", "/api/coach/availability", { windows: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ weekday: d, startMin: 0, endMin: 1440 })) }, coach));
 
-  // Starter lineup: $125 single, $900 8-pack, $1,200 12-pack, $50/person group.
+  // Starter lineup: $125 single, $880 8-pack, $1,200 12-pack, $50/person group.
   ok(await call("POST", "/api/coach/starter-packages", {}, coach), 201);
   assert.equal((await call("POST", "/api/coach/starter-packages", {}, coach)).status, 409);
   const pub = ok(await call("GET", "/api/c/sam"));
@@ -238,7 +238,7 @@ test("pay by Zelle or Cash App without an account, coach approves", async () => 
 
   // New email: account created and signed in on this device; nothing to book until approved.
   const r = ok(await call("POST", "/api/c/sam/manual-purchase", { phone: "4695550100", packageId: eight.id, method: "zelle", name: "Ana", email: "Ana@Example.com", proof }), 201);
-  assert.equal(r.accountCreated, true); assert.ok(r.token); assert.equal(r.amountCents, 90000); assert.equal(r.needsPassword, true);
+  assert.equal(r.accountCreated, true); assert.ok(r.token); assert.equal(r.amountCents, 88000); assert.equal(r.needsPassword, true);
   let me = ok(await call("GET", "/api/c/sam/me", null, r.token));
   assert.equal(me.creditsRemaining, 0);
   assert.equal(me.purchases[0].status, "pending");

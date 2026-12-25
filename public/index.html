@@ -2126,7 +2126,7 @@ async function coachApp() {
     const pub = d.packages.filter((p) => !p.isOffer), offers = d.packages.filter((p) => p.isOffer);
     v.innerHTML = `<div class="row spread" style="margin-bottom:12px"><h2 style="margin:0">Packages</h2><button class="sm primary" data-act="pkg">New package</button></div>
       ${pub.length ? `<div class="grid">${pub.map(card).join("")}</div>` : `<div class="card"><h3>Start with your pricing</h3>
-        <p class="muted">Adds Single $125, 8-Pack $900 ($112.50 each), 12-Pack $1,200 ($100 each), and Small Group at $50 per person for 3 or more people. You can edit any of them.</p>
+        <p class="muted">Adds Single $125, 8-Pack $880 ($110 each), 12-Pack $1,200 ($100 each), and Small Group at $50 per person for 3 or more people. You can edit any of them.</p>
         <button class="primary" data-act="starter">Add these packages</button></div>`}
       ${offers.length ? `<h2 style="margin-top:28px">Private offers</h2><p class="muted small">Only people with the link can see and buy these.</p><div class="grid">${offers.map(card).join("")}</div>` : ""}
 `;
