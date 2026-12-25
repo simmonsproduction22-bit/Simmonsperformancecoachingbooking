@@ -217,7 +217,7 @@ export const LANDING_PAGES = [
         "Train at Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home. Sessions run Monday through Friday, 5:00 AM to 8:00 PM, and Saturday, 6:00 AM to 8:00 PM.",
       ] },
       { h2: "After the intro", p: [
-        "A single 60-minute private lesson is $125, and lesson packages are $100 to $115 per lesson, depending on the package. Reschedule or cancel at least 12 hours ahead and the lesson goes back on your balance.",
+        "A single 60-minute private lesson is $125, and lesson packages are $100 to $119 per lesson, depending on the package. Reschedule or cancel at least 12 hours ahead and the lesson goes back on your balance.",
       ] },
     ],
     faq: ["Do I need any", "Do I have to fight", "How much is the intro", "What should I bring", "Where do we train", "Do you train teens"],
