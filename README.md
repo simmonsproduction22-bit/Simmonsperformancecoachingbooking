@@ -171,3 +171,11 @@ Clients can pay for a pack by card from the pack's "Add lessons" sheet. They pay
 The "Private Session for Two" pack adds a session-for-two credit, kept apart from regular lessons. A client with one sees a "Private lesson / Session for two" switch on the Book tab; a session for two takes 75 minutes on the calendar, so the time right after it is not offered to anyone else. It can be rescheduled and canceled like a lesson (the credit comes back as a session for two) but not made weekly. Under Clients each client shows their session-for-two credits with + and −, and an open time on the Schedule has "Book a session for two (75 min)".
 
 This needs `supabase/migrations/20261225120000_session_for_two_booking.sql` applied to the Supabase project. Until it is, the portal shows none of the above and works as before.
+
+### 8-Week Weight Loss Transformation ($3,000, 24 sessions): added switched off
+
+Both checkouts carry this package, off, so nobody sees it or can pay for it until it is turned on.
+
+- **Portal:** `supabase/migrations/20261226000000_weight_loss_package_off.sql` (apply after the Session for Two one) adds it as an off pack and lets the coach switch any pack on or off under Hours, "Packs clients can buy". An off pack is refused for card, Zelle and Cash App. Turned on, it adds 24 lessons like any other pack.
+- **Public site:** `netlify/database/migrations/20261226000000_weight_loss_package_off.sql` adds it as an inactive package on the next deploy. Turn it on under Packages in the dashboard. Card payment for it also needs `CARD_CHECKOUT=on`, which stays off.
+- The $1,000 back and weigh-in terms of the offer are not handled by checkout: they are between coach and client.
