@@ -109,7 +109,7 @@ export const AREA_PAGES = [
       ] },
       { h2: "Try it for $50", p: [
         "Your first session is a $50, 30-minute intro lesson for new clients. It is enough time to talk through your goal and get a first taste of the work.",
-        "From there, a single 60-minute lesson is $125, and <a href=\"/#packages\">lesson packages</a> bring that to $100 to $115 per lesson.",
+        "From there, a single 60-minute lesson is $125, and <a href=\"/#packages\">lesson packages</a> bring that to $100 to $119 per lesson.",
       ] },
     ],
     faq: ["Do I have to fight", "Do you train teens", "Where do we train", "How much is the intro", "What hours"],
@@ -137,7 +137,7 @@ export const AREA_PAGES = [
       ] },
       { h2: "Two ways to train", list: [
         ["1-on-1", "Just you and Connor. If you are new, you begin with a $50, 30-minute intro lesson. After that, a single 60-minute lesson is $125."],
-        ["Lesson packages", "For regular 1-on-1 training. Packages are $100 to $115 per lesson."],
+        ["Lesson packages", "For regular 1-on-1 training. Packages are $100 to $119 per lesson."],
         ["Small group", "Three or more people training together at $50 per person."],
       ] },
       { h2: "Bring friends or coworkers", p: [
