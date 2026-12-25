@@ -74,6 +74,7 @@ function apply(st){
  var sn=seen();S.inbox=(st.notes||[]).map(function(n){return {id:n.id,client:n.client,title:n.title,body:n.body,d:Date.parse(n.at),unread:n.id>sn}});
  HAB=(st.habits||[]).map(function(x){return {client:x.client,day:x.day,water:!!x.water,steps:!!x.steps,sleep:!!x.sleep}});
  WTS=(st.weights||[]).map(function(x){return {client:x.client,day:x.day,lbs:+x.lbs,t:P(x.day)}});
+ ACT=st.activity||[];
  LESSONS=(st.lessons||[]).map(function(x){return {id:x.id,client:x.client,loc:x.loc,ts:P(x.starts),covered:x.covered||"",homework:x.homework||""}});
  BOOTED=true;
  if(U.role==="client"&&!openCount(U.loc,U.day))U.day=firstOpen(U.loc)||1}
@@ -172,7 +173,7 @@ function doSignup(){
 function vNutrition(){return '<iframe class="guide" src="/portal/fuel/index.html" title="Simmons fuel guide"></iframe>'}
 /* ---------- Daily habits, weight log and lesson notes ---------- */
 I.drop='<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>';I.steps='<path d="M3 12h4l3-8 4 16 3-8h4"/>';I.moon='<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>';
-var HAB=[],WTS=[],LESSONS=[],HPEND=0,INSTALL=null,HKEYS=[["water","Water","1 gallon",I.drop],["steps","Steps","10,000",I.steps],["sleep","Sleep","7 hours",I.moon]];
+var HAB=[],WTS=[],LESSONS=[],ACT=[],HPEND=0,INSTALL=null,HKEYS=[["water","Water","1 gallon",I.drop],["steps","Steps","10,000",I.steps],["sleep","Sleep","7 hours",I.moon]];
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();INSTALL=e});
 function tipSeen(){try{return !!localStorage.getItem("spc-tip")}catch(e){return true}}
 function standalone(){return !!((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)}
@@ -203,6 +204,15 @@ function lastLessonCard(){var l=myLessons(ME).filter(function(x){return x.covere
 function vCurriculum(){var l=myLessons(ME);
  return head("Curriculum","Your <span class=\"gold\">training log.</span>","What you covered in each lesson, and your homework from Connor.")+'<div class="stack">'+(l.length?l.map(function(x){return lessonCard(x,false)}).join(""):'<div class="card"><p class="muted">Your lessons show up here after you train. Connor adds what you covered and your homework.</p></div>')+'<div class="card build-card"><img src="/portal/logo.webp" width="96" height="96" alt=""><div class="stack" style="gap:8px"><div class="row" style="gap:8px"><h3>Technique videos</h3><span class="pill line">Under construction</span></div><p class="muted">SPC guided curriculum to enhance your training. Videos picked for you by Connor are coming soon.</p></div></div><a class="btn block" href="#book">Book a lesson</a></div>'}
 /* Coach: lessons from the last week that still need a note. */
+function p2(n){return (n<10?"0":"")+n}
+function icsStamp(ts){var d=new Date(ts);return ""+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+"T"+p2(d.getHours())+p2(d.getMinutes())+"00"}
+function calLink(b){var L=LOCS[b.loc],where=L.name+(b.loc==="online"?"":", "+L.sub.split(" · ")[0]);
+ var t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Simmons Performance Coaching//Portal//EN","BEGIN:VEVENT","UID:spc-lesson-"+b.id+"@simmonsperformancecoaching.com","DTSTART;TZID=America/Chicago:"+icsStamp(b.ts),"DTEND;TZID=America/Chicago:"+icsStamp(b.ts+HOUR),"SUMMARY:Private lesson with Connor","LOCATION:"+where.replace(/,/g,"\\,"),"DESCRIPTION:Reschedule in the portal up to 12 hours before.","BEGIN:VALARM","TRIGGER:-PT2H","ACTION:DISPLAY","DESCRIPTION:Lesson with Connor","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ return '<a class="btn ghost sm" download="lesson-with-connor.ics" href="data:text/calendar;charset=utf-8,'+encodeURIComponent(t)+'">Add to calendar</a>'}
+function agoTxt(at){var m=Math.max(0,Math.round((Date.now()-Date.parse(at))/60000));return m<60?(m<2?"Just now":m+" min ago"):m<1440?Math.round(m/60)+" hr ago":Math.round(m/1440)+(Math.round(m/1440)===1?" day ago":" days ago")}
+function activityCard(){var l=ACT.filter(function(x){return client(x.client)}).slice(0,8);if(!l.length)return "";
+ var W={booked:"booked",cancelled:"cancelled",paid:"sent a payment"};
+ return '<div class="card stack" style="gap:4px"><h3>What changed this week</h3>'+l.map(function(x){var ts=x.starts?P(x.starts):0;return '<div class="kv" style="align-items:center"><span><b>'+esc(client(x.client).name)+'</b> '+W[x.kind]+'<br><span class="muted small">'+(ts?fmtDay(ts)+' · '+fmtTime(ts)+' · '+LOCS[x.loc].name:esc(x.text||""))+'</span></span><span class="muted small" style="white-space:nowrap">'+agoTxt(x.at)+'</span></div>'}).join("")+'</div>'}
 function notesTodo(){var wk=NOW()-7*24*HOUR,l=LESSONS.filter(function(x){return !x.covered&&!x.homework&&x.ts>wk&&client(x.client)}).slice(0,6);
  if(!l.length)return "";
  return '<div class="card stack" style="gap:4px"><h3>Lesson notes to write</h3>'+l.map(function(x){return '<div class="kv" style="align-items:center"><span><b>'+esc(client(x.client).name)+'</b><br><span class="muted small">'+fmtDay(x.ts)+' · '+fmtTime(x.ts)+'</span></span><button class="btn sm" data-act="ln-edit" data-id="'+x.id+'">Write note</button></div>'}).join("")+'</div>'}
@@ -243,7 +253,7 @@ function vHome(){
  var n=upcoming()[0],m=S.inbox[0];
  var h=head("Client portal","Welcome back, <span class=\"gold\">"+first(MY)+".</span>");
  h+='<div class="stack"><div class="grid2">'+balanceCard(true);
- h+='<div class="card next stack" style="gap:10px"><div class="eyebrow">Next lesson</div>'+(n?'<div class="when">'+fmtDay(n.ts)+' · '+fmtTime(n.ts)+'</div><p class="muted row" style="gap:6px">'+ico(I.pin)+LOCS[n.loc].name+', '+LOCS[n.loc].sub.split(" · ")[0]+'</p><div><a class="btn ghost sm" href="#book">Change or book another</a></div>':'<p>No lesson booked yet.</p><div><a class="btn sm" href="#book">Book a lesson</a></div>')+'</div></div>';
+ h+='<div class="card next stack" style="gap:10px"><div class="eyebrow">Next lesson</div>'+(n?'<div class="when">'+fmtDay(n.ts)+' · '+fmtTime(n.ts)+'</div><p class="muted row" style="gap:6px">'+ico(I.pin)+LOCS[n.loc].name+', '+LOCS[n.loc].sub.split(" · ")[0]+'</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="#book">Change or book another</a>'+calLink(n)+'</div>':'<p>No lesson booked yet.</p><div><a class="btn sm" href="#book">Book a lesson</a></div>')+'</div></div>';
  h+='<div class="grid2">'+habitsCard()+weightCard()+'</div>';var h0=h;h="";
  if(m)h+='<div class="card stack msg'+(m&&m.unread?" unread":"")+'" style="gap:10px"><div class="row spread"><div class="eyebrow">From Connor</div>'+(m&&m.unread?'<span class="pill">New</span>':'')+'</div>'+(m?'<h3>'+esc(m.title)+'</h3><p class="muted clamp">'+esc(m.body)+'</p><div><button class="btn ghost sm" data-act="notes">Read notes</button></div>':'<p class="muted">Nothing from Connor yet.</p>')+'</div>';
  h+=lastLessonCard();
@@ -304,7 +314,7 @@ function vAdmin(){
  var d0=dayStart(U.aday),o=occ(d0.getTime()),now=NOW(),today=occ(dayStart(0).getTime()).sort(function(x,y){return x.h-y.h});
  var nextL=BOOK.filter(function(b){return b.ts>now})[0],low=CLIENTS.filter(function(c){return c.balance<=2});
  var h=head("Coach admin","Your <span class=\"gold\">schedule.</span>");
- h+='<div class="stack"><div class="stats"><div class="card"><span class="eyebrow">Today</span><b>'+plural(today.length)+'</b></div><div class="card"><span class="eyebrow">Next lesson</span><b>'+(nextL?fmtDay(nextL.ts).split(", ")[0]+' '+fmtTime(nextL.ts):"None")+'</b><span class="muted small">'+(nextL?esc(client(nextL.client).name)+' · '+LOCS[nextL.loc].name:"")+'</span></div><a class="card" href="#clients"><span class="eyebrow">Running low</span><b>'+low.length+' '+(low.length===1?"client":"clients")+'</b><span class="muted small">'+low.map(function(c){return esc(c.name.split(" ")[0])}).join(", ")+'</span></a></div>'+notesTodo();
+ h+='<div class="stack"><div class="stats"><div class="card"><span class="eyebrow">Today</span><b>'+plural(today.length)+'</b></div><div class="card"><span class="eyebrow">Next lesson</span><b>'+(nextL?fmtDay(nextL.ts).split(", ")[0]+' '+fmtTime(nextL.ts):"None")+'</b><span class="muted small">'+(nextL?esc(client(nextL.client).name)+' · '+LOCS[nextL.loc].name:"")+'</span></div><a class="card" href="#clients"><span class="eyebrow">Running low</span><b>'+low.length+' '+(low.length===1?"client":"clients")+'</b><span class="muted small">'+low.map(function(c){return esc(c.name.split(" ")[0])}).join(", ")+'</span></a></div>'+notesTodo()+activityCard();
  if(U.pick)h+='<div class="note pick">'+ico(I.info)+'<span><b>Booking for '+esc(client(U.pick).name)+'.</b> Tap any open time. <button class="link" data-act="pick-stop">Stop</button></span></div>';
  h+='<div class="seg" role="tablist"><button role="tab" class="'+(U.aview==="day"?"on":"")+'" data-act="aview" data-id="day">Day</button><button role="tab" class="'+(U.aview==="week"?"on":"")+'" data-act="aview" data-id="week">Week</button></div>';
  if(U.aview==="week"){
@@ -407,7 +417,7 @@ document.addEventListener("click",function(e){
  else if(a==="account")openSheet('<div class="eyebrow">Account</div><h2>'+esc(MY.name)+'</h2><div><div class="kv"><span class="muted">Phone</span><b>'+MY.phone+'</b></div><div class="kv"><span class="muted">Signed in as</span><b>'+(U.role==="coach"?"Coach":"Client")+'</b></div></div><label class="field" for="pw-new">New password<input id="pw-new" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label><p class="err" id="pw-err" role="alert" hidden></p><button class="btn ghost block" data-act="pw-save">Change password</button>'+(standalone()?'':'<button class="btn ghost block" data-act="install">Add to your home screen</button>')+'<button class="btn block" data-act="logout">Log out</button>');
  else if(a==="pw-save"){var pw=$("#pw-new").value,pe=$("#pw-err");if(pw.length<8){pe.textContent="Use at least 8 characters.";pe.hidden=false;return}
   sb.auth.updateUser({password:pw}).then(function(r){if(r.error){pe.textContent=/weak|different/i.test(r.error.message||"")?"Pick a different, stronger password.":"Could not change it. Try again.";pe.hidden=false}else{closeSheet();toast("Password changed.")}})}
- else if(a==="logout"){sb.auth.signOut().then(function(){U.role=null;U.pick=null;U.resched=null;CLIENTS=[];BOOK=[];CAL=[];HAB=[];WTS=[];LESSONS=[];S.inbox=[];S.pending=[];closeSheet();render()})}
+ else if(a==="logout"){sb.auth.signOut().then(function(){U.role=null;U.pick=null;U.resched=null;CLIENTS=[];BOOK=[];CAL=[];HAB=[];WTS=[];LESSONS=[];ACT=[];S.inbox=[];S.pending=[];closeSheet();render()})}
  else if(a==="notes")notesSheet();
  else if(a==="inhome")inhomeSheet();
  else if(a==="loc"){U.loc=id;if(!openCount(id,U.day))U.day=firstOpen(id)||U.day;render(true)}
