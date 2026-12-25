@@ -63,7 +63,7 @@ const root = new URL("../", import.meta.url);
 const pub = new URL("public/", root), dist = new URL("dist/", root);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const usd = (n) => "$" + n.toLocaleString("en-US");
-const priceLine = (s) => s.price == null ? s.quote : `${Array.isArray(s.price) ? `${usd(s.price[0])}–${usd(s.price[1])}` : usd(s.price)}${s.unit ? ` / ${s.unit}` : ""}`;
+const priceLine = (s) => s.price == null ? s.quote : `${Array.isArray(s.price) ? `${usd(s.price[0])} to ${usd(s.price[1])}` : usd(s.price)}${s.unit ? ` / ${s.unit}` : ""}`;
 const jsonLd = (data) => `<script type="application/ld+json">\n${JSON.stringify(data, null, 2).replaceAll("</", "<\\/")}\n</script>`;
 
 /** Same as pic() in public/index.html: AVIF or WebP at the width the screen needs, with the photo's real size. */
@@ -312,7 +312,7 @@ ${ld}
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${gaSnippet}
-<meta name="theme-color" content="#F8F7F4">
+<meta name="theme-color" content="#FFFFFF">
 ${heroSrc ? preloadHero(heroSrc) + "\n" : ""}<link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-900.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope.woff2" crossorigin>
 <style>${cssMin}${PAGE_CSS}</style>
@@ -397,7 +397,7 @@ function weightWidget() {
           <div><dt>Over ${o.weeks} weeks (${o.percentPerWeek * o.weeks}%)</dt><dd id="wl-total">${f(s.start * pct * o.weeks)} lb</dd></div>
           <div class="wl-goal"><dt>Goal weight</dt><dd id="wl-goal">${f(s.start * (1 - pct * o.weeks))} lb</dd></div>
         </dl>
-        <p class="wl-reward">Hit it within the fair-play terms and get <b>${usd(o.cashBack)} cash back</b>, or a ${usd(o.credit)} continuation credit.</p>
+        <p class="wl-reward">Hit it within the fair-play terms and get <b>${usd(o.cashBack)} cash back</b>, or a ${usd(o.credit)} credit toward a ${o.creditToward}.</p>
       </div>
     </div>
   </div></section>
@@ -522,7 +522,7 @@ ${BUSINESS.bio}
 ${SERVICES.map((s) => `- ${s.name}: ${s.price == null ? `no listed price (${s.quote.toLowerCase()})` : `${priceLine(s)}${s.note ? ` (${s.note})` : ""}`}. ${s.text}`).join("\n")}
 
 ## Current offer
-- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back or a ${usd(WEIGHT_OFFER.credit)} continuation credit. Fair-play terms: at least ${WEIGHT_OFFER.minSessions} of ${WEIGHT_OFFER.sessions} sessions attended, goal weight at or above a healthy BMI, no extreme water cutting. Details: ${SITE}/${OFFER_PAGES[0].slug}/
+- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back within ${WEIGHT_OFFER.cashBackDays} business days or a ${usd(WEIGHT_OFFER.credit)} credit toward a ${WEIGHT_OFFER.creditToward}. Fair-play terms: at least ${WEIGHT_OFFER.minSessions} of ${WEIGHT_OFFER.sessions} sessions attended, ${WEIGHT_OFFER.noticeHours} hours of notice to move a session, ${WEIGHT_OFFER.habitLogging}% habit logging, all ${WEIGHT_OFFER.checkIns} weekly check-ins, weigh-ins on the same scale in the same ${WEIGHT_OFFER.weighWindowHours}-hour morning window, the ${WEIGHT_OFFER.trendLimit}% rolling trend rule, and a goal weight at or above a BMI of ${WEIGHT_OFFER.bmiFloor}. This is coaching, not medical advice. Details: ${SITE}/${OFFER_PAGES[0].slug}/
 
 ## Policies
 - Hours: ${BUSINESS.hours.text}
@@ -586,7 +586,7 @@ const need = (file, text, ...parts) => { for (const part of parts) if (!text.inc
 const built = {};
 for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml)$/.test(f) && !f.replaceAll("\\", "/").startsWith("portal/"))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
 const home = built["index.html"];
-need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100–$119", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', `src="/${appFile}"`, 'rel="preload" as="image"', 'name="google-site-verification"', ...TRACKS.map(([t]) => esc(t)));
+need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100 to $115", "$460", "$880", "$1,200", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', `src="/${appFile}"`, 'rel="preload" as="image"', 'name="google-site-verification"', ...TRACKS.map(([t]) => esc(t)));
 need("google2dc6f1fb4a4322b3.html", built["google2dc6f1fb4a4322b3.html"] || "", "google-site-verification: google2dc6f1fb4a4322b3.html");
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));
 for (const p of PAGES) {
@@ -601,6 +601,7 @@ for (const p of PAGES) {
 for (const [what, list] of [["title", PAGES.map((p) => p.title)], ["description", PAGES.map((p) => p.description)], ["address", PAGES.map((p) => p.slug)]]) {
   if (new Set(list).size !== list.length) problems.push(`Two pages share the same ${what}.`);
 }
+if (/[—–]| -- /.test(built["llms.txt"])) problems.push("llms.txt: has an em or en dash.");
 need("llms.txt", built["llms.txt"], BUSINESS.email, BUSINESS.phone, BUSINESS.hours.text);
 need("index.html (hours)", home, esc(S.hours), esc(S.hoursShort), '"opens": "05:00"');
 if (S.hours !== BUSINESS.hours.text || S.hoursShort !== BUSINESS.hours.short) problems.push("Hours in public/index.html and scripts/site-data.mjs do not match.");
@@ -616,9 +617,13 @@ for (const [file, text] of Object.entries(built)) {
 }
 // Things that must be gone: sign-in links, old prices, a 60-minute intro, any price beside corporate wellness.
 for (const [file, page] of Object.entries(built).filter(([f]) => f.endsWith("index.html"))) {
-  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", OFFER_PAGES.some((o) => file.startsWith(o.slug + "/")) ? /\$(880|150)\b/ : /\$(880|1,200|150)\b/], ["the old package range", /\$115\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i], ["the old hours", /Monday (to|through) Saturday,? (between )?6(:00)? AM|6:00 AM to 8:00 PM, Monday/i], ["a price next to corporate wellness", /Corporate Wellness[^<]{0,80}\$\d/i], ["a free offer", /\bfree (intro|lesson|trial|session|class)/i]]) {
+  for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", /\$(900|150)\b/], ["the old package range", /\$119\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i], ["the old hours", /Monday (to|through) Saturday,? (between )?6(:00)? AM|6:00 AM to 8:00 PM, Monday/i], ["a price next to corporate wellness", /Corporate Wellness[^<]{0,80}\$\d/i], ["a free offer", /\bfree (intro|lesson|trial|session|class)/i]]) {
     if (re.test(page)) problems.push(`${file}: still shows ${label}`);
   }
+  // No em or en dashes and no spaced hyphens in anything a visitor or a search engine reads.
+  const words = page.replace(/<script(?! type="application\/ld\+json")[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, (tag) => (tag.match(/ (?:content|alt|aria-label|title)="[^"]*"/g) || []).join(" ") + " ");
+  const dash = words.match(/.{0,30}(?:[—–]| - | -- ).{0,30}/);
+  if (dash) problems.push(`${file}: has a dash in the text ("${dash[0].trim()}"). Write "to", a comma or a period instead.`);
   const lead = (page.match(/<title>([^<]*)<\/title>/)?.[1] || "").replace(/&amp;/g, "&").split(" | ")[0];
   if (lead.length > 52) problems.push(`${file}: the title before " | " is ${lead.length} characters (keep it to 52 so search results show it whole)`);
   if ((page.match(/<h1[\s>]/g) || []).length !== 1) problems.push(`${file}: needs exactly one <h1>`);

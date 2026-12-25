@@ -141,7 +141,7 @@ export const GUIDES = [
       ] },
       { h2: "What Connor offers", p: [
         "Simmons Performance Coaching is private coaching. Connor teaches 1-on-1 lessons, and small groups of three or more at $50 per person, so friends, family, or coworkers can train together.",
-        "A single 60-minute private lesson is $125, and packages bring that to $100 to $119 per lesson. <a href=\"/#packages\">See the lesson packages</a>.",
+        "A single 60-minute private lesson is $125, and packages bring that to $100 to $115 per lesson. <a href=\"/#packages\">See the lesson packages</a>.",
       ] },
       { h2: "Try a private lesson first", p: [
         "The simplest way to find out if 1-on-1 coaching fits you is the $50, 30-minute intro lesson for new clients. If you are curious what that half hour looks like, read <a href=\"/guides/first-private-lesson/\">what to expect in your first private lesson</a>.",

@@ -35,7 +35,7 @@ Live at **https://simmonsperformancecoaching.netlify.app** (Netlify project `sim
 - **Link previews:** the picture shown when a page is texted or posted is `public/og.jpg` for the home page and `public/share/<page>.jpg` for the others. After changing a headline or adding a page, run `node scripts/make-share-cards.mjs` (needs Playwright) and commit the results. A page without its own picture uses the home page one.
 - **Fonts** are served from `public/fonts/` (no Google Fonts request). **Speed:** the build minifies the CSS and script with esbuild and puts the script in `/assets/app.<hash>.js`.
 - **Unknown addresses** get a real "page not found" page (`dist/404.html`, status 404). Only `/admin` and `/connor-simmons/...` are handed to the app; see `dist/_redirects`, which the build writes.
-- Pricing shown on the page: 30-minute intro lesson $50 (the price comes from the intro package in the dashboard), single private lesson $125, lesson packages $100–$119 per 60-minute lesson, small group $50 per person. In-office / in-home training and corporate wellness show no price.
+- Pricing shown on the page: 30-minute intro lesson $50 (the price comes from the intro package in the dashboard), single private lesson $125, lesson packages $100 to $115 per 60-minute lesson, small group $50 per person. In-office / in-home training and corporate wellness show no price.
 - There is no sign-in button on the page. Clients sign in at `/?signin`; the coach dashboard is at `/admin`.
 - `npm run build` stops with an error if a page is missing its copy or FAQ, has a broken link or image, shows a sign-in link or an old price, or if the output contains the old email address, the word "practice", or a certification claim.
 

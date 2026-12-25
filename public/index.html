@@ -44,7 +44,7 @@ window.GA_MEASUREMENT_ID = "__GA_MEASUREMENT_ID__";
 })();
 </script>
 <!-- ga:end -->
-<meta name="theme-color" content="#F8F7F4">
+<meta name="theme-color" content="#FFFFFF">
 <!-- preload:hero (the build adds a preload for the top photo here) -->
 <link rel="preload" as="font" type="font/woff2" href="/fonts/big-shoulders-900.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/manrope.woff2" crossorigin>
@@ -58,7 +58,7 @@ window.GA_MEASUREMENT_ID = "__GA_MEASUREMENT_ID__";
 /* Bright, clean, high-contrast. Warm white canvas, stone surfaces, charcoal type, refined gold accents,
    and occasional dark charcoal bands (credential strip, primary buttons) for punch. Photos show in natural color. */
 :root {
-  --bg: #F8F7F4; --bg-2: #FFFFFF; --surface: #FFFFFF; --surface-2: #F1EFEA; --stone: #F1EFEA; --border: #E2DED6; --border-2: #D3CEC3;
+  --bg: #FFFFFF; --bg-2: #FFFFFF; --surface: #FFFFFF; --surface-2: #F4F4F2; --stone: #F4F4F2; --border: #E3E3DF; --border-2: #CFCFC9;
   --text: #111111; --text-2: #4A4A4A; --muted: #4A4A4A; --faint: #8A857B;
   --ink: #141414; --ink-2: #1F1F1F;
   --accent: #B0823B; --accent-2: #C99A4E; --accent-ink: #FFFFFF; --accent-text: #8E6524; --accent-soft: rgba(176, 130, 59, .12);
@@ -67,8 +67,8 @@ window.GA_MEASUREMENT_ID = "__GA_MEASUREMENT_ID__";
   --warn: #9A5B12; --warn-soft: #FBF0DF; --danger: #B3261E; --danger-soft: #FCE8E6;
   --ok: #1E7A46; --ok-soft: #E3F4EA;
   --gold-grad: linear-gradient(115deg, #B0823B 0%, #C99A4E 55%, #B0823B 100%);
-  --radius: 18px; --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(17,17,17,.04), 0 12px 32px -18px rgba(17,17,17,.18);
+  --radius: 14px; --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(17,17,17,.05), 0 10px 26px -16px rgba(17,17,17,.2);
   --glow: 0 0 0 1px rgba(176,130,59,.5), 0 18px 40px -20px rgba(176,130,59,.55);
   --display: "Big Shoulders Display", "Display Fallback", "Arial Narrow", Impact, sans-serif;
   --body: "Manrope", "Body Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -99,7 +99,7 @@ img { max-width: 100%; }
 .sec-head p { color: var(--text-2); font-size: 17px; margin: 0; }
 
 /* Header */
-header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(248, 247, 244, .9); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--border); }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(255, 255, 255, .92); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--border); }
 header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 16px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; font: 900 21px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; text-decoration: none; color: var(--text); min-width: 0; }
 .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-block: 2px; }
@@ -287,7 +287,7 @@ picture { display: contents; }
 .step h3 { margin: 2px 0 2px; font-size: 18px; }
 .step p { margin: 0; color: var(--text-2); font-size: 15px; grid-column: 2 / 4; }
 .step .mins { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: var(--stone); color: var(--text); white-space: nowrap; }
-.promise { margin-top: 14px; display: flex; gap: 14px; align-items: center; padding: 18px 20px; border-radius: var(--radius); background: var(--ink); color: #fff; font-weight: 700; }
+.promise { text-wrap: balance; margin-top: 14px; display: flex; gap: 14px; align-items: center; padding: 18px 20px; border-radius: var(--radius); background: var(--ink); color: #fff; font-weight: 700; }
 .promise svg { flex: 0 0 auto; color: var(--accent-2); }
 
 /* Testimonials */
@@ -387,7 +387,7 @@ picture { display: contents; }
 .track-body h3 { font: 900 24px/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0 0 6px; }
 .track-body p { margin: 0; color: var(--text-2); font-size: 15px; }
 .track-body .track-links { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 4px; }
-.track-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; font-size: 14px; color: var(--accent-text); text-decoration: none; }
+.track-links a { display: inline-block; padding: 12px 0; line-height: 20px; font-weight: 800; font-size: 14px; color: var(--accent-text); text-decoration: none; }
 .track-links a:hover { text-decoration: underline; }
 .track { transition: transform .2s ease, box-shadow .2s ease; }
 .track-body { display: flex; flex-direction: column; flex: 1; }
@@ -476,7 +476,7 @@ picture { display: contents; }
 /* Mobile sticky actions */
 .mobile-bar { display: none; }
 @media (max-width: 640px) {
-  .mobile-bar { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(248,247,244,.95); backdrop-filter: blur(12px); border-top: 1px solid var(--border); }
+  .mobile-bar { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(255, 255, 255,.95); backdrop-filter: blur(12px); border-top: 1px solid var(--border); }
   .mobile-bar .btn { min-height: 50px; font-size: 15px; padding: 10px; }
   body.has-bar { padding-bottom: 76px; }
   body.bar-off { padding-bottom: 0; }
@@ -733,7 +733,7 @@ const SITE_CONTENT = {
     pricing: {
       intro: { title: "30-Minute Intro Lesson", note: "New clients only", text: "A 30-minute 1-on-1 session with Connor, built around what you want to train." },
       single: { title: "Single Lesson", price: "$125", text: "One 60-minute private session." },
-      lessons: { title: "Lesson Packages", price: "$100–$119", unit: "/ lesson", text: "60-minute private sessions. The per-lesson rate depends on the package." },
+      lessons: { title: "Lesson Packages", price: "$100 to $115", unit: "/ lesson", text: "60-minute private sessions. 4 lessons $460, 8 lessons $880, 12 lessons $1,200." },
       extras: [
         { title: "Small Group", detail: "3 or more people training together", price: "$50 / person", label: "Set up a group", msg: "I'd like to set up a small group lesson for ___ people." },
         { title: "In-Office / In-Home Training", detail: "Downtown Dallas & Richardson", price: "", label: "Ask about on-site", msg: "I'm interested in training at my office or home. I'm in ___ and I'm free on ___." },
@@ -783,7 +783,7 @@ const SITE_CONTENT = {
       ["Do I have to fight or spar?", "No. Strength and conditioning clients train for general fitness, weight loss, and strength, with no fighting or sparring required. Striking, grappling, and MMA are taught step by step, and sparring is never required."],
       ["What can I train?", "Four tracks: strength and conditioning, striking (boxing, Muay Thai, and kickboxing), grappling (Jiu-Jitsu and wrestling), or full MMA, which combines all three. Pick one or mix them."],
       ["How much is the intro lesson and what happens in it?", "The intro lesson is $50 for new clients. It is a 30-minute 1-on-1 session with Connor, built around the track you want to train."],
-      ["How much are private lessons after the intro?", "A single 60-minute private lesson is $125. Lesson packages are $100 to $119 per lesson, depending on the package. Small group training for three or more people is $50 per person."],
+      ["How much are private lessons after the intro?", "A single 60-minute private lesson is $125. Lesson packages are $100 to $115 per lesson: 4 lessons for $460, 8 for $880, or 12 for $1,200. Small group training for three or more people is $50 per person."],
       ["Where do we train?", "At Fortis MMA, 301 Texas St in Downtown Dallas, in Richardson, or right in your office or home."],
       ["Can you come to my office or home in Downtown Dallas or Richardson?", "Yes. Connor brings private training to offices and homes in Downtown Dallas and Richardson. Send your address and the days that work for you."],
       ["What should I bring to my first lesson?", "Athletic clothes, water, and an open mind. Gloves and hand wraps are provided."],
@@ -1317,7 +1317,7 @@ async function coachPage(slug, sub = "") {
             <p>You don't need to do full MMA to train with ${esc(firstName)}. Choose one track, or mix them.</p></div>
           <div class="tracks">${S.tracks.map((t) => `
             <article class="track">${ph(t.photo, t.position, t.alt, "(max-width: 640px) 170px, (max-width: 1100px) 46vw, 290px")}
-              <div class="track-body"><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>${t.links ? `<p class="track-links">${t.links.map(([href, label]) => `<a href="${href}">${esc(label)}<span aria-hidden="true"> →</span></a>`).join("")}</p>` : ""}</div></article>`).join("")}</div>
+              <div class="track-body"><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>${t.links ? `<p class="track-links">${t.links.map(([href, label]) => `<a href="${href}">${esc(label)}<span aria-hidden="true">&nbsp;→</span></a>`).join("")}</p>` : ""}</div></article>`).join("")}</div>
           <div class="sec-cta">${cta(`Book My ${introPrice} Intro`, "primary lg")}<span>30 minutes, 1-on-1. New clients only.</span></div>
         </div></section>` : ""}
 
@@ -2261,7 +2261,7 @@ async function coachApp() {
           <div class="row spread"><h3 style="margin:0">${esc(p.name)}</h3>${p.active ? "" : `<span class="pill">Hidden</span>`}</div>
           ${p.isOffer ? `<div><span class="pill accent">Private offer${p.offerFor ? " · " + esc(p.offerFor) : ""}</span></div>` : ""}
           <div class="price">${money(p.priceCents)}${p.kind === "group" ? ` <span class="muted" style="font-size:15px;font-weight:500">per person</span>` : ""}</div>
-          <p class="muted small">${p.kind === "group" ? `${p.minPeople}–${p.maxPeople} people · ` : ""}${p.lessonCount} lesson${p.lessonCount > 1 ? "s" : ""}${p.kind === "group" ? "" : ` · ${money(Math.floor(p.priceCents / p.lessonCount))} per lesson`}${p.expiresDays ? ` · ${p.expiresDays}-day use-by` : ""}</p>
+          <p class="muted small">${p.kind === "group" ? `${p.minPeople} to ${p.maxPeople} people · ` : ""}${p.lessonCount} lesson${p.lessonCount > 1 ? "s" : ""}${p.kind === "group" ? "" : ` · ${money(Math.floor(p.priceCents / p.lessonCount))} per lesson`}${p.expiresDays ? ` · ${p.expiresDays}-day use-by` : ""}</p>
           <p class="desc small" style="white-space:pre-line">${esc(p.description)}</p>
           <div class="row"><button class="sm" data-act="pkg" data-id="${p.id}">Edit</button>
           ${p.isOffer ? `<button class="sm" data-act="copy" data-text="${esc(offerUrl(p))}">Copy offer link</button>` : ""}</div>
@@ -2339,7 +2339,7 @@ async function coachApp() {
             <div class="field"><label for="off-e">Last day off</label><input id="off-e" name="end" type="date" required></div>
             <div class="field"><label for="off-n">Note</label><input id="off-n" name="note" placeholder="Vacation"></div>
           </div><button class="sm primary" type="submit">Add time off</button><p class="err"></p></form>
-          <div class="list" style="margin-top:12px">${d.timeOff.length ? d.timeOff.map((o) => `<div class="item"><div class="grow">${fmtDate(o.startsAt, tz())} – ${fmtDate(Date.parse(o.endsAt) - 1, tz())}${o.note ? ` <span class="muted">· ${esc(o.note)}</span>` : ""}</div><button class="sm" data-act="del-off" data-id="${o.id}">Remove</button></div>`).join("") : `<div class="empty">No time off scheduled.</div>`}</div>
+          <div class="list" style="margin-top:12px">${d.timeOff.length ? d.timeOff.map((o) => `<div class="item"><div class="grow">${fmtDate(o.startsAt, tz())} to ${fmtDate(Date.parse(o.endsAt) - 1, tz())}${o.note ? ` <span class="muted">· ${esc(o.note)}</span>` : ""}</div><button class="sm" data-act="del-off" data-id="${o.id}">Remove</button></div>`).join("") : `<div class="empty">No time off scheduled.</div>`}</div>
         </div>`;
       $("#av", v).oninput = (e) => {
         const i = e.target.dataset.i; if (i === undefined) return;
