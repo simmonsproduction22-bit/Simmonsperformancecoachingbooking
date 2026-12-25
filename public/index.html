@@ -239,6 +239,11 @@ picture { display: contents; }
 .cred-strip li.star::before { display: none; }
 .cred-strip li .star { color: var(--accent-2); }
 .cred-strip a { color: #fff; text-decoration: none; }
+.offer-strip { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 8px; min-height: 44px; padding: 6px 14px; background: var(--accent-2); color: var(--ink); font-size: 14px; line-height: 1.25; text-align: center; text-decoration: none; }
+.offer-strip b { font-weight: 800; }
+.offer-strip .go { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.offer-strip:hover .go { text-decoration-thickness: 2px; }
+@media (max-width: 640px) { .offer-strip { font-size: 13px; } .offer-strip .long { display: none; } }
 .promo { padding: 16px 0 0; }
 .promo a { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; padding: 14px 18px; border-radius: 18px; border: 1.5px solid var(--accent-2); background: var(--surface); color: var(--text); text-decoration: none; box-shadow: var(--shadow); transition: transform .15s ease, box-shadow .15s ease; }
 .promo a:hover { transform: translateY(-1px); box-shadow: var(--glow); }
@@ -577,7 +582,7 @@ picture { display: contents; }
   .card { padding: 20px; }
   .price { font-size: 38px; }
   /* First screen on a phone: photo, headline, the four tracks, and it ends on the "where you train" line. */
-  .hero-first { min-height: calc(100svh - var(--head-h, 71px) - var(--bar-h, 71px) - 24px); gap: 12px; }
+  .hero-first { min-height: calc(100svh - var(--head-h, 71px) - var(--bar-h, 71px) - 24px - 44px); gap: 12px; }
   .hero-photo-wrap { flex: 1 1 0; min-height: 190px; max-height: 60svh; display: flex; }
   .hero-photo { aspect-ratio: auto; flex: 1 1 auto; height: auto; width: 100%; }
   .hero-tracks { font-size: 15px; margin-top: 10px; }
@@ -600,7 +605,7 @@ picture { display: contents; }
   .roster .dot { margin-top: 6px; }
   footer .row { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
-@media (max-width: 374px) { .hero-first { min-height: calc(100svh - 71px - 91px - 28px); } }
+@media (max-width: 374px) { .hero-first { min-height: calc(100svh - 71px - 91px - 28px - 44px); } .hero-photo-wrap { min-height: 150px; } }
 @keyframes cred-run { to { transform: translateX(-50%); } }
 /* Moving between pages cross-fades instead of flashing, in browsers that support it. */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root) { animation-duration: .18s; } }
@@ -690,7 +695,7 @@ const SITE_CONTENT = {
     ],
     phoneBand: { photo: "/train-athletes.jpg", position: "38% 45%", alt: "A partner striking drill with a coach watching" },
     // The offer strip under the accolades bar. Remove this block to take it off the home page.
-    promo: { tag: "New Year offer", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back.", cta: "See how it works", href: "/8-week-weight-loss-transformation/" },
+    promo: { tag: "New Year offer · Limited spots", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back.", cta: "See how it works", strip: ["New Year 8-Week Challenge", "Hit your goal, get $1,000 back.", "Limited spots"], href: "/8-week-weight-loss-transformation/" },
     googleRating: "5.0",
     googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
@@ -1215,6 +1220,7 @@ async function coachPage(slug, sub = "") {
     const introPrice = intro ? money(intro.priceCents) : "$50";
     const cta = (label, cls) => me && me.creditsRemaining ? `<button class="btn ${cls}" data-act="book">Book a lesson</button>` : jump("book", label, "btn " + cls);
     const html = `
+      ${S?.promo?.strip ? `<a class="offer-strip" href="${S.promo.href}"><b>${esc(S.promo.strip[0])}</b><span class="long">${esc(S.promo.strip[1])}</span><span class="go">${esc(S.promo.strip[2])}<span aria-hidden="true">&nbsp;→</span></span></a>` : ""}
       <header class="top"><div class="wrap">
         <div class="head-left">
           <a class="brand" href="${slug === HOME_SLUG ? "/" : "/" + esc(slug)}">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></a>

@@ -10,7 +10,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import vm from "node:vm";
 import { createHash } from "node:crypto";
-import { BUSINESS, HOME_SNAPSHOT, LANDING_PAGES, SERVICES, TRACKS } from "./site-data.mjs";
+import { BUSINESS, HOME_SNAPSHOT, LANDING_PAGES, SERVICES, TRACKS, PHOTO } from "./site-data.mjs";
 import { DISCIPLINE_PAGES } from "./pages/disciplines.mjs";
 import { AREA_PAGES } from "./pages/areas.mjs";
 import { GUIDES } from "./pages/guides.mjs";
@@ -75,6 +75,8 @@ function pic(src, alt, pos, sizes, eager) {
   const sz = sizes || "(max-width: 640px) 92vw, (max-width: 1100px) 50vw, 560px";
   return `<picture>${m.formats.includes("avif") ? `<source type="image/avif" srcset="${set("avif")}" sizes="${sz}">` : ""}<source type="image/webp" srcset="${set("webp")}" sizes="${sz}"><img src="${esc(src)}" ${attrs}></picture>`;
 }
+/** A small square photo for a link card. */
+const thumb = ([src, alt, pos]) => `<span class="ph has-img thumb">${pic(src, "", pos, "72px")}</span>`;
 const HERO_SIZES = "(max-width: 880px) 92vw, 420px";
 /** Tells the browser to start loading a page's top photo before it has read the page. */
 function preloadHero(src) {
@@ -230,6 +232,9 @@ const PAGE_CSS = await minify(`
 .lp-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
 .lp-list li { padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); display: grid; gap: 2px; }
 .lp-list span { color: var(--text-2); }
+.lp-more a.has-thumb { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding: 10px 14px 10px 10px; }
+.lp-more a.has-thumb > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lp-more .thumb { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; min-height: 0; }
 .lp-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-block: 0 clamp(40px, 6vw, 72px); }
 .lp-gallery .ph { aspect-ratio: 4 / 3; min-height: 0; }
 .lp-coach { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(20px, 4vw, 44px); align-items: center; }
@@ -319,6 +324,7 @@ ${heroSrc ? preloadHero(heroSrc) + "\n" : ""}<link rel="preload" as="font" type=
 </head>
 <body class="has-bar">
 <a class="skip" href="#main">Skip to content</a>
+${url.includes(OFFER_PAGES[0].slug) ? "" : `<a class="offer-strip" href="/${OFFER_PAGES[0].slug}/"><b>New Year 8-Week Challenge</b><span class="long">Hit your goal, get ${usd(WEIGHT_OFFER.cashBack)} back.</span><span class="go">Limited spots<span aria-hidden="true">&nbsp;→</span></span></a>`}
 <header class="top"><div class="wrap">
   <div class="head-left"><a class="brand" href="/">${logo}<span class="brand-name">${esc(BUSINESS.name)}</span></a></div>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
@@ -446,12 +452,15 @@ function landingPage(p) {
       ${(s.p || []).map((t) => `<p>${t}</p>`).join("\n      ")}
       ${s.list ? `<ul class="lp-list">${s.list.map(([t, d]) => `<li><b>${esc(t)}</b><span>${rich(d)}</span></li>`).join("")}</ul>` : ""}
     </div></div></section>`;
+  // Guides get three photos too: the ones their own top photo is not, in a steady order.
+  const spare = Object.values(PHOTO).filter((x) => x[0] !== p.photo[0]);
+  const gallery = p.gallery || (guide ? [0, 1, 2].map((k) => spare[(Math.max(0, GUIDES.findIndex((g) => g.slug === p.slug)) * 2 + k) % spare.length]) : null);
   let n = p.sections.length; // keeps the light/stone bands alternating whatever a page includes
   const band = () => (n++ % 2 ? " stone" : "");
   const body = `  ${hero(p, trail)}
 ${section(p.sections[0], 0)}
   ${p.widget === "weight" ? weightWidget() : ""}
-  ${p.gallery ? `<div class="wrap lp-gallery">${p.gallery.map((g, i) => img(g, i ? "(max-width: 640px) 46vw, 380px" : "(max-width: 640px) 92vw, 380px")).join("")}</div>` : ""}
+  ${gallery ? `<div class="wrap lp-gallery">${gallery.map((g, i) => img(g, i ? "(max-width: 640px) 46vw, 380px" : "(max-width: 640px) 92vw, 380px")).join("")}</div>` : ""}
 ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
   ${guide ? "" : `<section class="block-sec${band()}"><div class="wrap"><div class="lp-sec">
     <h2>Pricing</h2>
@@ -472,7 +481,7 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
   </div></section>
   <section class="block-sec${band()}"><div class="wrap">
     <h2>${guide ? "Keep reading" : "More ways to train"}</h2>
-    <div class="lp-more">${related(p).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}<small>${esc(x.group === "Guides" ? "Guide" : x.group === "Locations" ? "Location" : "Training")}</small></a>`).join("")}</div>
+    <div class="lp-more">${related(p).map((x) => `<a class="has-thumb" href="/${x.slug}/">${thumb(x.photo)}<span>${esc(x.navLabel)}<small>${esc(x.group === "Guides" ? "Guide" : x.group === "Locations" ? "Location" : "Training")}</small></span></a>`).join("")}</div>
   </div></section>
   ${p.cta ? ctaBand.replace("Start with a $50, 30-minute intro", "Ready to start your 8 weeks?").replace("Pick what you want to train and leave your name and number. Connor texts or calls you back personally to set your time.", "Leave your name and number and Connor texts or calls you back. He confirms your starting weight and target with you before you begin.").replace('href="/#book">Book My $50 Intro', `href="${esc(p.cta.href)}" data-ask="${esc(p.cta.ask || "")}">${esc(p.cta.label)}`) : ctaBand}
   ${p.cta?.ask ? `<script>document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-ask]"); if (a) { try { sessionStorage.setItem("spc-ask", a.getAttribute("data-ask")); } catch (x) {} } });</script>` : ""}`;
@@ -496,7 +505,7 @@ function guidesIndex() {
   </div></section>
   <section class="block-sec stone"><div class="wrap">
     <h2>All guides</h2>
-    <div class="lp-more">${GUIDES.map((g) => `<a href="/${g.slug}/">${esc(g.h1.join(" "))}<small>${esc(g.lede)}</small></a>`).join("")}</div>
+    <div class="lp-more">${GUIDES.map((g) => `<a class="has-thumb" href="/${g.slug}/">${thumb(g.photo)}<span>${esc(g.h1.join(" "))}<small>${esc(g.lede)}</small></span></a>`).join("")}</div>
   </div></section>
   ${ctaBand}`;
   return shell({ url, title, description, ld, body });
