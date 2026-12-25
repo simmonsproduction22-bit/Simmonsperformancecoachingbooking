@@ -1,0 +1,43 @@
+/* Option B, the bold dark look. Not used by the site. It is the exact styling shown in the design comparison, kept here so it can be switched on if chosen. */
+:root { --bg:#0C0C0C; --bg-2:#121212; --surface:#171717; --surface-2:#1F1F1F; --stone:#111111; --border:#2B2B2B; --border-2:#444; --text:#F6F3EC; --text-2:#CFCAC0; --muted:#CFCAC0; --faint:#8F897D; --ink:#000; --accent-text:#DDB066; --shadow:0 1px 0 rgba(255,255,255,.04), 0 24px 50px -28px #000; color-scheme:dark; --radius:6px; --radius-sm:4px; }
+body { background:var(--bg); color:var(--text); }
+header.top { background:rgba(12,12,12,.92); border-bottom-color:#222; }
+.brand, .nav-links a { color:var(--text); }
+button, .btn { border-radius:4px; text-transform:uppercase; letter-spacing:.06em; font-size:.92em; }
+button.primary, .btn.primary { background:var(--accent-2); color:#111; border-color:var(--accent-2); box-shadow:0 14px 30px -16px rgba(201,154,78,.8); }
+button.primary:hover, .btn.primary:hover { background:#E0B56B; }
+.btn.outline, button.outline { border-color:#F6F3EC; color:#F6F3EC; }
+.btn.outline:hover, button.outline:hover { background:#F6F3EC; color:#111; }
+input, select, textarea { background:#101010; color:var(--text); border-color:#444; }
+.hero h1 { font-size:clamp(56px, 9.5vw, 128px); line-height:.86; letter-spacing:-.01em; }
+.hero-photo, .ph, .track img, .intake, .card, .pkg, .quote, .faq details, .promo a { border-radius:6px !important; }
+.hero-photo { box-shadow:0 0 0 1px #2B2B2B, 0 40px 80px -40px rgba(201,154,78,.55); }
+.hero-photo .tag { background:#111; color:#F6F3EC; border:1px solid #333; border-radius:4px; }
+.hero-accent { background:var(--accent-2); border-radius:0; }
+.cred-strip { background:var(--accent-2); color:#111; }
+.cred-strip a, .cred-strip li { color:#111; }
+.cred-strip svg, .cred-strip li::before { color:#111 !important; fill:#111; }
+h2 { font-size:clamp(40px, 5.6vw, 72px) !important; line-height:.9; }
+.block-sec.stone { background:#111; border-color:#222; }
+.pill { border-radius:3px; }
+.intake .side { background:var(--accent-2); color:#111; }
+.intake .side h2, .intake .side .big-num, .intake .side p, .intake .side .eyebrow, .intake .side a { color:#111 !important; }
+.intake .side .btn.gold { background:#111; color:#fff !important; border-color:#111; }
+.intake .side .btn.outline { border-color:#111; color:#111 !important; }
+.pick-grid span, .seg span { background:#101010; border-color:#444; color:var(--text); border-radius:4px; }
+.pick-grid input:checked + span { background:var(--accent-2); color:#111; border-color:var(--accent-2); }
+.pkg.intro { background:var(--accent-2); border-color:var(--accent-2); color:#111; }
+.pkg.intro h3, .pkg.intro .price, .pkg.intro .desc, .pkg.intro .per { color:#111 !important; }
+.pkg.intro .pill { background:#111; color:#fff; }
+.pkg.intro .btn.primary, .pkg.intro button.primary { background:#111; color:#fff; border-color:#111; box-shadow:none; }
+.pkg.intro a { color:#111 !important; }
+.promise { background:var(--accent-2); color:#111; }
+.promise svg { color:#111 !important; }
+.quote .av { background:var(--accent-2); color:#111; }
+.mobile-bar { background:rgba(12,12,12,.94); border-top-color:#2B2B2B; }
+.mobile-bar .btn.gold { background:transparent; color:#F6F3EC; border:2px solid #F6F3EC; }
+footer, .foot-cols a, footer a { color:var(--text-2); }
+.promo a { background:#171717; }
+.promo-tag { border-radius:3px; }
+.wl-card { border:1px solid #333; }
+.foot-cols h2 { font-size:12px !important; line-height:1.4; }
