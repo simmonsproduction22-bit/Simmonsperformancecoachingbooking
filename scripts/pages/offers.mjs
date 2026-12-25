@@ -1,7 +1,7 @@
 // Special offers. Same object shape as LANDING_PAGES in ../site-data.mjs, plus:
 //   prices  - the rows of the pricing table (instead of the standard services)
 //   widget  - "weight" adds the Starting Weight slider after the first section
-//   cta     - the button used at the top and bottom of the page
+//   cta     - the button used at the top and bottom of the page. `ask` is passed to the home page form as the subject.
 //   note    - small print shown under the pricing table
 // Every number here comes from Connor's offer terms. Change them here and the page, slider and search info follow.
 import { BUSINESS, PHOTO } from "../site-data.mjs";
@@ -29,7 +29,7 @@ export const OFFER_PAGES = [
     serviceType: "8-week private weight loss coaching program",
     area: ["Downtown Dallas, TX"],
     widget: "weight",
-    cta: { label: "Text Connor to Start", href: text },
+    cta: { label: "Claim Your Spot", href: "/#book", ask: "8-Week Weight Loss Transformation", textHref: text },
     prices: [
       [O.name, `${O.sessions} private sessions over ${O.weeks} weeks, your roadmap, and weekly verified weigh-ins. Paid upfront.`, usd(O.price)],
       ["Hit your goal: cash back", `Paid back to you when you reach the goal within the fair-play terms.`, usd(O.cashBack)],

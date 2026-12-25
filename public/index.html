@@ -600,6 +600,8 @@ picture { display: contents; }
 }
 @media (max-width: 374px) { .hero-first { min-height: calc(100svh - 71px - 91px - 28px); } }
 @keyframes cred-run { to { transform: translateX(-50%); } }
+/* Moving between pages cross-fades instead of flashing, in browsers that support it. */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } ::view-transition-group(root) { animation-duration: .18s; } }
 @media (prefers-reduced-motion: reduce) { .cred-strip { overflow-x: auto; } * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -1066,6 +1068,8 @@ function wireContact(firstName, slug) {
   if (!cf || cf.dataset.wired) return;
   cf.dataset.wired = "1";
   $("[data-clear-subject]", cf).onclick = () => setSubject("");
+  // A search page can hand over what the visitor was reading about (see data-ask in scripts/build.mjs).
+  try { const asked = sessionStorage.getItem("spc-ask"); if (asked) { sessionStorage.removeItem("spc-ask"); setSubject(asked.slice(0, 80)); } } catch {}
   handleForm(cf, async (f) => {
     if (f["bot-field"]) return;
     const tracks = new FormData(cf).getAll("tracks").map(String);

@@ -1,0 +1,24 @@
+/* Not used by the site. The exact styling of one option shown in the design comparison, kept so it can be switched on if chosen. */
+/* D. Clean: white, flat, thin lines, squared, gold used as an underline. */
+:root { --bg:#FFFFFF; --stone:#FFFFFF; --surface:#FFFFFF; --surface-2:#F5F5F3; --border:#111111; --border-2:#111111; --radius:0px; --radius-sm:0px; --shadow:none; --glow:none; }
+body { background:#fff; }
+header.top { background:#fff; border-bottom:2px solid #111; }
+button, .btn { border-radius:0; text-transform:uppercase; letter-spacing:.08em; font-size:.88em; box-shadow:none !important; }
+.btn.outline, button.outline { border-width:2px; }
+.hero h1 { font-size:clamp(54px, 9vw, 120px); line-height:.86; }
+.hero h1 em, .hero h1 .gold, .hero h1 span { color:#111 !important; background:linear-gradient(transparent 62%, var(--accent-2) 62%, var(--accent-2) 92%, transparent 92%); }
+.hero-photo, .ph, .track, .track img, .intake, .card, .pkg, .quote, .faq details, .promo a, .hero-photo .tag, .pill, input, .pick-grid span { border-radius:0 !important; }
+.hero-accent { display:none; }
+.hero-photo { box-shadow:14px 14px 0 var(--accent-2); }
+.hero-photo .tag { border:2px solid #111; }
+.block-sec { border-top:2px solid #111; }
+.block-sec.stone { background:#fff; border-block:2px solid #111; border-bottom:0; }
+h2 { font-size:clamp(40px, 5.6vw, 76px) !important; line-height:.88; }
+.foot-cols h2 { font-size:12px !important; line-height:1.4; }
+.eyebrow { color:#111; }
+.card, .pkg, .quote, .faq details, .track, .promo a { border:2px solid #111 !important; box-shadow:none !important; }
+.pkg.intro { box-shadow:10px 10px 0 var(--accent-2) !important; }
+.intake { border:2px solid #111; box-shadow:14px 14px 0 var(--accent-2); }
+.cred-strip { background:#111; }
+.promo a { box-shadow:8px 8px 0 var(--accent-2) !important; }
+.about, .about-card, [class*="about"] { border-radius:0 !important; }

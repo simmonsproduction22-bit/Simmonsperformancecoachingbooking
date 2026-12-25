@@ -254,14 +254,14 @@ function shell({ url, title, description, ld = "", heroSrc, type = "website", ro
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="${SITE}/og.jpg">
+<meta property="og:image" content="${SITE}${shareCard(url)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
-<meta name="twitter:image" content="${SITE}/og.jpg">
+<meta name="twitter:image" content="${SITE}${shareCard(url)}">
 ${ld}
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -320,12 +320,18 @@ const hero = (p, trail) => `<section class="hero"><div class="wrap">
         <p class="lede">${esc(p.lede)}</p>
         ${p.kind === "guide" ? `<p class="lp-byline">By ${esc(BUSINESS.coach)}, ${esc(BUSINESS.name)}</p>` : ""}
         <div class="hero-cta">
-          <a class="btn primary lg" href="${p.cta ? esc(p.cta.href) : "/#book"}">${p.cta ? esc(p.cta.label) : "Book My $50 Intro"}</a>
+          <a class="btn primary lg" href="${p.cta ? esc(p.cta.href) : "/#book"}"${p.cta?.ask ? ` data-ask="${esc(p.cta.ask)}"` : ""}>${p.cta ? esc(p.cta.label) : "Book My $50 Intro"}</a>
           <a class="btn outline lg" href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a>
         </div>
       </div>
     </div>
   </div></section>`;
+
+/** The link-preview picture for a page: its own card from scripts/make-share-cards.mjs when there is one, else the home page's. */
+function shareCard(url) {
+  const slug = url.replace(SITE, "").replace(/^\/|\/$/g, "").replaceAll("/", "-");
+  return slug && existsSync(new URL(`share/${slug}.jpg`, pub)) ? `/share/${slug}.jpg` : "/og.jpg";
+}
 
 /** The Starting Weight slider on the weight loss offer. The numbers are filled in for the default weight, so the page reads right even before its script runs. */
 function weightWidget() {
@@ -422,7 +428,8 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
     <h2>${guide ? "Keep reading" : "More ways to train"}</h2>
     <div class="lp-more">${related(p).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}<small>${esc(x.group === "Guides" ? "Guide" : x.group === "Locations" ? "Location" : "Training")}</small></a>`).join("")}</div>
   </div></section>
-  ${p.cta ? ctaBand.replace("Start with a $50, 30-minute intro", "Ready to start your 8 weeks?").replace("Pick what you want to train and leave your name and number. Connor texts or calls you back personally to set your time.", "Text Connor to claim your spot. He confirms your starting weight and target with you before you begin.").replace('href="/#book">Book My $50 Intro', `href="${esc(p.cta.href)}">${esc(p.cta.label)}`) : ctaBand}`;
+  ${p.cta ? ctaBand.replace("Start with a $50, 30-minute intro", "Ready to start your 8 weeks?").replace("Pick what you want to train and leave your name and number. Connor texts or calls you back personally to set your time.", "Leave your name and number and Connor texts or calls you back. He confirms your starting weight and target with you before you begin.").replace('href="/#book">Book My $50 Intro', `href="${esc(p.cta.href)}" data-ask="${esc(p.cta.ask || "")}">${esc(p.cta.label)}`) : ctaBand}
+  ${p.cta?.ask ? `<script>document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-ask]"); if (a) { try { sessionStorage.setItem("spc-ask", a.getAttribute("data-ask")); } catch (x) {} } });</script>` : ""}`;
   return shell({ url, title: p.title, description: p.description, ld, heroSrc: p.photo[0], type: guide ? "article" : "website", body });
 }
 
@@ -538,7 +545,7 @@ need("google2dc6f1fb4a4322b3.html", built["google2dc6f1fb4a4322b3.html"] || "", 
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));
 for (const p of PAGES) {
   const file = `${p.slug}/index.html`, text = built[file];
-  need(file, text, "<h1", esc(p.h1[1]), '"FAQPage"', p.cta ? esc(p.cta.href) : 'href="/#book"', BUSINESS.phone, '"BreadcrumbList"');
+  need(file, text, "<h1", esc(p.h1[1]), '"FAQPage"', p.cta ? `data-ask="${esc(p.cta.ask)}"` : 'href="/#book"', BUSINESS.phone, '"BreadcrumbList"');
   need("sitemap.xml", built["sitemap.xml"], `${SITE}/${p.slug}/`);
   need("index.html (footer link)", home, `href="/${p.slug}/"`);
   need("llms.txt", built["llms.txt"], `${SITE}/${p.slug}/`);
@@ -567,6 +574,8 @@ for (const [file, page] of Object.entries(built).filter(([f]) => f.endsWith("ind
     if (re.test(page)) problems.push(`${file}: still shows ${label}`);
   }
   if ((page.match(/<h1[\s>]/g) || []).length !== 1) problems.push(`${file}: needs exactly one <h1>`);
+  const card = page.match(/property="og:image" content="([^"]+)"/)?.[1];
+  if (card && !existsSync(new URL(card.replace(SITE, "").slice(1), dist))) problems.push(`${file}: link-preview picture ${card} is missing`);
   // Every local link and image must exist in dist/ (or be a page the app serves).
   for (const [, attr] of page.matchAll(/(?:href|src|srcset|imagesrcset)="([^"]*)"/g)) for (const url of attr.split(",").map((u) => u.trim().split(/\s+/)[0]).filter((u) => u.startsWith("/") && !u.startsWith("//"))) {
     const path = url.slice(1).split(/[#?]/)[0], appRoute = /^(admin|connor-simmons\/(privacy|terms))?$/.test(path);
