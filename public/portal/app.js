@@ -31,9 +31,12 @@ var I={arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',pin:'<path d="M12 21s7-6 7-11a7
 var SB_URL="https://sydyjflmqvxsmkxejpgh.supabase.co",SB_KEY="sb_publishable_5rVlNZVjrkeHR0nIurWnwQ_NmNfOPhs";
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
 var CFG={hours:{},eveningLock:{on:true,from:17,gyms:["fortis","iron"]},holds:[]};
-var CARD_MSG="",PACKS=[],CLIENTS=[],BOOK=[],CAL=[],CLOSED={},UNLOCK={},MY=null,PAY={zelle:"",cash:"",card:false},BOOTED=false,BUSY=false;
+var CARD_MSG="",DUO_OK=false,LEN=1,PACKS=[],CLIENTS=[],BOOK=[],CAL=[],CLOSED={},UNLOCK={},MY=null,PAY={zelle:"",cash:"",card:false},BOOTED=false,BUSY=false;
 var S={pending:[],declined:[],history:[],cards:[],inbox:[],packSize:8,lastPack:"p8"};
 Object.defineProperty(S,"balance",{get:function(){var c=client(ME);return c?c.balance:0}});
+/* A private session for two is its own credit and takes 75 minutes on the calendar (LEN is the length being booked, in hours). */
+Object.defineProperty(S,"duo",{get:function(){var c=client(ME);return c?c.duo:0}});
+function twos(n){return n+" "+(n===1?"session":"sessions")+" for two"}
 var U={role:null,loc:"fortis",day:1,resched:null,aday:0,aview:"day",pick:null,mode:"in",msg:""};
 function P(s){var m=String(s).match(/(\d+)-(\d+)-(\d+)(?:[T ](\d+):(\d+))?/);return new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)).getTime()}
 function p2(n){return (n<10?"0":"")+n}
@@ -54,13 +57,14 @@ function graceTs(hd){return hd.g&&hd.g>NOW()?hd.g:0}
 function occ(ts){var k=dayKey(ts);return CAL.filter(function(e){return e.k===k})}
 function apply(st){
  SKEW=P(st.now)-Date.now();ME=st.me;
- var all=st.clients.map(function(c){return {id:c.id,name:c.name,digits:c.phone,phone:fmtPhone(c.phone),balance:c.balance,role:c.role,login:c.login,code:c.code||"",locked:!!c.locked,prices:c.prices&&Object.keys(c.prices).length?c.prices:null}});
+ DUO_OK=st.clients.some(function(c){return c.duo!==undefined});
+ var all=st.clients.map(function(c){return {id:c.id,name:c.name,digits:c.phone,phone:fmtPhone(c.phone),balance:c.balance,duo:c.duo||0,role:c.role,login:c.login,code:c.code||"",locked:!!c.locked,prices:c.prices&&Object.keys(c.prices).length?c.prices:null}});
  MY=all.filter(function(c){return c.id===ME})[0];U.role=MY.role;
  CLIENTS=all.filter(function(c){return c.role==="client"});
  CFG.hours=st.hours||{};CFG.eveningLock={on:!!st.lock_on,from:+st.lock_from,gyms:["fortis","iron"]};
  CFG.holds=st.holds.map(function(h){return {id:h.id,client:h.client,loc:h.loc,dow:h.dow,h:+h.h,g:h.grace?P(h.grace):0}});
- CAL=st.calendar.map(function(e){var ts=P(e.starts);return {ts:ts,k:dayKey(ts),h:hourOf(ts),loc:e.loc,client:e.client||null,kind:e.kind,id:e.id}});
- BOOK=CAL.filter(function(e){return e.kind==="booking"&&e.client}).map(function(e){return {id:e.id,ts:e.ts,loc:e.loc,client:e.client}});
+ CAL=st.calendar.map(function(e){var ts=P(e.starts);return {ts:ts,k:dayKey(ts),h:hourOf(ts),len:(e.mins||60)/60,loc:e.loc,client:e.client||null,kind:e.kind,id:e.id}});
+ BOOK=CAL.filter(function(e){return e.kind==="booking"&&e.client}).map(function(e){return {id:e.id,ts:e.ts,loc:e.loc,client:e.client,duo:e.len>1}});
  CLOSED={};st.closed.forEach(function(c){CLOSED[c.loc+"|"+P(c.starts)]=1});
  UNLOCK={};st.evenings.forEach(function(e){UNLOCK[e.loc+"|"+dayKey(P(e.day))]=1});
  PACKS=st.packs||[];PAY={zelle:st.pay_zelle||"",cash:st.pay_cashapp||"",card:!!st.pay_card};
@@ -108,7 +112,7 @@ function status(ts,loc,viewer){
  var h=hourOf(ts),o=occ(ts),i,e,L=CFG.eveningLock;
  for(i=0;i<o.length;i++){e=o[i];if(e.loc===loc&&e.h===h)return {st:e.client===viewer?"mine":"taken",e:e}}
  if(CLOSED[loc+"|"+ts])return {st:"closed"};
- for(i=0;i<o.length;i++){e=o[i];if(Math.abs(e.h-h)<1)return {st:"busy",e:e}}
+ for(i=0;i<o.length;i++){e=o[i];if(h<e.h+e.len&&e.h<h+LEN)return {st:"busy",e:e}}
  if(L.on&&h>=L.from&&L.gyms.indexOf(loc)>-1&&!UNLOCK[loc+"|"+dayKey(ts)]){
   for(i=0;i<o.length;i++){e=o[i];if(e.loc!==loc&&L.gyms.indexOf(e.loc)>-1&&e.h>=L.from)return {st:"locked",e:e}}}
  if(ts-NOW()<12*HOUR||dayKey(ts)===dayKey(NOW()))return {st:"soon"}; /* no same-day booking: clients message Connor */
@@ -128,7 +132,7 @@ function upcoming(){var n=NOW();return BOOK.filter(function(b){return b.client==
 function head(eb,h,p){return '<div class="head"><div class="eyebrow">'+eb+'</div><h1>'+h+'</h1>'+(p?'<p>'+p+'</p>':'')+'</div>'}
 function ring(){var max=Math.max(S.packSize,S.balance,1),c=2*Math.PI*48,off=c*(1-S.balance/max);
  return '<div class="ring"><svg viewBox="0 0 116 116" width="116" height="116"><circle cx="58" cy="58" r="48" fill="none" stroke="#33302A" stroke-width="10"/><circle cx="58" cy="58" r="48" fill="none" stroke="#C99A4B" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 58 58)"/></svg><b>'+S.balance+'</b></div>'}
-function balanceCard(cta){return '<div class="card balance">'+ring()+'<div class="stack" style="gap:8px"><h3>'+(S.balance===1?"Lesson":"Lessons")+' left</h3><p class="muted small">'+upcoming().length+' booked and coming up</p>'+(cta?'<div><a class="btn gold-btn sm" href="#book">Book a lesson</a></div>':'')+'</div></div>'}
+function balanceCard(cta){return '<div class="card balance">'+ring()+'<div class="stack" style="gap:8px"><h3>'+(S.balance===1?"Lesson":"Lessons")+' left</h3><p class="muted small">'+upcoming().length+' booked and coming up</p>'+(S.duo>0?'<p class="small"><b>+ '+twos(S.duo)+'</b></p>':'')+(cta?'<div><a class="btn gold-btn sm" href="#book">Book a lesson</a></div>':'')+'</div></div>'}
 /* One-tap renew: shows at 2 lessons or fewer. Leads with the client's last pack, offers the next size up. */
 function renewCard(){
  if(S.balance>2)return "";
@@ -137,7 +141,7 @@ function renewCard(){
  if(bigger)h+='<button class="link" data-act="buy" data-id="'+bigger.id+'">Or get '+bigger.n+' lessons at '+perLesson(priceOf(bigger)/bigger.n)+' each</button>';
  return h+'</div></div>'}
 function bookingItem(b){var d=new Date(b.ts),L=LOCS[b.loc],wk=holdFor(b);
- return '<div class="item"><div class="cal"><small>'+MON[d.getMonth()]+'</small><b>'+d.getDate()+'</b></div><div class="grow"><div class="row" style="gap:8px"><b>'+DOW[d.getDay()]+' · '+fmtTime(b.ts)+'</b>'+(wk?'<span class="pill">Weekly</span>':'')+'</div><p class="muted small">'+L.name+' · '+L.tag+' · 60 min</p><div class="row" style="margin-top:8px;gap:8px 16px">'+(b.loc==="online"?'<button class="link" data-act="join">Join video call</button>':'')+(wk?'':'<button class="link gold" data-act="make-weekly" data-id="'+b.id+'">Make it weekly</button>')+'<button class="link" data-act="resched" data-id="'+b.id+'">Reschedule</button><button class="link danger" data-act="cancel" data-id="'+b.id+'">Cancel</button></div></div></div>'}
+ return '<div class="item"><div class="cal"><small>'+MON[d.getMonth()]+'</small><b>'+d.getDate()+'</b></div><div class="grow"><div class="row" style="gap:8px"><b>'+DOW[d.getDay()]+' · '+fmtTime(b.ts)+'</b>'+(wk?'<span class="pill">Weekly</span>':'')+'</div><p class="muted small">'+L.name+' · '+L.tag+' · '+(b.duo?"Session for two · 75 min":"60 min")+'</p><div class="row" style="margin-top:8px;gap:8px 16px">'+(b.loc==="online"?'<button class="link" data-act="join">Join video call</button>':'')+(wk||b.duo?'':'<button class="link gold" data-act="make-weekly" data-id="'+b.id+'">Make it weekly</button>')+'<button class="link" data-act="resched" data-id="'+b.id+'">Reschedule</button><button class="link danger" data-act="cancel" data-id="'+b.id+'">Cancel</button></div></div></div>'}
 
 /* ---------- Login and sign-up ---------- */
 function vLogin(){
@@ -175,7 +179,7 @@ function vClients(){
   var invite="Your Simmons Performance client portal is ready. Go to simmonsperformancecoaching.com/portal, tap Create your login, and use sign-up code "+c.code+".";
   return '<div class="card stack" style="gap:12px"><div class="row spread"><div><h3>'+esc(c.name)+'</h3><span class="muted small">'+c.phone+' · </span><button class="link" style="font-size:13px" data-act="c-edit" data-id="'+c.id+'">Edit</button></div>'+(c.balance<=2?'<span class="pill warnp">Running low</span>':'')+'</div>'+
   (c.login?'<p class="small muted">Has a login · <button class="link" style="font-size:13px" data-act="c-reset" data-id="'+c.id+'">Reset login</button></p>':'<div class="weekly"><span class="grow small"><b>No login yet · sign-up code '+esc(c.code)+'</b>'+(c.locked?'Locked after wrong tries. Reset to make a new code.':'They need this code to create their login.')+'</span>'+(c.locked?'<button class="link" data-act="c-reset" data-id="'+c.id+'">Reset</button>':'<a class="link" href="sms:+1'+c.digits+'?&body='+encodeURIComponent(invite)+'">Text it</a>')+'</div>')+
-  (c.prices?'<button class="weekly priced" data-act="c-edit" data-id="'+c.id+'"><span class="grow small"><b>Custom pricing</b>'+PACKS.filter(function(p){return c.prices[p.id]}).map(function(p){return esc(p.name)+' '+money(c.prices[p.id])}).join(" · ")+'</span></button>':'')+'<div class="row spread"><span><b>'+plural(c.balance)+' left</b><br><span class="muted small">'+up.length+' booked'+(up[0]?' · next '+fmtDay(up[0].ts):'')+'</span></span><span class="row" style="gap:8px"><button class="round" data-act="bal" data-id="'+c.id+'" data-n="-1" aria-label="Remove a lesson from '+esc(c.name)+'">−</button><button class="round" data-act="bal" data-id="'+c.id+'" data-n="1" aria-label="Add a lesson to '+esc(c.name)+'">+</button></span></div>'+hd.map(function(x){return '<div class="weekly">'+ico(I.repeat)+'<span class="grow small">'+holdText(x)+'<br><span class="muted tiny">'+heldLine(x)+'</span></span></div>'}).join("")+'<div class="row" style="gap:8px"><button class="btn sm" data-act="pick" data-id="'+c.id+'">Book a lesson</button><button class="btn ghost sm" data-act="coach" data-id="'+c.id+'">Send a note</button></div></div>'}).join("")+'</div></div>';
+  (c.prices?'<button class="weekly priced" data-act="c-edit" data-id="'+c.id+'"><span class="grow small"><b>Custom pricing</b>'+PACKS.filter(function(p){return c.prices[p.id]}).map(function(p){return esc(p.name)+' '+money(c.prices[p.id])}).join(" · ")+'</span></button>':'')+'<div class="row spread"><span><b>'+plural(c.balance)+' left</b><br><span class="muted small">'+up.length+' booked'+(up[0]?' · next '+fmtDay(up[0].ts):'')+'</span></span><span class="row" style="gap:8px"><button class="round" data-act="bal" data-id="'+c.id+'" data-n="-1" aria-label="Remove a lesson from '+esc(c.name)+'">−</button><button class="round" data-act="bal" data-id="'+c.id+'" data-n="1" aria-label="Add a lesson to '+esc(c.name)+'">+</button></span></div>'+(DUO_OK?'<div class="row spread"><span class="small"><b>'+twos(c.duo)+'</b><br><span class="muted">75 minutes, booked on their own</span></span><span class="row" style="gap:8px"><button class="round" data-act="duo-bal" data-id="'+c.id+'" data-n="-1" aria-label="Remove a session for two from '+esc(c.name)+'">−</button><button class="round" data-act="duo-bal" data-id="'+c.id+'" data-n="1" aria-label="Add a session for two to '+esc(c.name)+'">+</button></span></div>':'')+hd.map(function(x){return '<div class="weekly">'+ico(I.repeat)+'<span class="grow small">'+holdText(x)+'<br><span class="muted tiny">'+heldLine(x)+'</span></span></div>'}).join("")+'<div class="row" style="gap:8px"><button class="btn sm" data-act="pick" data-id="'+c.id+'">Book a lesson</button><button class="btn ghost sm" data-act="coach" data-id="'+c.id+'">Send a note</button></div></div>'}).join("")+'</div></div>';
  return h}
 function coachSheet(c){
  openSheet('<div class="eyebrow">Send to a client</div><h2>To '+first(c)+'\'s portal</h2><p class="muted small">The note lands on '+first(c)+'\'s Home tab.</p><label class="field" for="c-title">Title<input id="c-title" maxlength="80" placeholder="Your plan for this week"></label><label class="field" for="c-body">Message<textarea id="c-body" maxlength="2000" placeholder="Write what you want '+first(c)+' to see."></textarea></label><button class="btn block" data-act="do-send" data-id="'+c.id+'">Send to portal</button>')}
@@ -206,11 +210,14 @@ function vHome(){
  return h}
 
 function seg(on){return '<div class="seg" role="tablist"><button role="tab" class="'+(on==="book"?"on":"")+'" data-act="go" data-id="book">Book a lesson</button><button role="tab" class="'+(on==="packs"?"on":"")+'" data-act="go" data-id="packs">Lesson packs</button></div>'}
+function bookingTwo(){if(U.resched){var rb=BOOK.filter(function(x){return x.id===U.resched})[0];return !!(rb&&rb.duo)}return !!U.two&&S.duo>0}
 function vBook(){
- var L=LOCS[U.loc],h=head("Book",U.resched?"Pick a <span class=\"gold\">new time.</span>":"Book a <span class=\"gold\">lesson.</span>","Every lesson is a private 60 minutes with Connor. In person and online come out of the same pack. You have "+plural(S.balance)+" to book.");
+ var two=bookingTwo();LEN=two?1.25:1;
+ var L=LOCS[U.loc],h=head("Book",U.resched?"Pick a <span class=\"gold\">new time.</span>":(two?"Book a session <span class=\"gold\">for two.</span>":"Book a <span class=\"gold\">lesson.</span>"),two?"A private session for two is 75 minutes with Connor for you and a partner. You have "+twos(S.duo)+" to book.":"Every lesson is a private 60 minutes with Connor. In person and online come out of the same pack. You have "+plural(S.balance)+" to book.");
  h+='<div class="stack">'+seg("book");
+ if(S.duo>0&&!U.resched)h+='<div class="seg" role="tablist" aria-label="What to book"><button role="tab" class="'+(two?"":"on")+'" data-act="kind" data-id="one">Private lesson · '+S.balance+' left</button><button role="tab" class="'+(two?"on":"")+'" data-act="kind" data-id="two">Session for two · '+S.duo+' left</button></div>';
  if(U.resched)h+='<div class="note">'+ico(I.info)+'<span>Moving your lesson. Your balance does not change. <button class="link" data-act="resched-stop">Keep the original time</button></span></div>';
- var us=U.resched?null:usual();
+ var us=U.resched||two?null:usual();
  if(us)h+='<div class="card usual"><span class="grow"><span class="eyebrow">Your usual time</span><b>'+fmtDay(us.ts)+' · '+fmtTime(us.ts)+'</b><span class="muted small">'+LOCS[us.loc].name+'</span></span><button class="btn sm" data-act="usual" data-id="'+us.ts+'" data-loc="'+us.loc+'">Book it</button></div>';
  h+='<div class="step"><i>1</i>Where</div><div class="locs">'+Object.keys(LOCS).map(function(k){var l=LOCS[k];return '<button class="loc'+(k===U.loc?" on":"")+'" data-act="loc" data-id="'+k+'"><span class="pill '+(k==="online"?"dark":"")+'" style="align-self:flex-start">'+l.tag+'</span><b>'+l.name+'</b><span class="muted small">'+l.sub+'</span></button>'}).join("")+'<button class="loc ask" data-act="inhome"><span class="pill line" style="align-self:flex-start">Ask Connor</span><b>In-home training</b><span class="muted small">Kids and families, at your place</span></button></div>';
  h+='<div class="step"><i>2</i>Day</div><div class="days" role="listbox" aria-label="Day">';
@@ -223,7 +230,7 @@ function vBook(){
  else{
   if(hrs.length>6)h+=[["Morning",0,12],["Afternoon",12,17],["Evening",17,24]].map(function(g){var part=hrs.filter(function(x){return x>=g[1]&&x<g[2]});return part.length?'<div class="stack" style="gap:8px"><span class="glabel">'+g[0]+'</span><div class="slots">'+part.map(slotBtn).join("")+'</div></div>':''}).join("");
   else h+='<div class="slots">'+hrs.map(slotBtn).join("")+'</div>';
-  h+='<p class="tiny muted">Crossed-out times are taken. A lesson booked at one place blocks that time everywhere.</p>';
+  h+='<p class="tiny muted">Crossed-out times are taken. A lesson booked at one place blocks that time everywhere.'+(two?" A session for two needs 75 minutes clear.":"")+'</p>';
   if(lockedBy)h+='<div class="note warn">'+ico(I.info)+'<span><b>Evening times at '+L.name+' are closed this day.</b> Connor is coaching at '+LOCS[lockedBy].name+' that evening. <a href="'+SMS+'">Contact Connor for potential openings</a>.</span></div>'}
  if(!anyOpen)h+=(nxt?'<button class="btn ghost block" data-act="day" data-id="'+nxt+'">Next open day: '+fmtDay(dayStart(nxt).getTime())+'</button>':'<p class="muted small">No open times at '+L.name+' in the next four weeks. Try another place or message Connor.</p>');
  h+='</div>';
@@ -234,7 +241,7 @@ function vBook(){
  h+=(up.length?up.map(bookingItem).join(""):'<p class="muted">Nothing booked. Pick a time above.</p>')+'</div>';
  h+=renewCard();
  h+='<div class="note">'+ico(I.info)+'<span>Reschedule or cancel up to 12 hours before a lesson and it goes right back on your balance. Lessons cannot be booked or moved onto the same day online. Text Connor for those.</span></div></div>';
- return h}
+ LEN=1;return h}
 
 function vPacks(){
  var single=priceOf(pack("p1")),h=head("Book","Lesson <span class=\"gold\">packs.</span>","Add lessons any time. They stack on top of what you already have.");
@@ -282,13 +289,13 @@ function vAdmin(){
 function aslotSheet(ts,loc){
  var s=status(ts,loc,null),t='<div class="eyebrow">'+LOCS[loc].name+'</div><h2>'+fmtDay(ts)+' · '+fmtTime(ts)+'</h2>',k='data-id="'+ts+'" data-loc="'+loc+'"';
  if(s.st==="taken"){var c=client(s.e.client);
-  t+='<div><div class="kv"><span class="muted">Client</span><b>'+esc(c.name)+'</b></div><div class="kv"><span class="muted">Phone</span><b>'+c.phone+'</b></div><div class="kv"><span class="muted">Lessons left</span><b>'+c.balance+'</b></div></div>';
+  t+='<div><div class="kv"><span class="muted">Client</span><b>'+esc(c.name)+'</b></div><div class="kv"><span class="muted">Phone</span><b>'+c.phone+'</b></div><div class="kv"><span class="muted">Lessons left</span><b>'+c.balance+'</b></div>'+(s.e.len>1?'<div class="kv"><span class="muted">Booking</span><b>Session for two · 75 minutes</b></div>':'')+'</div>';
   if(s.e.kind==="booking")t+='<button class="btn block" data-act="a-cancel" data-id="'+s.e.id+'">Cancel lesson and return it to '+esc(c.name.split(" ")[0])+'</button>';
   var hd=holdFor({ts:ts,loc:loc,client:c.id});
   if(hd)t+='<p class="small muted">This is '+esc(c.name.split(" ")[0])+'\'s weekly time: '+holdText(hd)+'.</p><button class="btn ghost block" data-act="a-unhold" data-id="'+hd.id+'">Remove the weekly hold</button>'}
  else if(s.st==="closed")t+='<p class="muted">You closed this time. Clients cannot book it.</p><button class="btn block" data-act="a-open" '+k+'>Reopen this time</button>';
  else if(s.st==="locked")t+='<p class="muted">Closed by the evening lock because you have a lesson at '+LOCS[s.e.loc].name+' that evening. Clients see "Contact Connor for potential openings".</p><button class="btn block" data-act="a-unlock" '+k+'>Open '+LOCS[loc].name+' this evening anyway</button>';
- else t+='<label class="field" for="a-client">Client<select id="a-client">'+CLIENTS.map(function(c){return '<option value="'+c.id+'"'+(c.id===U.pick?" selected":"")+'>'+esc(c.name)+' · '+plural(c.balance)+' left</option>'}).join("")+'</select></label><button class="btn block" data-act="a-book" '+k+'>Book this lesson</button><button class="btn ghost block" data-act="a-hold" '+k+'>'+ico(I.repeat)+'Book it every week</button><button class="btn ghost block" data-act="a-close" '+k+'>Close this time</button>';
+ else t+='<label class="field" for="a-client">Client<select id="a-client">'+CLIENTS.map(function(c){return '<option value="'+c.id+'"'+(c.id===U.pick?" selected":"")+'>'+esc(c.name)+' · '+plural(c.balance)+' left</option>'}).join("")+'</select></label><button class="btn block" data-act="a-book" '+k+'>Book this lesson</button><button class="btn ghost block" data-act="a-hold" '+k+'>'+ico(I.repeat)+'Book it every week</button>'+(DUO_OK?'<button class="btn ghost block" data-act="a-two" '+k+'>Book a session for two (75 min)</button>':'')+'<button class="btn ghost block" data-act="a-close" '+k+'>Close this time</button>';
  openSheet(t)}
 var TIMES=[];(function(){for(var h=5;h<=21;h+=.5)TIMES.push(h)})();
 function vHours(){
@@ -334,6 +341,7 @@ function confirmSlot(ts){
  var L=LOCS[U.loc],b,d=new Date(ts);
  if(U.resched){b=BOOK.filter(function(x){return x.id===U.resched})[0];
   openSheet('<div class="eyebrow">Reschedule</div><h2>Move your lesson?</h2><div><div class="kv"><span class="muted">From</span><b>'+fmtDay(b.ts)+' · '+fmtTime(b.ts)+'</b></div><div class="kv"><span class="muted">To</span><b>'+fmtDay(ts)+' · '+fmtTime(ts)+'</b></div><div class="kv"><span class="muted">Where</span><b>'+L.name+'</b></div></div><button class="btn block" data-act="do-resched" data-id="'+ts+'">Move lesson</button>');return}
+ if(bookingTwo()){openSheet('<div class="eyebrow">Confirm</div><h2>Book this session for two?</h2><div><div class="kv"><span class="muted">When</span><b>'+fmtDay(ts)+' · '+fmtTime(ts)+'</b></div><div class="kv"><span class="muted">Where</span><b>'+L.name+'<br><span class="muted small" style="font-weight:500">'+L.sub.split(" · ")[0]+'</span></b></div><div class="kv"><span class="muted">Length</span><b>75 minutes · two people</b></div><div class="kv"><span class="muted">Uses</span><b>1 session for two · '+(S.duo-1)+' left after</b></div></div>'+(U.loc==="online"?'<p class="small muted">Connor texts you the video link before the session.</p>':'')+'<button class="btn block" data-act="do-book" data-two="1" data-id="'+ts+'">Book this session for two</button>');return}
  if(S.balance<1){var p=pack(S.lastPack);openSheet('<div class="eyebrow">Out of lessons</div><h2>Add lessons to book.</h2><p class="muted">You have used every lesson in your pack. Renew and this time will still be here.</p><button class="btn block" data-act="buy" data-id="'+p.id+'">Renew '+p.name+' · '+money(priceOf(p))+'</button><button class="btn ghost block" data-act="go" data-id="packs">See all packs</button>');return}
  openSheet('<div class="eyebrow">Confirm</div><h2>Book this lesson?</h2><div><div class="kv"><span class="muted">When</span><b>'+fmtDay(ts)+' · '+fmtTime(ts)+'</b></div><div class="kv"><span class="muted">Where</span><b>'+L.name+'<br><span class="muted small" style="font-weight:500">'+L.sub.split(" · ")[0]+'</span></b></div><div class="kv"><span class="muted">Uses</span><b>1 lesson · '+(S.balance-1)+' left after</b></div></div>'+(U.loc==="online"?'<p class="small muted">Connor texts you the video link before the lesson.</p>':'')+'<button class="btn block" data-act="do-book" data-id="'+ts+'">Book this lesson</button><button class="btn gold-btn block" data-act="do-weekly" data-id="'+ts+'">'+ico(I.repeat)+'Book it every '+DAYS[d.getDay()]+'</button><p class="tiny muted" style="text-align:center">Weekly holds '+DAYS[d.getDay()]+'s at '+fmtTime(ts)+' for you and books a lesson each week while you have lessons. If you run out, your time is held one more week. Stop any time.</p>')}
 function notesSheet(){
@@ -342,7 +350,7 @@ function notesSheet(){
 function inhomeSheet(){
  openSheet('<div class="eyebrow">In-home training</div><h2>Training at your place.</h2><p class="muted">Great for kids, families and small groups. Connor sets these up personally, so times and pricing are worked out with you directly.</p><div class="card stack" style="gap:6px"><span class="small muted">Text or call Connor</span><span class="phone">'+PHONE+'</span></div><a class="btn block" href="'+SMS+'">Text Connor</a><p class="tiny muted" style="text-align:center">Tell him who the training is for, their age, and your part of town.</p>')}
 function bookedSheet(b){var wk=holdFor(b);
- openSheet('<div class="okmark">'+ico(I.check)+'</div><h2>You are booked.</h2><div><div class="kv"><span class="muted">When</span><b>'+fmtDay(b.ts)+' · '+fmtTime(b.ts)+'</b></div><div class="kv"><span class="muted">Where</span><b>'+LOCS[b.loc].name+'</b></div><div class="kv"><span class="muted">Lessons left</span><b>'+S.balance+'</b></div></div>'+(wk?'':'<button class="btn gold-btn block" data-act="make-weekly" data-id="'+b.id+'">'+ico(I.repeat)+'Make it every '+DAYS[new Date(b.ts).getDay()]+'</button>')+'<button class="btn block" data-act="close">Done</button>')}
+ openSheet('<div class="okmark">'+ico(I.check)+'</div><h2>You are booked.</h2><div><div class="kv"><span class="muted">When</span><b>'+fmtDay(b.ts)+' · '+fmtTime(b.ts)+'</b></div><div class="kv"><span class="muted">Where</span><b>'+LOCS[b.loc].name+'</b></div><div class="kv"><span class="muted">'+(b.duo?"Length":"Lessons left")+'</span><b>'+(b.duo?"75 minutes · two people":S.balance)+'</b></div>'+(b.duo?'<div class="kv"><span class="muted">Sessions for two left</span><b>'+S.duo+'</b></div>':'')+'</div>'+(wk||b.duo?'':'<button class="btn gold-btn block" data-act="make-weekly" data-id="'+b.id+'">'+ico(I.repeat)+'Make it every '+DAYS[new Date(b.ts).getDay()]+'</button>')+'<button class="btn block" data-act="close">Done</button>')}
 function weeklySheet(loc,ts){var dow=new Date(ts).getDay(),h=hourOf(ts),now=NOW(),list=BOOK.filter(function(b){return b.client===ME&&b.loc===loc&&b.ts>now&&new Date(b.ts).getDay()===dow&&hourOf(b.ts)===h});
  openSheet('<div class="okmark">'+ico(I.repeat)+'</div><h2>Your '+DAYS[dow]+'s are set.</h2><p class="muted">'+fmtH(h)+' at '+LOCS[loc].name+', every week.</p><div>'+list.map(function(b){return '<div class="kv"><span>'+fmtDay(b.ts)+'</span><b>Booked</b></div>'}).join("")+'</div><p class="small muted">'+(S.balance>0?"You have "+plural(S.balance)+" left for other times.":"That uses all your lessons. Renew and the next weeks book themselves.")+'</p>'+(S.balance>0?'':'<button class="btn gold-btn block" data-act="buy" data-id="'+S.lastPack+'">Renew '+pack(S.lastPack).name+' · '+money(priceOf(pack(S.lastPack)))+'</button>')+'<button class="btn block" data-act="close">Done</button>')}
 function weeklyMsg(n){return n?"Weekly time set. "+plural(n)+" booked.":"Weekly time set. Add lessons and they book themselves."}
@@ -368,9 +376,11 @@ document.addEventListener("click",function(e){
  else if(a==="loc"){U.loc=id;if(!openCount(id,U.day))U.day=firstOpen(id)||U.day;render(true)}
  else if(a==="day"){U.day=+id;render(true)}
  else if(a==="slot")confirmSlot(+id);
+ else if(a==="kind"){U.two=id==="two";LEN=U.two?1.25:1;if(!openCount(U.loc,U.day))U.day=firstOpen(U.loc)||U.day;LEN=1;render(true)}
  else if(a==="usual"){U.loc=loc;confirmSlot(+id)}
  else if(a==="do-book"||a==="do-weekly"){var ts=+id,l=U.loc,wk=a==="do-weekly";
-  call("book_lesson",{p_loc:l,p_starts:Z(ts),p_weekly:wk},function(){if(wk)weeklySheet(l,ts);else{b=myBooking(ts,l,ME);if(b)bookedSheet(b);else{closeSheet();toast("Booked.")}}})}
+  var ba={p_loc:l,p_starts:Z(ts),p_weekly:wk};if(!wk&&t.dataset.two==="1")ba.p_duo=true;
+  call("book_lesson",ba,function(){if(wk)weeklySheet(l,ts);else{b=myBooking(ts,l,ME);if(b)bookedSheet(b);else{closeSheet();toast("Booked.")}}})}
  else if(a==="make-weekly"){b=BOOK.filter(function(x){return x.id===+id})[0];if(b)call("make_weekly",{p_booking:b.id},function(){weeklySheet(b.loc,b.ts)})}
  else if(a==="stop-weekly")call("stop_weekly",{p_hold:+id},function(){toast("Weekly time stopped. Lessons already booked stay booked.")});
  else if(a==="resched"){U.resched=+id;b=BOOK.filter(function(x){return x.id===U.resched})[0];if(b){U.loc=b.loc;U.day=firstOpen(b.loc)||1}go("book");toast("Pick a new time")}
@@ -400,6 +410,9 @@ document.addEventListener("click",function(e){
  else if(a==="a-book"||a==="a-hold"){c=client($("#a-client").value);if(!c){toast("Add a client first.");return}
   if(c.balance<1){toast(c.name+" has no lessons left. Add lessons in Clients first.");return}
   var hold=a==="a-hold";call("book_lesson",{p_loc:loc,p_starts:Z(+id),p_weekly:hold,p_client:c.id},function(){U.pick=null;closeSheet();render(true);toast(hold?"Weekly time set for "+c.name+".":"Booked for "+c.name+".")})}
+ else if(a==="a-two"){c=client($("#a-client").value);if(!c){toast("Add a client first.");return}
+  if(c.duo<1){toast(c.name+" has no sessions for two. Add one in Clients first.");return}
+  call("book_lesson",{p_loc:loc,p_starts:Z(+id),p_weekly:false,p_client:c.id,p_duo:true},function(){U.pick=null;closeSheet();render(true);toast("Session for two booked for "+c.name+".")})}
  else if(a==="aview"){U.aview=id;render(true)}
  else if(a==="pick"){U.pick=id;U.aview="day";go("admin");toast("Tap an open time for "+client(id).name.split(" ")[0]+".")}
  else if(a==="pick-stop"){U.pick=null;render(true)}
@@ -430,6 +443,7 @@ document.addEventListener("click",function(e){
  else if(a==="do-card"){p=pack(id);if(!p||BUSY)return;var ce=$("#card-err");ce.hidden=true;busy(true);
   cardCall({pack:p.id,price:priceOf(p)}).then(function(d){if(d.url){location.href=d.url;return}busy(false);ce.textContent=d.error||"The card page did not open. Try again.";ce.hidden=false;load(true)})}
  else if(a==="pay-save")call("save_pay_details",{p_zelle:$("#pd-zelle").value,p_cashapp:$("#pd-cash").value},function(){toast("Payment details saved.")});
+ else if(a==="duo-bal")call("adjust_duo",{p_client:id,p_change:+t.dataset.n},function(){c=client(id);if(c)toast(c.name+" has "+twos(c.duo)+".")});
  else if(a==="bal")call("adjust_balance",{p_client:id,p_change:+t.dataset.n},function(){c=client(id);if(c)toast(c.name+" has "+plural(c.balance)+" left.")});
  else if(a==="coach")coachSheet(client(id));
  else if(a==="do-send"){c=client(id);var body=$("#c-body").value.trim(),title=$("#c-title").value.trim();if(!body){toast("Write a message first.");return}

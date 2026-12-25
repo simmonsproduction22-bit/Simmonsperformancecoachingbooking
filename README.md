@@ -165,3 +165,9 @@ Clients can pay for a pack by card from the pack's "Add lessons" sheet. They pay
 - **Webhook (recommended):** so a payment still counts if the client closes the page before coming back. In Stripe, **Developers → Webhooks → Add endpoint** `https://sydyjflmqvxsmkxejpgh.supabase.co/functions/v1/card-webhook` with events `checkout.session.completed` and `checkout.session.expired`, then save its signing secret in Supabase as `STRIPE_WEBHOOK_SECRET`.
 - **Rules:** the price always comes from the database (including a client's own pricing), a checkout is counted once however many times Stripe reports it, and the amount Stripe charged must match the pack price.
 - **Refunds:** refund in the Stripe dashboard, then take the lessons off under Clients.
+
+### Private Session for Two (75 minutes)
+
+The "Private Session for Two" pack adds a session-for-two credit, kept apart from regular lessons. A client with one sees a "Private lesson / Session for two" switch on the Book tab; a session for two takes 75 minutes on the calendar, so the time right after it is not offered to anyone else. It can be rescheduled and canceled like a lesson (the credit comes back as a session for two) but not made weekly. Under Clients each client shows their session-for-two credits with + and −, and an open time on the Schedule has "Book a session for two (75 min)".
+
+This needs `supabase/migrations/20261225120000_session_for_two_booking.sql` applied to the Supabase project. Until it is, the portal shows none of the above and works as before.
