@@ -44,7 +44,7 @@ export const GUIDES = [
     kind: "guide",
     slug: "guides/boxing-vs-muay-thai",
     navLabel: "Boxing vs Muay Thai",
-    title: "Boxing vs Muay Thai for Beginners: Which to Start With? | Simmons Performance Coaching",
+    title: "Boxing vs Muay Thai: Which Should Beginners Start? | Simmons Performance Coaching",
     description: "Boxing uses only your hands. Muay Thai adds kicks, knees, elbows and the clinch. A plain comparison for beginners, plus a $50 intro lesson to try either one.",
     eyebrow: "Beginner guide · Striking",
     h1: ["Boxing vs Muay Thai: Which Should a", "Beginner Start With?"],

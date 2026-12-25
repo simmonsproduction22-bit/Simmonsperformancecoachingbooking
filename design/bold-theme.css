@@ -1,4 +1,4 @@
-/* Option B, the bold dark look. Not used by the site. It is the exact styling shown in the design comparison, kept here so it can be switched on if chosen. */
+/* Not used by the site. The exact styling of one option shown in the design comparison, kept so it can be switched on if chosen. */
 :root { --bg:#0C0C0C; --bg-2:#121212; --surface:#171717; --surface-2:#1F1F1F; --stone:#111111; --border:#2B2B2B; --border-2:#444; --text:#F6F3EC; --text-2:#CFCAC0; --muted:#CFCAC0; --faint:#8F897D; --ink:#000; --accent-text:#DDB066; --shadow:0 1px 0 rgba(255,255,255,.04), 0 24px 50px -28px #000; color-scheme:dark; --radius:6px; --radius-sm:4px; }
 body { background:var(--bg); color:var(--text); }
 header.top { background:rgba(12,12,12,.92); border-bottom-color:#222; }
@@ -13,7 +13,7 @@ input, select, textarea { background:#101010; color:var(--text); border-color:#4
 .hero-photo, .ph, .track img, .intake, .card, .pkg, .quote, .faq details, .promo a { border-radius:6px !important; }
 .hero-photo { box-shadow:0 0 0 1px #2B2B2B, 0 40px 80px -40px rgba(201,154,78,.55); }
 .hero-photo .tag { background:#111; color:#F6F3EC; border:1px solid #333; border-radius:4px; }
-.hero-accent { background:var(--accent-2); border-radius:0; }
+.hero-accent { display:none; }
 .cred-strip { background:var(--accent-2); color:#111; }
 .cred-strip a, .cred-strip li { color:#111; }
 .cred-strip svg, .cred-strip li::before { color:#111 !important; fill:#111; }

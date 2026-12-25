@@ -135,7 +135,7 @@ export const LANDING_PAGES = [
   {
     slug: "richardson-private-mma-training",
     navLabel: "Richardson Private MMA Training",
-    title: "Private MMA, Striking & Grappling Coaching in Richardson, TX | Simmons Performance Coaching",
+    title: "Private MMA & Boxing Coach in Richardson, TX | Simmons Performance Coaching",
     description: "Private MMA, striking and grappling coaching in Richardson, TX with Connor Simmons. 1-on-1 sessions for every level, in-home or in-office. Book a $50 intro lesson.",
     eyebrow: "Private coaching · Richardson, TX",
     h1: ["Private MMA, Striking & Grappling Coaching in", "Richardson"],
@@ -166,7 +166,7 @@ export const LANDING_PAGES = [
   {
     slug: "in-office-corporate-wellness-dallas",
     navLabel: "In-Office & Corporate Wellness",
-    title: "In-Office Private Training & Corporate Wellness in Downtown Dallas & Richardson | Simmons Performance Coaching",
+    title: "In-Office Training & Corporate Wellness in Dallas | Simmons Performance Coaching",
     description: "In-office private MMA, boxing and fitness training in Downtown Dallas and Richardson, plus corporate wellness sessions and team events with Connor Simmons.",
     eyebrow: "On-site training · Downtown Dallas & Richardson",
     h1: ["In-Office Private Training &", "Corporate Wellness"],
@@ -195,7 +195,7 @@ export const LANDING_PAGES = [
   {
     slug: "beginner-mma-fitness-dallas",
     navLabel: "Beginner MMA, Boxing & Fitness",
-    title: "Beginner Private MMA, Boxing & Fitness Coaching in Dallas | Simmons Performance Coaching",
+    title: "Beginner MMA, Boxing & Fitness Coaching in Dallas | Simmons Performance Coaching",
     description: "Private MMA, boxing and fitness coaching for complete beginners in Dallas. No experience needed, gloves and wraps provided. Start with a $50 intro lesson.",
     eyebrow: "Zero experience needed · Dallas, TX",
     h1: ["Beginner Private MMA, Boxing &", "Fitness Coaching"],

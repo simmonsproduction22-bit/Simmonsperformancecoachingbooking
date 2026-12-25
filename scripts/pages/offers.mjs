@@ -19,7 +19,7 @@ export const OFFER_PAGES = [
   {
     slug: "8-week-weight-loss-transformation",
     navLabel: "8-Week Weight Loss Transformation",
-    title: "New Year 8-Week Weight Loss Transformation in Dallas | Simmons Performance Coaching",
+    title: "8-Week Weight Loss Transformation in Dallas | Simmons Performance Coaching",
     description: `8 weeks, ${O.sessions} private sessions, a roadmap and weekly verified weigh-ins with Connor Simmons in Dallas. Hit your goal and get ${usd(O.cashBack)} cash back.`,
     eyebrow: "New Year offer · Downtown Dallas",
     h1: ["New Year 8-Week Weight Loss", "Transformation"],

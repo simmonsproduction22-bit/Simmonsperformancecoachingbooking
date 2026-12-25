@@ -158,7 +158,53 @@ const homeLd = jsonLd({ "@context": "https://schema.org", "@graph": [website, bu
 const marker = source.match(/<!-- jsonld:home[^>]*-->/), heroMarker = source.match(/<!-- preload:hero[^>]*-->/);
 if (!marker || !heroMarker || !source.includes('<div id="app"></div>')) throw new Error("public/index.html is missing the jsonld:home marker, the preload:hero marker or the empty #app element.");
 
-// The stylesheet stays inside the page (nothing to wait for); the app script moves to its own minified, cached file.
+/**
+ * Keeps only the CSS rules a page can use, so each page carries a small stylesheet instead of the whole site's.
+ * A rule stays when every class, id and tag name in its selector appears somewhere in the page's HTML.
+ * It errs on the side of keeping: :is(), :where() and :has() selectors, @font-face, @keyframes and the like always stay.
+ */
+function purgeCss(cssText, html) {
+  const classes = new Set(), ids = new Set(), tags = new Set(["html", "body"]);
+  for (const [, v] of html.matchAll(/\bclass="([^"]*)"/g)) for (const c of v.split(/\s+/)) if (c) classes.add(c);
+  for (const [, v] of html.matchAll(/\bid="([^"]*)"/g)) ids.add(v);
+  for (const [, v] of html.matchAll(/<([a-zA-Z][a-zA-Z0-9]*)/g)) tags.add(v.toLowerCase());
+  const usable = (selector) => {
+    if (/:(is|where|has)\(/.test(selector)) return true;
+    let sel = selector.replace(/\[[^\]]*\]/g, ""), before;
+    do { before = sel; sel = sel.replace(/:not\([^()]*\)/g, ""); } while (sel !== before);
+    sel = sel.replace(/::?[a-zA-Z-]+(\([^()]*\))?/g, "");
+    for (const [, c] of sel.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) if (!classes.has(c)) return false;
+    for (const [, i] of sel.matchAll(/#(-?[_a-zA-Z][\w-]*)/g)) if (!ids.has(i)) return false;
+    for (const [, t] of sel.replace(/[.#][\w-]+/g, "").matchAll(/(?:^|[\s>+~,(])([a-zA-Z][a-zA-Z0-9]*)/g)) if (!tags.has(t.toLowerCase())) return false;
+    return true;
+  };
+  const splitTop = (text) => { const out = []; let depth = 0, start = 0; for (let i = 0; i < text.length; i++) { const ch = text[i]; if (ch === "(") depth++; else if (ch === ")") depth--; else if (ch === "," && !depth) { out.push(text.slice(start, i)); start = i + 1; } } out.push(text.slice(start)); return out; };
+  const walk = (text) => {
+    let out = "", i = 0;
+    while (i < text.length) {
+      const open = text.indexOf("{", i);
+      if (open < 0) { out += text.slice(i); break; }
+      let depth = 1, j = open + 1;
+      for (; j < text.length && depth; j++) { if (text[j] === "{") depth++; else if (text[j] === "}") depth--; }
+      const prelude = text.slice(i, open).trim(), body = text.slice(open + 1, j - 1);
+      if (/^@(media|supports|layer|container)\b/.test(prelude)) { const inner = walk(body); if (inner) out += `${prelude}{${inner}}`; }
+      else if (prelude.startsWith("@")) out += `${prelude}{${body}}`;
+      else { const keep = splitTop(prelude).filter(usable); if (keep.length) out += `${keep.join(",")}{${body}}`; }
+      i = j;
+    }
+    return out;
+  };
+  return walk(cssText);
+}
+/** Swaps a finished page's stylesheet for the trimmed one. */
+const slim = (page) => {
+  const a = page.indexOf("<style>") + 7, b = page.indexOf("</style>");
+  return page.slice(0, a) + purgeCss(page.slice(a, b), page.slice(0, a) + page.slice(b)) + page.slice(b);
+};
+
+// Styles sit inside each page (nothing to wait for). Search pages carry only the rules they use. The home page is
+// also the app (booking sheets, dashboard), so it keeps the complete stylesheet: a second file for the rest measured slower.
+// The app script moves to its own minified, cached file.
 const cssMin = await minify(css, "css");
 const appJs = await minify(appScript, "js");
 const appFile = `assets/app.${createHash("sha1").update(appJs).digest("hex").slice(0, 10)}.js`;
@@ -174,7 +220,7 @@ const homeFaq = (starts) => starts.map((start) => {
   return hit[0];
 });
 const rich = (t) => /<a href="\//.test(t) ? t : esc(t); // list text may carry a link to another page
-const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('${small("/logo-mask.webp", 144)}')"><img src="${small("/logo.webp", 96)}" srcset="${small("/logo.webp", 64)} 1x, ${small("/logo.webp", 96)} 2x, ${small("/logo.webp", 144)} 3x" width="96" height="96" alt=""></span>`;
+const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('${small("/logo-mask.webp", 96)}')"><img src="${small("/logo.webp", 96)}" srcset="${small("/logo.webp", 64)} 1x, ${small("/logo.webp", 96)} 2x, ${small("/logo.webp", 144)} 3x" width="96" height="96" alt=""></span>`;
 const footLinks = `<nav class="foot-cols" aria-label="All pages">${GROUPS.map(([group, pages]) => `<div><h2>${esc(group)}</h2><ul>${group === "Locations" ? `<li><a href="/">Home</a></li>` : ""}${pages.map((p) => `<li><a href="/${p.slug}/">${esc(p.navLabel)}</a></li>`).join("")}${group === "Guides" ? `<li><a href="/guides/">All guides</a></li><li><a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a></li>` : ""}</ul></div>`).join("")}</nav>`;
 
 const PAGE_CSS = await minify(`
@@ -435,7 +481,7 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
 
 /** /guides/: one simple page that lists every guide. */
 function guidesIndex() {
-  const url = `${SITE}/guides/`, title = `Beginner Guides: Boxing, Muay Thai, MMA & Private Lessons | ${BUSINESS.name}`;
+  const url = `${SITE}/guides/`, title = `Beginner Guides to Boxing, Muay Thai & MMA | ${BUSINESS.name}`;
   const description = "Short, plain guides for beginners from Connor Simmons: your first private lesson, boxing vs Muay Thai, sparring, private lessons vs classes, and how often to train.";
   const trail = [["Home", `${SITE}/`], ["Guides", url]];
   const ld = jsonLd({ "@context": "https://schema.org", "@graph": [
@@ -514,18 +560,18 @@ await writeFile(new URL("sitemap.xml", dist), sitemap);
 await writeFile(new URL("robots.txt", dist), stamp(await readFile(new URL("robots.txt", pub), "utf8")));
 for (const p of PAGES) {
   await mkdir(new URL(`${p.slug}/`, dist), { recursive: true });
-  await writeFile(new URL(`${p.slug}/index.html`, dist), landingPage(p));
+  await writeFile(new URL(`${p.slug}/index.html`, dist), slim(landingPage(p)));
 }
-await writeFile(new URL("guides/index.html", dist), guidesIndex());
+await writeFile(new URL("guides/index.html", dist), slim(guidesIndex()));
 // A real "not found" page (and a real 404 answer) for any address that is not a page.
-await writeFile(new URL("404.html", dist), shell({ url: `${SITE}/404`, title: `Page not found | ${BUSINESS.name}`, description: "This page does not exist.", robots: "noindex", body: `  <section class="hero"><div class="wrap" style="min-height:46vh">
+await writeFile(new URL("404.html", dist), slim(shell({ url: `${SITE}/404`, title: `Page not found | ${BUSINESS.name}`, description: "This page does not exist.", robots: "noindex", body: `  <section class="hero"><div class="wrap" style="min-height:46vh">
     <div class="eyebrow">404</div>
     <h1 class="display">Page <span class="gold">not found</span></h1>
     <p class="lede">There is nothing at this address. Head back to the home page, or book your $50, 30-minute intro lesson.</p>
     <div class="hero-cta"><a class="btn primary lg" href="/">Go to the home page</a><a class="btn outline lg" href="/#book">Book My $50 Intro</a></div>
   </div></section>
   <section class="block-sec stone"><div class="wrap"><h2>Popular pages</h2>
-    <div class="lp-more">${PAGES.slice(0, 3).concat(DISCIPLINE_PAGES.slice(0, 2), GUIDES.slice(0, 1)).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}</a>`).join("")}</div></div></section>` }).replace(`<link rel="canonical" href="${SITE}/404">\n`, ""));
+    <div class="lp-more">${PAGES.slice(0, 3).concat(DISCIPLINE_PAGES.slice(0, 2), GUIDES.slice(0, 1)).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}</a>`).join("")}</div></div></section>` }).replace(`<link rel="canonical" href="${SITE}/404">\n`, "")));
 // Netlify serves each page folder directly; these lines make sure the single-page-app rule never answers for one.
 // The app's own addresses (the dashboard and the coach page) load index.html. Anything else that is not a file gets the
 // 404 page (the last rule in netlify.toml), so search engines never see the home page at a made-up address.
@@ -573,6 +619,8 @@ for (const [file, page] of Object.entries(built).filter(([f]) => f.endsWith("ind
   for (const [label, re] of [["a sign-in link", />\s*(Coach sign in|Sign in)\s*</], ["an old price", OFFER_PAGES.some((o) => file.startsWith(o.slug + "/")) ? /\$(880|150)\b/ : /\$(880|1,200|150)\b/], ["a 60-minute intro", /60-minute (intro|private lesson with Connor for new)/i], ["the old hours", /Monday (to|through) Saturday,? (between )?6(:00)? AM|6:00 AM to 8:00 PM, Monday/i], ["a price next to corporate wellness", /Corporate Wellness[^<]{0,80}\$\d/i], ["a free offer", /\bfree (intro|lesson|trial|session|class)/i]]) {
     if (re.test(page)) problems.push(`${file}: still shows ${label}`);
   }
+  const lead = (page.match(/<title>([^<]*)<\/title>/)?.[1] || "").replace(/&amp;/g, "&").split(" | ")[0];
+  if (lead.length > 52) problems.push(`${file}: the title before " | " is ${lead.length} characters (keep it to 52 so search results show it whole)`);
   if ((page.match(/<h1[\s>]/g) || []).length !== 1) problems.push(`${file}: needs exactly one <h1>`);
   const card = page.match(/property="og:image" content="([^"]+)"/)?.[1];
   if (card && !existsSync(new URL(card.replace(SITE, "").slice(1), dist))) problems.push(`${file}: link-preview picture ${card} is missing`);

@@ -82,7 +82,7 @@ export const AREA_PAGES = [
   {
     slug: "design-district-private-training",
     navLabel: "Design District Strength Coach",
-    title: "Private Strength Coach Near the Dallas Design District | Simmons Performance Coaching",
+    title: "Private Strength Coach Near the Design District | Simmons Performance Coaching",
     description: "Private strength and conditioning for people in the Dallas Design District, at Fortis MMA in Downtown Dallas, close by. No fighting required. $50 intro lesson.",
     eyebrow: "Near the Design District · Strength & conditioning",
     h1: ["Private Strength & Fitness Coaching Near the", "Design District"],
