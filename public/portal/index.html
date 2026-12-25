@@ -99,7 +99,7 @@ main{padding:26px 0 24px}
 .day small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .day b{font-family:var(--display);font-weight:900;font-size:26px;line-height:1.05}
 .day.on{background:var(--ink);border-color:var(--ink);color:#fff}.day.on small{color:var(--gold)}
-.day.off{opacity:.4}
+.day.off{background:transparent;border-style:dashed}.day.off b{color:var(--muted);font-weight:800}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .slot{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:12px 0;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
 .slot:disabled{border-color:var(--line);color:#A9A59C;text-decoration:line-through;cursor:not-allowed}
