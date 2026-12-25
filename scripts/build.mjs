@@ -403,7 +403,7 @@ function weightWidget() {
           <div><dt>Over ${o.weeks} weeks (${o.percentPerWeek * o.weeks}%)</dt><dd id="wl-total">${f(s.start * pct * o.weeks)} lb</dd></div>
           <div class="wl-goal"><dt>Goal weight</dt><dd id="wl-goal">${f(s.start * (1 - pct * o.weeks))} lb</dd></div>
         </dl>
-        <p class="wl-reward">Hit it within the fair-play terms and get <b>${usd(o.cashBack)} cash back</b>, or another ${o.bonusLessons} lessons to continue your journey.</p>
+        <p class="wl-reward">Hit it and get <b>${usd(o.cashBack)} cash back</b>, or another ${o.bonusLessons} lessons to continue your journey. Terms and conditions apply.</p>
       </div>
     </div>
   </div></section>
@@ -528,7 +528,7 @@ ${BUSINESS.bio}
 ${SERVICES.map((s) => `- ${s.name}: ${s.price == null ? `no listed price (${s.quote.toLowerCase()})` : `${priceLine(s)}${s.note ? ` (${s.note})` : ""}`}. ${s.text}`).join("\n")}
 
 ## Current offer
-- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back within ${WEIGHT_OFFER.cashBackDays} business days or another ${WEIGHT_OFFER.bonusLessons} private lessons to continue training. Fair-play terms: at least ${WEIGHT_OFFER.minSessions} of ${WEIGHT_OFFER.sessions} sessions attended, ${WEIGHT_OFFER.noticeHours} hours of notice to move a session, ${WEIGHT_OFFER.habitLogging}% habit logging, all ${WEIGHT_OFFER.checkIns} weekly check-ins, weigh-ins on the same scale in the same ${WEIGHT_OFFER.weighWindowHours}-hour morning window, the ${WEIGHT_OFFER.trendLimit}% rolling trend rule, and a goal weight at or above a BMI of ${WEIGHT_OFFER.bmiFloor}. This is coaching, not medical advice. Details: ${SITE}/${OFFER_PAGES[0].slug}/
+- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back or another ${WEIGHT_OFFER.bonusLessons} private lessons to continue training. Terms and conditions apply. This is coaching, not medical advice. Details: ${SITE}/${OFFER_PAGES[0].slug}/
 
 ## Policies
 - Hours: ${BUSINESS.hours.text}
