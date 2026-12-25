@@ -145,7 +145,7 @@ const homeFaq = (starts) => starts.map((start) => {
   return hit[0];
 });
 const rich = (t) => /<a href="\//.test(t) ? t : esc(t); // list text may carry a link to another page
-const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('${small("/logo-mask.webp", 96)}')"><img src="${small("/logo.webp", 96)}" srcset="${small("/logo.webp", 96)} 1x, ${small("/logo.webp", 192)} 2x" width="96" height="96" alt=""></span>`;
+const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('${small("/logo-mask.webp", 144)}')"><img src="${small("/logo.webp", 96)}" srcset="${small("/logo.webp", 64)} 1x, ${small("/logo.webp", 96)} 2x, ${small("/logo.webp", 144)} 3x" width="96" height="96" alt=""></span>`;
 const footLinks = `<nav class="foot-cols" aria-label="All pages">${GROUPS.map(([group, pages]) => `<div><h2>${esc(group)}</h2><ul>${group === "Locations" ? `<li><a href="/">Home</a></li>` : ""}${pages.map((p) => `<li><a href="/${p.slug}/">${esc(p.navLabel)}</a></li>`).join("")}${group === "Guides" ? `<li><a href="/guides/">All guides</a></li><li><a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a></li>` : ""}</ul></div>`).join("")}</nav>`;
 
 const PAGE_CSS = await minify(`
@@ -157,7 +157,8 @@ const PAGE_CSS = await minify(`
 .lp-list span { color: var(--text-2); }
 .lp-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-block: 0 clamp(40px, 6vw, 72px); }
 .lp-gallery .ph { aspect-ratio: 4 / 3; min-height: 0; }
-.lp-coach { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 44px); align-items: center; max-width: 980px; }
+.lp-coach { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(20px, 4vw, 44px); align-items: center; }
+main .faq, main .sec-head { margin-inline: 0; }
 .lp-coach .ph { aspect-ratio: 4 / 5; min-height: 0; }
 .crumbs { font-size: 13px; font-weight: 700; color: var(--text-2); margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .crumbs a { color: var(--text-2); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
@@ -186,7 +187,7 @@ const PAGE_CSS = await minify(`
 `, "css");
 
 /** The parts every search page shares: <head>, top bar, footer and the phone bottom bar. */
-function shell({ url, title, description, ld, heroSrc, type = "website", body }) {
+function shell({ url, title, description, ld = "", heroSrc, type = "website", robots = "index, follow, max-image-preview:large, max-snippet:-1", body }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -195,7 +196,7 @@ function shell({ url, title, description, ld, heroSrc, type = "website", body })
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="robots" content="${robots}">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${esc(BUSINESS.name)}">
 <meta property="og:locale" content="en_US">
@@ -278,8 +279,8 @@ function related(p) {
   const same = PAGES.filter((x) => x.group === p.group && x.slug !== p.slug);
   const at = PAGES.filter((x) => x.group === p.group).findIndex((x) => x.slug === p.slug);
   const pickSame = [same[at % same.length], same[(at + 1) % same.length]];
-  const others = GROUPS.filter(([g]) => g !== p.group).map(([, pages]) => pages[at % pages.length]);
-  return [...new Set([...pickSame, ...others])].slice(0, 4);
+  const others = GROUPS.filter(([g]) => g !== p.group).map(([g]) => PAGES.filter((x) => x.group === g)).map((pages) => pages[at % pages.length]);
+  return [...new Map([...pickSame, ...others].map((x) => [x.slug, x])).values()].slice(0, 4);
 }
 
 function landingPage(p) {
@@ -296,24 +297,24 @@ function landingPage(p) {
   const ld = jsonLd({ "@context": "https://schema.org", "@graph": [main, crumbsLd(trail), faqPage(faq, `${url}#faq`)] });
   const img = ([src, alt, pos], sizes) => `<div class="ph has-img">${pic(src, alt, pos, sizes)}</div>`;
   const section = (s, i) => `
-    <section class="block-sec${i % 2 ? " stone" : ""}"><div class="wrap lp-sec">
+    <section class="block-sec${i % 2 ? " stone" : ""}"><div class="wrap"><div class="lp-sec">
       <h2>${esc(s.h2)}</h2>
       ${(s.p || []).map((t) => `<p>${t}</p>`).join("\n      ")}
       ${s.list ? `<ul class="lp-list">${s.list.map(([t, d]) => `<li><b>${esc(t)}</b><span>${rich(d)}</span></li>`).join("")}</ul>` : ""}
-    </div></section>`;
+    </div></div></section>`;
   let n = p.sections.length; // keeps the light/stone bands alternating whatever a page includes
   const band = () => (n++ % 2 ? " stone" : "");
   const body = `  ${hero(p, trail)}
 ${section(p.sections[0], 0)}
-  ${p.gallery ? `<div class="wrap lp-gallery">${p.gallery.map((g) => img(g, "(max-width: 640px) 92vw, 380px")).join("")}</div>` : ""}
+  ${p.gallery ? `<div class="wrap lp-gallery">${p.gallery.map((g, i) => img(g, i ? "(max-width: 640px) 46vw, 380px" : "(max-width: 640px) 92vw, 380px")).join("")}</div>` : ""}
 ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
-  ${guide ? "" : `<section class="block-sec${band()}"><div class="wrap lp-sec">
+  ${guide ? "" : `<section class="block-sec${band()}"><div class="wrap"><div class="lp-sec">
     <h2>Pricing</h2>
     <div class="table-wrap"><table class="lp-prices"><tbody>
       ${services.map((s) => `<tr><td>${esc(s.name)}<span>${esc(s.text)}</span></td><td>${esc(priceLine(s))}</td></tr>`).join("\n      ")}
     </tbody></table></div>
     <p class="small muted" style="margin-top:12px">${esc(BUSINESS.cancelWindow[0].toUpperCase() + BUSINESS.cancelWindow.slice(1))}. Hours: ${esc(BUSINESS.hours.text)}.</p>
-  </div></section>`}
+  </div></div></section>`}
   <section class="block-sec${band()}"><div class="wrap lp-coach">
     ${img(["/coach.jpg", "Coach Connor Simmons", "80% 30%"], "(max-width: 640px) 92vw, 400px")}
     <div class="lp-sec"><h2>About your coach</h2>
@@ -323,7 +324,7 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
     <div class="sec-head"><div class="eyebrow">FAQ</div><h2>Quick answers</h2></div>
     <div class="faq">${faq.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
   </div></section>
-  <section class="block-sec${band()}"><div class="wrap lp-sec" style="max-width:none">
+  <section class="block-sec${band()}"><div class="wrap">
     <h2>${guide ? "Keep reading" : "More ways to train"}</h2>
     <div class="lp-more">${related(p).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}<small>${esc(x.group === "Guides" ? "Guide" : x.group === "Locations" ? "Location" : "Training")}</small></a>`).join("")}</div>
   </div></section>
@@ -346,7 +347,7 @@ function guidesIndex() {
     <h1 class="display">Straight answers for <span class="gold">your first lesson</span></h1>
     <p class="lede">Short guides from ${esc(BUSINESS.coach)} for people who are new to boxing, Muay Thai, grappling, or MMA.</p>
   </div></section>
-  <section class="block-sec stone"><div class="wrap lp-sec" style="max-width:none">
+  <section class="block-sec stone"><div class="wrap">
     <h2>All guides</h2>
     <div class="lp-more">${GUIDES.map((g) => `<a href="/${g.slug}/">${esc(g.h1.join(" "))}<small>${esc(g.lede)}</small></a>`).join("")}</div>
   </div></section>
@@ -412,8 +413,23 @@ for (const p of PAGES) {
   await writeFile(new URL(`${p.slug}/index.html`, dist), landingPage(p));
 }
 await writeFile(new URL("guides/index.html", dist), guidesIndex());
+// A real "not found" page (and a real 404 answer) for any address that is not a page.
+await writeFile(new URL("404.html", dist), shell({ url: `${SITE}/404`, title: `Page not found | ${BUSINESS.name}`, description: "This page does not exist.", robots: "noindex", body: `  <section class="hero"><div class="wrap" style="min-height:46vh">
+    <div class="eyebrow">404</div>
+    <h1 class="display">Page <span class="gold">not found</span></h1>
+    <p class="lede">There is nothing at this address. Head back to the home page, or book your $50, 30-minute intro lesson.</p>
+    <div class="hero-cta"><a class="btn primary lg" href="/">Go to the home page</a><a class="btn outline lg" href="/#book">Book My $50 Intro</a></div>
+  </div></section>
+  <section class="block-sec stone"><div class="wrap"><h2>Popular pages</h2>
+    <div class="lp-more">${PAGES.slice(0, 3).concat(DISCIPLINE_PAGES.slice(0, 2), GUIDES.slice(0, 1)).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}</a>`).join("")}</div></div></section>` }).replace(`<link rel="canonical" href="${SITE}/404">\n`, ""));
 // Netlify serves each page folder directly; these lines make sure the single-page-app rule never answers for one.
-await writeFile(new URL("_redirects", dist), [...PAGES.map((p) => p.slug), "guides"].map((slug) => `/${slug}/*  /${slug}/index.html  200`).join("\n") + "\n");
+// The app's own addresses (the dashboard and the coach page) load index.html. Anything else that is not a file gets the
+// 404 page (the last rule in netlify.toml), so search engines never see the home page at a made-up address.
+const appSlug = HOME_SNAPSHOT.coach.slug;
+await writeFile(new URL("_redirects", dist), [
+  ...[...PAGES.map((p) => p.slug), "guides"].map((slug) => `/${slug}/*  /${slug}/index.html  200`),
+  ...["/admin", "/admin/*", `/${appSlug}`, `/${appSlug}/*`].map((from) => `${from}  /index.html  200`),
+].join("\n") + "\n");
 
 const problems = [];
 const need = (file, text, ...parts) => { for (const part of parts) if (!text.includes(part)) problems.push(`${file}: missing "${part}"`); };

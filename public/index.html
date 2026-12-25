@@ -33,8 +33,7 @@
 /* Fonts are served from this site (public/fonts), so the page waits on nobody else. The "Fallback" faces are Arial
    resized to the same width as the real fonts, so text does not move when they arrive. */
 @font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("/fonts/manrope.woff2") format("woff2"); }
-@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 900; font-display: swap; src: url("/fonts/big-shoulders-900.woff2") format("woff2"); }
-@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/big-shoulders-800.woff2") format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 800 900; font-display: swap; src: url("/fonts/big-shoulders-900.woff2") format("woff2"); }
 @font-face { font-family: "Display Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial"); font-weight: 800 900; size-adjust: 69%; ascent-override: 128%; descent-override: 32%; line-gap-override: 0%; }
 @font-face { font-family: "Body Fallback"; src: local("Arial"); size-adjust: 103.3%; }
 /* Bright, clean, high-contrast. Warm white canvas, stone surfaces, charcoal type, refined gold accents,
@@ -107,8 +106,8 @@ button, .btn { font: inherit; font-weight: 800; border-radius: 999px; border: 1p
 button:hover, .btn:hover { border-color: var(--text); }
 button.primary, .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: 0 10px 24px -14px rgba(17,17,17,.7); }
 button.primary:hover, .btn.primary:hover { background: #000; transform: translateY(-1px); box-shadow: 0 14px 30px -14px rgba(17,17,17,.75); }
-button.gold, .btn.gold { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 10px 24px -14px rgba(176,130,59,.9); }
-button.gold:hover, .btn.gold:hover { background: #9C7232; border-color: #9C7232; transform: translateY(-1px); }
+button.gold, .btn.gold { background: var(--accent-2); color: var(--ink); border-color: var(--accent-2); box-shadow: 0 10px 24px -14px rgba(176,130,59,.9); }
+button.gold:hover, .btn.gold:hover { background: #D6A95F; border-color: #D6A95F; transform: translateY(-1px); }
 .btn.outline, button.outline { background: transparent; border: 2px solid var(--ink); }
 .btn.outline:hover, button.outline:hover { background: var(--ink); color: #fff; }
 button.danger { color: var(--danger); }
@@ -199,13 +198,19 @@ picture { display: contents; }
 .cred-run { display: flex; }
 .cred-run ul { flex: 1 1 auto; }
 .cred-run ul + ul { display: none; }
-@media (max-width: 880px) {
+/* Tablets and phones held sideways keep the two columns, with a shorter photo. Phones held upright stack. */
+@media (max-width: 880px) { .hero-accent { display: none; } .hero-photo { border-radius: 20px; } }
+@media (min-width: 641px) and (max-height: 560px) { .hero-photo { height: clamp(210px, calc(100vh - 120px), 360px); } .hero { padding-block: 14px 18px; } }
+@media (max-width: 640px) {
   .hero-grid { display: block; }
   .hero-first { display: flex; flex-direction: column; gap: 14px; }
+  .hero-top { align-self: stretch; }
   .hero-photo-wrap { order: -1; }
-  .hero-photo { height: auto; aspect-ratio: 16 / 10; border-radius: 20px; }
-  .hero-accent { display: none; }
+  .hero-photo { height: auto; aspect-ratio: 16 / 10; }
 }
+@media (max-width: 1120px) { header.top .hide-md { display: none; } .nav-links { gap: 18px; } }
+@media (min-width: 641px) and (max-width: 1023px) { .cred-strip ul { justify-content: center; gap: 10px 26px; } .hero-photo .tag { left: 10px; right: 10px; bottom: 10px; padding: 8px 10px; font-size: 11px; } .hero-photo .tag b { font-size: 20px; white-space: nowrap; } }
+@media (max-width: 350px) { header.top .brand { font-size: 14px; gap: 8px; } header.top .brand .logo-mark { width: 34px; height: 34px; } header.top .brand-name { max-width: 9.2em; } header.top .head-cta { padding-inline: 12px; font-size: 13px; } .mobile-bar .btn { font-size: 14px; } }
 
 /* Credential strip */
 .cred-strip { background: var(--ink); color: #fff; }
@@ -354,6 +359,12 @@ picture { display: contents; }
 .track-body { padding: 18px 18px 20px; }
 .track-body h3 { font: 900 24px/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0 0 6px; }
 .track-body p { margin: 0; color: var(--text-2); font-size: 15px; }
+.track-body .track-links { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 4px; }
+.track-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; font-size: 14px; color: var(--accent-text); text-decoration: none; }
+.track-links a:hover { text-decoration: underline; }
+.track { transition: transform .2s ease, box-shadow .2s ease; }
+.track-body { display: flex; flex-direction: column; flex: 1; }
+.track-body .track-links { margin-top: auto; padding-top: 4px; }
 .sec-cta { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .sec-cta span { color: var(--text-2); font-size: 15px; }
 @media (max-width: 960px) { .tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -612,7 +623,7 @@ function ph(label) {
 }
 /** The coach's photo, cropped to fill its frame. */
 // Small copies of each photo (public/img/). Written by scripts/make-images.py: [name, hash, width, height, widths, has AVIF].
-const IMG = /*images:start*/{"/coach-mitts-2.jpg":["coach-mitts-2","a1ab4bd9",899,1350,[320,480,640,800],true],"/coach-mitts.jpg":["coach-mitts","5f769644",899,1350,[320,480,640,800],true],"/coach.jpg":["coach","ab427870",1400,933,[320,480,640,800,1080,1400],true],"/corporate.jpg":["corporate","5626c38e",1600,649,[320,480,640,800,1080,1400],true],"/groups.jpg":["groups","f969b11b",1400,817,[320,480,640,800,1080,1400],true],"/hero.jpg":["hero","b877e7ad",1206,1384,[320,480,640,800,1080],true],"/logo-mask.webp":["logo-mask","29d587eb",512,512,[96,192],false],"/logo.webp":["logo","4e461bff",512,512,[96,192],false],"/train-athletes.jpg":["train-athletes","70f4c360",1280,853,[320,480,640,800,1080,1280],true],"/train-padwork.jpg":["train-padwork","3b815967",1280,853,[320,480,640,800,1080,1280],true],"/train-team.jpg":["train-team","be7a9ab7",1280,853,[320,480,640,800,1080,1280],true]}/*images:end*/;
+const IMG = /*images:start*/{"/coach-mitts-2.jpg":["coach-mitts-2","a1ab4bd9",899,1350,[320,480,640,800],true],"/coach-mitts.jpg":["coach-mitts","5f769644",899,1350,[320,480,640,800],true],"/coach.jpg":["coach","ab427870",1400,933,[320,480,640,800,1080,1400],true],"/corporate.jpg":["corporate","5626c38e",1600,649,[320,480,640,800,1080,1400],true],"/groups.jpg":["groups","f969b11b",1400,817,[320,480,640,800,1080,1400],true],"/hero.jpg":["hero","b877e7ad",1206,1384,[320,480,640,800,1080],true],"/logo-mask.webp":["logo-mask","29d587eb",512,512,[144],false],"/logo.webp":["logo","4e461bff",512,512,[64,96,144],false],"/train-athletes.jpg":["train-athletes","70f4c360",1280,853,[320,480,640,800,1080,1280],true],"/train-padwork.jpg":["train-padwork","3b815967",1280,853,[320,480,640,800,1080,1280],true],"/train-team.jpg":["train-team","be7a9ab7",1280,853,[320,480,640,800,1080,1280],true]}/*images:end*/;
 const PHOTOS = { coach: "/coach-mitts-2.jpg", hero: "/coach-mitts.jpg", groups: "/groups.jpg", corporate: "/corporate.jpg", logo: "/logo.webp", logoMask: "/logo-mask.webp" };
 // ======================================================================
 // Site content for Connor's page (/simmons). Edit copy, photos, reviews, travel fee and FAQ here.
@@ -651,13 +662,17 @@ const SITE_CONTENT = {
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
     tracks: [
       { key: "Strength & Conditioning", title: "Strength & Conditioning", text: "General fitness, weight loss, and strength training. No fighting required.",
-        photo: "/corporate.jpg", position: "50% 50%", alt: "Heavy bags on the training floor at Fortis MMA" },
+        photo: "/corporate.jpg", position: "50% 50%", alt: "Heavy bags on the training floor at Fortis MMA",
+        links: [["/strength-conditioning-coach-dallas/", "Strength coaching"]] },
       { key: "Striking", title: "Striking", text: "Private boxing, Muay Thai, and kickboxing: fundamentals, padwork, footwork, and conditioning.",
-        photo: "/train-padwork.jpg", position: "52% 45%", alt: "Two fighters trading strikes beside the heavy bags" },
+        photo: "/train-padwork.jpg", position: "52% 45%", alt: "Two fighters trading strikes beside the heavy bags",
+        links: [["/private-boxing-lessons-dallas/", "Boxing"], ["/private-muay-thai-kickboxing-dallas/", "Muay Thai"]] },
       { key: "Grappling", title: "Grappling", text: "Private Jiu-Jitsu (BJJ) and wrestling: technique, takedowns, escapes, and ground control.",
-        photo: "/hero.jpg", position: "68% 45%", alt: "Clinch work against the cage during an MMA fight" },
+        photo: "/hero.jpg", position: "68% 45%", alt: "Clinch work against the cage during an MMA fight",
+        links: [["/private-jiu-jitsu-lessons-dallas/", "Jiu-Jitsu"], ["/private-wrestling-lessons-dallas/", "Wrestling"]] },
       { key: "MMA", title: "Full MMA", text: "Striking, grappling, and conditioning combined into one private program.",
-        photo: "/groups.jpg", position: "50% 30%", alt: "Connor Simmons competing in an MMA fight" },
+        photo: "/groups.jpg", position: "50% 30%", alt: "Connor Simmons competing in an MMA fight",
+        links: [["/downtown-dallas-mma-boxing/", "MMA in Downtown Dallas"]] },
     ],
     // "Built for where you're starting": one short card per kind of client.
     levels: [
@@ -774,7 +789,7 @@ function pic(src, alt, pos, sizes, eager) {
 }
 function logoMark(size = "") {
   const big = size === "md" || size === "lg";
-  return `<span class="logo-mark ${size}" aria-hidden="true" style="--logo-mask:url('${big ? PHOTOS.logoMask : imgUrl(PHOTOS.logoMask, 96)}')"><img src="${big ? PHOTOS.logo : imgUrl(PHOTOS.logo, 96)}"${big ? "" : ` srcset="${imgUrl(PHOTOS.logo, 96)} 1x, ${imgUrl(PHOTOS.logo, 192)} 2x"`} width="96" height="96" alt=""></span>`;
+  return `<span class="logo-mark ${size}" aria-hidden="true" style="--logo-mask:url('${big ? PHOTOS.logoMask : imgUrl(PHOTOS.logoMask, 144)}')"><img src="${big ? PHOTOS.logo : imgUrl(PHOTOS.logo, 96)}"${big ? "" : ` srcset="${imgUrl(PHOTOS.logo, 64)} 1x, ${imgUrl(PHOTOS.logo, 96)} 2x, ${imgUrl(PHOTOS.logo, 144)} 3x"`} width="96" height="96" alt=""></span>`;
 }
 function photo(alt, position = "50% 30%", src = PHOTOS.coach) {
   return `<div class="ph has-img">${pic(src, alt, position)}</div>`;
@@ -1111,7 +1126,7 @@ async function coachPage(slug, sub = "") {
     const intro = p.firstTimeOnly && !opts.offer;
     return `<div class="card pkg ${intro ? "intro" : ""}" ${opts.offer ? 'style="border:2px solid var(--accent)"' : ""}>
             ${opts.offer ? `<span class="pill pink" style="align-self:flex-start">Custom offer for you</span>` : ""}
-      ${intro ? `<span class="pill" style="align-self:flex-start;background:var(--accent);color:#fff">New clients only</span>` : ""}
+      ${intro ? `<span class="pill" style="align-self:flex-start;background:var(--accent-2);color:#141414">New clients only</span>` : ""}
       <h3 style="margin:0">${esc(p.name)}</h3>
       ${p.kind === "group"
         ? `<div class="price">${money(p.priceCents)} <small>per person</small></div>
@@ -1162,7 +1177,7 @@ async function coachPage(slug, sub = "") {
         </nav>
         <div class="row" style="flex-wrap:nowrap;gap:8px">
           ${me ? `<span class="muted small hide-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px">${esc(me.client.name)}</span><button class="sm" data-act="logout">Sign out</button>` : ""}
-          ${smsHref ? `<a class="btn sm outline call-btn hide-sm" href="${smsHref}" aria-label="Text ${esc(coach.contactPhone)}">${ICON.text}Text</a>` : ""}
+          ${smsHref ? `<a class="btn sm outline call-btn hide-sm hide-md" href="${smsHref}" aria-label="Text ${esc(coach.contactPhone)}">${ICON.text}Text</a>` : ""}
           ${me && me.creditsRemaining ? `<button class="sm primary call-btn head-cta" data-act="book">Book</button>` : jump("book", `Book ${introPrice} intro`, "btn sm primary call-btn head-cta")}
         </div>
       </div></header>
@@ -1245,8 +1260,8 @@ async function coachPage(slug, sub = "") {
           <div class="sec-head"><div class="eyebrow">What you can train</div><h2>Pick your track</h2>
             <p>You don't need to do full MMA to train with ${esc(firstName)}. Choose one track, or mix them.</p></div>
           <div class="tracks">${S.tracks.map((t) => `
-            <article class="track">${ph(t.photo, t.position, t.alt, "(max-width: 640px) 240px, (max-width: 1100px) 46vw, 290px")}
-              <div class="track-body"><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></div></article>`).join("")}</div>
+            <article class="track">${ph(t.photo, t.position, t.alt, "(max-width: 640px) 170px, (max-width: 1100px) 46vw, 290px")}
+              <div class="track-body"><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>${t.links ? `<p class="track-links">${t.links.map(([href, label]) => `<a href="${href}">${esc(label)}<span aria-hidden="true"> →</span></a>`).join("")}</p>` : ""}</div></article>`).join("")}</div>
           <div class="sec-cta">${cta(`Book My ${introPrice} Intro`, "primary lg")}<span>30 minutes, 1-on-1. New clients only.</span></div>
         </div></section>` : ""}
 
@@ -1286,7 +1301,7 @@ async function coachPage(slug, sub = "") {
           ${S?.pricing ? `
           <div class="price-grid">
             <div class="card price-card intro">
-              <span class="pill" style="align-self:flex-start;background:var(--accent);color:#fff">${esc(S.pricing.intro.note)}</span>
+              <span class="pill" style="align-self:flex-start;background:var(--accent-2);color:#141414">${esc(S.pricing.intro.note)}</span>
               <h3>${esc(S.pricing.intro.title)}</h3>
               <div class="price">${introPrice}</div>
               <p>${esc(S.pricing.intro.text)}</p>

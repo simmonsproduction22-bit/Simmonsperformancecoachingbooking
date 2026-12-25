@@ -7,7 +7,7 @@ export const AREA_PAGES = [
   {
     slug: "uptown-dallas-private-training",
     navLabel: "Private Training Near Uptown",
-    title: "Private Training Near Uptown Dallas, Before or After Work | Simmons Performance Coaching",
+    title: "Private Training Near Uptown Dallas | Simmons Performance Coaching",
     description: "Private 1-on-1 coaching for people in Uptown Dallas, held at Fortis MMA in Downtown Dallas, close to Uptown. Monday to Saturday, 6 AM to 8 PM. $50 intro lesson.",
     eyebrow: "Near Uptown · Fortis MMA · Downtown Dallas",
     h1: ["Private Training Near", "Uptown Dallas"],
@@ -20,7 +20,7 @@ export const AREA_PAGES = [
     sections: [
       { h2: "Where Uptown clients train", p: [
         "Connor does not have a gym in Uptown. In-gym lessons are at Fortis MMA, 301 Texas St in Downtown Dallas, which is close to Uptown.",
-        "If you live or work in Uptown, you book a time, come downtown, and train 1-on-1 for the full session. No class to keep up with and no waiting for equipment.",
+        "If you live or work in Uptown, you book a time, come downtown, and train 1-on-1 for the full session. There is no class to keep up with.",
       ] },
       { h2: "Fit one hour around your job", p: [
         "Lessons are open from 6:00 AM to 8:00 PM, Monday through Saturday. That leaves room on both sides of a normal workday.",
@@ -44,7 +44,7 @@ export const AREA_PAGES = [
   {
     slug: "deep-ellum-private-mma-boxing",
     navLabel: "Deep Ellum Private MMA & Boxing",
-    title: "Private MMA & Boxing Lessons Near Deep Ellum for Beginners | Simmons Performance Coaching",
+    title: "Private MMA & Boxing Lessons Near Deep Ellum | Simmons Performance Coaching",
     description: "Learn boxing, Muay Thai, Jiu-Jitsu or MMA from zero. Private lessons for people in Deep Ellum at Fortis MMA in Downtown Dallas, close by. $50 intro lesson.",
     eyebrow: "Near Deep Ellum · Beginners welcome",
     h1: ["Private MMA & Boxing Near", "Deep Ellum"],
@@ -82,7 +82,7 @@ export const AREA_PAGES = [
   {
     slug: "design-district-private-training",
     navLabel: "Design District Strength Coach",
-    title: "Private Strength & Fitness Coach Near the Dallas Design District | Simmons Performance Coaching",
+    title: "Private Strength Coach Near the Dallas Design District | Simmons Performance Coaching",
     description: "Private strength and conditioning for people in the Dallas Design District, at Fortis MMA in Downtown Dallas, close by. No fighting required. $50 intro lesson.",
     eyebrow: "Near the Design District · Strength & conditioning",
     h1: ["Private Strength & Fitness Coaching Near the", "Design District"],
@@ -120,7 +120,7 @@ export const AREA_PAGES = [
   {
     slug: "victory-park-private-training",
     navLabel: "Victory Park Private Training",
-    title: "Private & Small Group Training Near Victory Park, Dallas | Simmons Performance Coaching",
+    title: "Private & Small Group Training Near Victory Park | Simmons Performance Coaching",
     description: "Train 1-on-1 or bring friends or coworkers. For people in Victory Park, at Fortis MMA in Downtown Dallas, close by. Groups $50 per person. $50 intro lesson.",
     eyebrow: "Near Victory Park · 1-on-1 or small group",
     h1: ["Private & Small Group Training Near", "Victory Park"],

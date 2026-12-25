@@ -9,7 +9,7 @@ import { extname, join, normalize } from "node:path";
 const { default: handler } = await import("../netlify/functions/api.mts");
 const root = new URL(existsSync(new URL("../dist/index.html", import.meta.url)) ? "../dist/" : "../public/", import.meta.url).pathname;
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json",
-  ".jpg": "image/jpeg", ".webp": "image/webp", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml" };
+  ".jpg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml" };
 const port = Number(process.env.PORT || 8888);
 
 createServer(async (req, res) => {

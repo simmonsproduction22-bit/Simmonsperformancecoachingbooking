@@ -36,7 +36,7 @@ export const DISCIPLINE_PAGES = [
       ] },
       { h2: "Where, when, and how to start", p: [
         "Boxing lessons are at Fortis MMA, 301 Texas St in Downtown Dallas, Monday to Saturday between 6:00 AM and 8:00 PM. Connor provides the gloves and hand wraps.",
-        "New clients begin with a $50, 30-minute intro lesson. <a href=\"/#book\">Pick a time</a> or text Connor at (469) 307-6899.",
+        "New clients begin with a $50, 30-minute intro lesson. <a href=\"/#book\">Book your intro</a> or text Connor at (469) 307-6899.",
       ] },
     ],
     faq: ["Do I need any", "Do I have to fight", "What should I bring", "How much is the intro", "How much are private", "Where do we train"],
@@ -151,7 +151,7 @@ export const DISCIPLINE_PAGES = [
       ] },
       { h2: "Where and how to start", p: [
         "Wrestling lessons are held at Fortis MMA, 301 Texas St, Downtown Dallas. Sessions are open Monday to Saturday, from 6:00 AM until 8:00 PM.",
-        "The first step is a $50, 30-minute intro lesson for new clients. <a href=\"/#book\">Choose a time</a>, or see the <a href=\"/#faq\">full FAQ</a> first.",
+        "The first step is a $50, 30-minute intro lesson for new clients. <a href=\"/#book\">Book your intro lesson</a>, or see the <a href=\"/#faq\">full FAQ</a> first.",
       ] },
     ],
     faq: ["Do I need any", "Do I have to fight", "Do you train teens", "How much is the intro", "How much are private", "Where do we train"],
@@ -173,7 +173,7 @@ export const DISCIPLINE_PAGES = [
       { h2: "What strength and conditioning sessions cover", p: [
         "Strength and conditioning is its own track. You train 1-on-1 with Connor, and the plan is set around your goal and your current fitness.",
       ], list: [
-        ["Strength training", "Lifting with coaching on form, starting at a load you can control."],
+        ["Strength training", "Strength work with coaching on form, starting at a level you can control."],
         ["Conditioning", "Work that raises your heart rate and builds stamina."],
         ["Mobility", "Each session opens with movement to get your body ready."],
         ["A plan for your goal", "General fitness, weight loss, or getting stronger. You set the goal and Connor builds the sessions around it."],
@@ -184,7 +184,7 @@ export const DISCIPLINE_PAGES = [
         "Athletes use it too. Connor competes at 145 lb himself and has coached former NFL and UFC athletes.",
       ] },
       { h2: "Example 60-minute session", p: [
-        SESSION_NOTE + " On this track, the technique block is lifting.",
+        SESSION_NOTE + " On this track, the technique block is strength work.",
       ], list: SESSION_STEPS },
       { h2: "Where, when, and how to start", p: [
         "Train at Fortis MMA, 301 Texas St in Downtown Dallas, or have Connor come to you. He brings <a href=\"/in-office-corporate-wellness-dallas/\">in-office and in-home training</a> to Downtown Dallas and Richardson.",

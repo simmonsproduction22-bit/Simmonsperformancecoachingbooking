@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent.parent
 PUB, OUT = ROOT / "public", ROOT / "public" / "img"
 PHOTO_WIDTHS = [320, 480, 640, 800, 1080, 1400]
-LOGOS = {"logo.webp": [96, 192], "logo-mask.webp": [96, 192]}   # shown at 38 to 46 px; the big originals stay for the dashboard
+LOGOS = {"logo.webp": [64, 96, 144], "logo-mask.webp": [144]}   # shown at 38 to 46 px; the big originals stay for the dashboard
 SKIP = {"og.jpg", "favicon.png", "apple-touch-icon.png"}
 
 def main():
@@ -27,7 +27,7 @@ def main():
         if not logo: im = im.convert("RGB")
         for w in widths:
             small = im if w == im.width else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-            for ext, opts in (("webp", dict(quality=90 if logo else 74, method=6)),) + ((() if logo else (("avif", dict(quality=52, speed=4)),))):
+            for ext, opts in (("webp", dict(quality=82 if logo else 74, method=6)),) + ((() if logo else (("avif", dict(quality=52, speed=4)),))):
                 dest = OUT / f"{src.stem}-{w}.{digest}.{ext}"
                 keep.add(dest.name)
                 if not dest.exists(): small.save(dest, **opts)
