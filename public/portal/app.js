@@ -244,10 +244,10 @@ function vHome(){
  var h=head("Client portal","Welcome back, <span class=\"gold\">"+first(MY)+".</span>");
  h+='<div class="stack"><div class="grid2">'+balanceCard(true);
  h+='<div class="card next stack" style="gap:10px"><div class="eyebrow">Next lesson</div>'+(n?'<div class="when">'+fmtDay(n.ts)+' · '+fmtTime(n.ts)+'</div><p class="muted row" style="gap:6px">'+ico(I.pin)+LOCS[n.loc].name+', '+LOCS[n.loc].sub.split(" · ")[0]+'</p><div><a class="btn ghost sm" href="#book">Change or book another</a></div>':'<p>No lesson booked yet.</p><div><a class="btn sm" href="#book">Book a lesson</a></div>')+'</div></div>';
- h+='<div class="grid2">'+habitsCard()+weightCard()+'</div><div class="grid2">';
+ h+='<div class="grid2">'+habitsCard()+weightCard()+'</div>';var h0=h;h="";
  if(m)h+='<div class="card stack msg'+(m&&m.unread?" unread":"")+'" style="gap:10px"><div class="row spread"><div class="eyebrow">From Connor</div>'+(m&&m.unread?'<span class="pill">New</span>':'')+'</div>'+(m?'<h3>'+esc(m.title)+'</h3><p class="muted clamp">'+esc(m.body)+'</p><div><button class="btn ghost sm" data-act="notes">Read notes</button></div>':'<p class="muted">Nothing from Connor yet.</p>')+'</div>';
  h+=lastLessonCard();
- h+='</div>'+renewCard()+(standalone()||tipSeen()?'':'<div class="note tip"><span><button class="link" data-act="install">Add this portal to your home screen</button></span><button class="link muted" data-act="tip-x" aria-label="Hide this tip">Hide</button></div>')+'<div class="strip"><span>Private 1-on-1</span><span>60-minute lessons</span><span>Reschedule up to 12 hours before</span></div></div>';
+ h=h0+(h?'<div class="grid2">'+h+'</div>':'')+renewCard()+(standalone()||tipSeen()?'':'<div class="note tip"><span><button class="link" data-act="install">Add this portal to your home screen</button></span><button class="link muted" data-act="tip-x" aria-label="Hide this tip">Hide</button></div>')+'<div class="strip"><span>Private 1-on-1</span><span>60-minute lessons</span><span>Reschedule up to 12 hours before</span></div></div>';
  return h}
 
 function seg(on){return '<div class="seg" role="tablist"><button role="tab" class="'+(on==="book"?"on":"")+'" data-act="go" data-id="book">Book a lesson</button><button role="tab" class="'+(on==="packs"?"on":"")+'" data-act="go" data-id="packs">Lesson packs</button></div>'}
@@ -476,7 +476,7 @@ document.addEventListener("click",function(e){
   cardCall({pack:p.id,price:priceOf(p)}).then(function(d){if(d.url){location.href=d.url;return}busy(false);ce.textContent=d.error||"The card page did not open. Try again.";ce.hidden=false;load(true)})}
  else if(a==="pay-save")call("save_pay_details",{p_zelle:$("#pd-zelle").value,p_cashapp:$("#pd-cash").value},function(){toast("Payment details saved.")});
  else if(a==="bal")call("adjust_balance",{p_client:id,p_change:+t.dataset.n},function(){c=client(id);if(c)toast(c.name+" has "+plural(c.balance)+" left.")});
- else if(a==="habit"){var hx=habDay(ME,dstr(0)),hon=!hx[id];if(HAB.indexOf(hx)<0)HAB.push(hx);hx[id]=hon;render(true);HPEND++;
+ else if(a==="habit"){var hx=habDay(ME,dstr(0)),hon=!hx[id];if(HAB.indexOf(hx)<0)HAB.push(hx);hx[id]=hon;render(true);var hb=document.querySelector('.hab[data-id="'+id+'"]');if(hb)hb.focus({preventScroll:true});HPEND++;
   sb.rpc("set_habit",{p_key:id,p_on:hon}).then(function(r){HPEND--;if(r.error){fail(r.error);load(true)}else if(!HPEND&&!BUSY){apply(r.data);render(true)}},function(){HPEND--;toast("No connection. Try again.");load(true)})}
  else if(a==="w-log")weightSheet();
  else if(a==="w-save"){var wv=parseFloat($("#w-lbs").value),we=$("#w-err");if(!(wv>=50&&wv<=700)){we.textContent="Enter your weight in pounds.";we.hidden=false;return}

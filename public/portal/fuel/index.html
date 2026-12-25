@@ -387,7 +387,7 @@ table.match { width: 100%; min-width: 520px; border-collapse: collapse; font-siz
       <div><b>One extra, not three</b><span>Drink, appetizer or dessert. Pick the one you want most.</span></div>
       <div><b>Stop at satisfied</b><span>Box the rest. Tomorrow's lunch is already handled.</span></div>
     </div>
-    <div class="where" id="where" aria-label="Pick a restaurant"></div>
+    <div class="where" id="where" role="group" aria-label="Pick a restaurant"></div>
     <div class="orders one" id="orders" aria-live="polite"></div>
   </section>
 
@@ -549,8 +549,9 @@ function showSpot(i) {
   document.getElementById("orders").innerHTML = orderCard(ORDERS[i]);
   store.set("spc-fuel-spot", ORDERS[i].name);
 }
+const refocus = sel => { const el = document.querySelector(sel); if (el) el.focus({ preventScroll: true }); };
 showSpot(Math.max(0, ORDERS.findIndex(o => o.name === store.get("spc-fuel-spot", ""))));
-document.getElementById("where").addEventListener("click", e => { const b = e.target.closest("[data-spot]"); if (b) showSpot(+b.dataset.spot); });
+document.getElementById("where").addEventListener("click", e => { const b = e.target.closest("[data-spot]"); if (b) { showSpot(+b.dataset.spot); refocus(`[data-spot="${b.dataset.spot}"]`); } });
 
 /* Grocery list: saved on this device. */
 let LIST = store.get("spc-fuel-list", []).filter(x => x && typeof x.t === "string");
@@ -572,10 +573,10 @@ const STAPLES = [
 ];
 document.getElementById("staples").innerHTML = STAPLES.map(([k, a]) => `<div class="prow"><span class="k">${k}</span><div class="gchips">${a.map(t => `<button type="button" class="gchip" data-t="${t}" aria-pressed="false">${t}</button>`).join("")}</div></div>`).join("");
 document.getElementById("staples").addEventListener("click", e => { const c = e.target.closest(".gchip"); if (!c) return; const t = c.dataset.t; if (inList(t)) LIST = LIST.filter(x => x.t.toLowerCase() !== t.toLowerCase()); else LIST.push({ t, d: false }); drawList(); });
-document.getElementById("glist").addEventListener("change", e => { const i = e.target.dataset.i; if (i != null) { LIST[+i].d = e.target.checked; drawList(); } });
+document.getElementById("glist").addEventListener("change", e => { const i = e.target.dataset.i; if (i != null) { LIST[+i].d = e.target.checked; drawList(); refocus(`#glist input[data-i="${i}"]`); } });
 document.getElementById("glist").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (b) { LIST.splice(+b.dataset.del, 1); drawList(); } });
 document.getElementById("gadd").addEventListener("submit", e => { e.preventDefault(); const inp = document.getElementById("gnew"); if (inp.value.trim()) { addItems([inp.value]); inp.value = ""; } });
-document.getElementById("gcopy").addEventListener("click", () => { if (!LIST.length) { gtoast("Your list is empty."); return; } const text = LIST.filter(x => !x.d).map(x => "• " + x.t).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => gtoast("List copied."), () => gtoast("Could not copy on this phone.")); });
+document.getElementById("gcopy").addEventListener("click", () => { const text = LIST.filter(x => !x.d).map(x => "• " + x.t).join("\n"); if (!text) { gtoast(LIST.length ? "Nothing left to get." : "Your list is empty."); return; } (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => gtoast("List copied."), () => gtoast("Could not copy on this phone.")); });
 document.getElementById("gclear").addEventListener("click", () => { const had = LIST.some(x => x.d); LIST = had ? LIST.filter(x => !x.d) : []; drawList(); gtoast(had ? "Checked items cleared." : "List cleared."); });
 
 /* Build a plate: one protein, one carb, one vegetable. Numbers are estimates per serving. */
@@ -592,7 +593,7 @@ function drawPlate() {
   store.set("spc-fuel-plate", plate);
 }
 document.getElementById("plate").addEventListener("click", e => {
-  const c = e.target.closest(".gchip"); if (c) { plate[+c.dataset.g] = +c.dataset.v; drawPlate(); return; }
+  const c = e.target.closest(".gchip"); if (c) { plate[+c.dataset.g] = +c.dataset.v; drawPlate(); refocus(`#plate [data-g="${c.dataset.g}"][data-v="${c.dataset.v}"]`); return; }
   if (e.target.closest("#padd")) { const n = addItems(plate.map((v, g) => PLATE[g][1][v][0])); gtoast(n ? "Added to your list." : "Already on your list."); }
 });
 drawPlate();
