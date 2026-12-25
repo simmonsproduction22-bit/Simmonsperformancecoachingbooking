@@ -1,3 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 # Netlify site config: build public/ into dist/ (pre-rendered pages), functions in netlify/functions.
 [build]
   publish = "dist"
@@ -21,6 +23,13 @@
   from = "/robots.txt"
   to = "/robots.txt"
   status = 200
+
+# Search Console HTML-file verification. Must return the literal file with HTTP 200.
+[[redirects]]
+  from = "/google2dc6f1fb4a4322b3.html"
+  to = "/google2dc6f1fb4a4322b3.html"
+  status = 200
+  force = true
 
 # The four local landing pages: static HTML built by scripts/build.mjs.
 [[redirects]]

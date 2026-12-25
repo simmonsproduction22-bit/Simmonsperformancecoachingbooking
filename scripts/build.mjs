@@ -10,6 +10,34 @@ import vm from "node:vm";
 import { BUSINESS, HOME_SNAPSHOT, LANDING_PAGES, SERVICES, TRACKS } from "./site-data.mjs";
 
 const SITE = (process.env.URL || "https://simmonsperformancecoaching.com").replace(/\/+$/, "");
+const GA_ID = String(process.env.GA_MEASUREMENT_ID || process.env.VITE_GA_MEASUREMENT_ID || "").trim();
+const gaSnippet = `<!-- ga:start (optional GA4; measurement ID is filled at deploy from GA_MEASUREMENT_ID) -->
+<script>
+window.dataLayer = window.dataLayer || [];
+window.GA_MEASUREMENT_ID = ${JSON.stringify(GA_ID)};
+(function () {
+  var id = String(window.GA_MEASUREMENT_ID || "").trim();
+  if (!/^G-[A-Z0-9]+$/i.test(id)) return;
+  function gtag(){ window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag("js", new Date());
+  gtag("config", id);
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+  document.head.appendChild(s);
+})();
+function trackEvent(name, params) {
+  params = params || {};
+  if (typeof window.gtag === "function") { window.gtag("event", name, params); return; }
+  window.dataLayer.push({ event: name, ...params });
+}
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="tel:"]');
+  if (a) trackEvent("click_call", { link_url: a.getAttribute("href") || "" });
+});
+</script>
+<!-- ga:end -->`;
 const root = new URL("../", import.meta.url);
 const pub = new URL("public/", root), dist = new URL("dist/", root);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -70,7 +98,7 @@ const business = {
   email: BUSINESS.email, telephone: "+1-469-307-6899", priceRange: "$50-$125",
   address, location: { "@type": "Place", name: BUSINESS.gym, address },
   areaServed: areaServed(BUSINESS.areas),
-  openingHoursSpecification: BUSINESS.hours.specs.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
+  openingHoursSpecification: BUSINESS.hours.spans.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
   founder: { "@id": ID.coach }, employee: { "@id": ID.coach },
   paymentAccepted: "Zelle, Cash App",
   hasOfferCatalog: { "@type": "OfferCatalog", name: "Private coaching, group training and on-site training", itemListElement: SERVICES.map(offer) },
@@ -133,6 +161,7 @@ function landingPage(p) {
 ${ld}
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${gaSnippet}
 <meta name="theme-color" content="#F8F7F4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -274,7 +303,7 @@ ${["", ...LANDING_PAGES.map((p) => p.slug + "/")].map((path) => `  <url><loc>${S
 `;
 
 // ---------------------------------------------------------------- 4. write, stamp, check
-const stamp = (text) => text.replaceAll("__SITE_URL__", SITE);
+const stamp = (text) => text.replaceAll("__SITE_URL__", SITE).replaceAll("__GA_MEASUREMENT_ID__", GA_ID);
 await writeFile(new URL("index.html", dist), stamp(homePage));
 await writeFile(new URL("site.css", dist), css.trim() + "\n");
 await writeFile(new URL("llms.txt", dist), llms);
@@ -290,14 +319,15 @@ const need = (file, text, ...parts) => { for (const part of parts) if (!text.inc
 const built = {};
 for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml|css)$/.test(f) && !f.replaceAll("\\", "/").startsWith("portal/"))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
 const home = built["index.html"];
-need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100–$115", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', ...TRACKS.map(([t]) => esc(t)));
+need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100–$115", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', 'name="google-site-verification"', ...TRACKS.map(([t]) => esc(t)));
+need("google2dc6f1fb4a4322b3.html", built["google2dc6f1fb4a4322b3.html"] || "", "google-site-verification: google2dc6f1fb4a4322b3.html");
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));
 for (const p of LANDING_PAGES) need(`${p.slug}/index.html`, built[`${p.slug}/index.html`], "<h1", esc(p.h1[1]), '"FAQPage"', 'href="/#book"', BUSINESS.phone);
 for (const p of LANDING_PAGES) need("sitemap.xml", built["sitemap.xml"], `${SITE}/${p.slug}/`);
 need("llms.txt", built["llms.txt"], BUSINESS.email, BUSINESS.phone, BUSINESS.hours.text);
 // Brand rules: the old address, the word "practice" for the business, any certification claim, a leftover placeholder.
 for (const [file, text] of Object.entries(built)) {
-  for (const [label, re] of [["old SimmonsMMA name/address", /simmonsmma/i], ['the word "practice"', /\bpractice\b/i], ["a certification claim", /\bcertifi/i], ["an unfilled __SITE_URL__", /__SITE_URL__/]]) {
+  for (const [label, re] of [["old SimmonsMMA name/address", /simmonsmma/i], ['the word "practice"', /\bpractice\b/i], ["a certification claim", /\bcertifi/i], ["an unfilled __SITE_URL__", /__SITE_URL__/], ["an unfilled __GA_MEASUREMENT_ID__", /__GA_MEASUREMENT_ID__/]]) {
     if (re.test(text)) problems.push(`${file}: contains ${label}`);
   }
 }

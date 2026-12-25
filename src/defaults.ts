@@ -24,6 +24,6 @@ export const FIRST_COACH_SETUP = {
   timezone: "America/Chicago",
   cancel_window_hours: 12,
   min_notice_hours: 12,
-  // Weekly hours, coach's local time (minutes after midnight). Mon–Fri 3–8 PM, Sat 9 AM–2 PM.
-  availability: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, start: 900, end: 1200 })).concat([{ weekday: 6, start: 540, end: 840 }]),
+  // Weekly hours, coach's local time (minutes after midnight). Mon–Fri 5 AM–8 PM, Sat 6 AM–8 PM, closed Sunday.
+  availability: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, start: 300, end: 1200 })).concat([{ weekday: 6, start: 360, end: 1200 }]),
 };

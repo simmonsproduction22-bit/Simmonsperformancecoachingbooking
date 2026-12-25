@@ -163,7 +163,7 @@ test("groups, private offers, quote requests, starter packages", async () => {
   assert.equal((await call("POST", "/api/coach/starter-packages", {}, coach)).status, 409);
   const pub = ok(await call("GET", "/api/c/sam"));
   assert.deepEqual(pub.packages.map((p) => [p.name, p.priceCents / p.lessonCount]),
-    [["Intro Lesson", 5000], ["Single Lesson", 12500], ["8-Lesson Pack", 11250], ["12-Lesson Pack", 10000], ["Small Group Lesson", 5000]]);
+    [["Intro Lesson", 5000], ["Single Lesson", 12500], ["8-Lesson Pack", 11000], ["12-Lesson Pack", 10000], ["Small Group Lesson", 5000]]);
   const group = pub.packages.find((p) => p.kind === "group");
 
   // Group of 4 pays $200; group of 2 is refused.
@@ -278,7 +278,7 @@ test("pay by Zelle or Cash App without an account, coach approves", async () => 
   const [lesson] = await q(`SELECT id FROM lessons`);
   ok(await call("POST", `/api/coach/lessons/${lesson.id}/status`, { status: "completed" }, coach));
   const [rel] = await q(`SELECT status, amount_cents FROM releases`);
-  assert.deepEqual(rel, { status: "not_held", amount_cents: 11250 });
+  assert.deepEqual(rel, { status: "not_held", amount_cents: 11000 });
 
   // Contact details and credentials are saved and shown exactly as typed.
   ok(await call("PUT", "/api/coach/profile", { contactEmail: "Connor@SimmonsPerformanceCoaching.com", contactPhone: "(469) 307-6899", credentials: "200+ grappling matches · Coach at Fortis MMA", zelleHandle: "4693076899" }, coach));

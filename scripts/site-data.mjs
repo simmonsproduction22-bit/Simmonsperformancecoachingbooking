@@ -12,7 +12,13 @@ export const BUSINESS = {
   city: "Dallas",
   region: "TX",
   areas: ["Downtown Dallas, TX", "Richardson, TX"],
-  hours: { specs: [{ days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "05:00", closes: "20:00" }, { days: ["Saturday"], opens: "06:00", closes: "20:00" }], text: "Monday to Friday, 5:00 AM to 8:00 PM. Saturday, 6:00 AM to 8:00 PM. Closed Sunday" },
+  hours: {
+    spans: [
+      { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "05:00", closes: "20:00" },
+      { days: ["Saturday"], opens: "06:00", closes: "20:00" },
+    ],
+    text: "Monday to Friday, 5:00 AM to 8:00 PM, and Saturday, 6:00 AM to 8:00 PM (closed Sunday)",
+  },
   cancelWindow: "12-hour cancellation window",
   googleReviews: "https://g.page/r/CeX-iZJrM7IqEAI/review",
   bio: "Connor Simmons holds a 3-1 amateur MMA record, has competed in more than 200 grappling matches, and has fought professional Muay Thai in Thailand. He coaches everyone from complete beginners to competitive athletes, including former NFL and UFC athletes.",
@@ -98,7 +104,7 @@ export const LANDING_PAGES = [
     slug: "downtown-dallas-mma-boxing",
     navLabel: "Downtown Dallas MMA & Boxing",
     title: "Private MMA & Boxing Lessons in Downtown Dallas | Simmons Performance Coaching",
-    description: "1-on-1 MMA and boxing coaching with Connor Simmons at Fortis MMA, 301 Texas St in Downtown Dallas. Beginners welcome. Monday to Friday 5 AM to 8 PM, Saturday 6 AM to 8 PM. Book a $50 intro lesson.",
+    description: "1-on-1 MMA and boxing coaching with Connor Simmons at Fortis MMA, 301 Texas St in Downtown Dallas. Beginners welcome. Monday to Friday, 5 AM to 8 PM, and Saturday, 6 AM to 8 PM. Book a $50 intro lesson.",
     eyebrow: "Fortis MMA · 301 Texas St · Downtown Dallas",
     h1: ["Private MMA & Boxing in", "Downtown Dallas"],
     lede: "1-on-1 coaching with Connor Simmons at Fortis MMA, 301 Texas St. Learn real striking and grappling, get a hard workout, and fit it around your workday.",
@@ -110,7 +116,7 @@ export const LANDING_PAGES = [
     sections: [
       { h2: "Train at Fortis MMA, 301 Texas St", p: [
         "Private lessons take place at Fortis MMA in Downtown Dallas. Regular sessions are 60 minutes, 1-on-1 with Connor, and built around your level and your goals. New clients start with a $50, 30-minute intro lesson.",
-        "Sessions run Monday through Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM, with priority early-morning slots from 5 to 8 AM for people who train before work.",
+        "Sessions run Monday through Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM, with early-morning slots for people who train before work.",
         "Work downtown and can't get away from the office? Connor also brings private training to you. See <a href=\"/in-office-corporate-wellness-dallas/\">in-office training in Downtown Dallas</a>.",
       ] },
       { h2: "Example 60-minute session", p: [SESSION_NOTE], list: SESSION_STEPS },
