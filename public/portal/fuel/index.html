@@ -65,7 +65,8 @@ header.top .wrap { display: flex; align-items: center; justify-content: space-be
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 48px; align-items: center; padding-top: 56px; }
 .hero-text { display: grid; gap: 18px; justify-items: start; }
 @media (max-width: 720px) { .hero { grid-template-columns: 1fr; padding-top: 32px; } .hero .logo-mark { order: -1; width: 110px; height: 110px; } }
-.toc { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.toc { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1000px) { .toc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .toc a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: center; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); text-decoration: none; transition: border-color .15s, transform .15s; }
 .toc a:hover { border-color: var(--accent); transform: translateY(-1px); }
 .toc .n { grid-row: span 2; font: 900 44px/1 var(--display); color: var(--accent); }
@@ -276,6 +277,54 @@ table.match { width: 100%; min-width: 520px; border-collapse: collapse; font-siz
 #swapList img.snack { width: 100%; max-width: 150px; aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 14px; display: block; }
 #stores .pb img, #sodas .pb img { height: 120px; }
 @media (max-width: 720px) { #stores .pf img { height: 74px; } #stores .buy { padding: 8px 10px; font-size: 12px; } }
+
+/* restaurant picker */
+.where { display: flex; flex-wrap: wrap; gap: 8px; }
+.wchip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font: 700 14px/1 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wchip img, .wchip i { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.wchip i { display: grid; place-items: center; background: var(--stone); color: var(--accent-text); font: 900 15px/1 var(--display); font-style: normal; }
+.wchip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.wchip:focus-visible, .rbtn:focus-visible, .gchip:focus-visible, .gbtn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.orders.one { grid-template-columns: minmax(0, 640px); }
+.order-name i { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--accent-2); font: 900 26px/1 var(--display); font-style: normal; flex: 0 0 auto; }
+
+/* recipes open on tap */
+.recipe-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 22px; }
+.rbtn, .gbtn { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font: 800 14px/1 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rbtn.dark, .gbtn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rbtn.added { background: #EEF7F1; border-color: rgba(30,122,70,.35); color: var(--ok); }
+.recipe-body[hidden] { display: none; }
+.recipe-body { border-top: 1px solid var(--border); }
+
+/* plate builder and grocery list */
+.plate, .glist-card, .staples { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; display: grid; gap: 16px; align-content: start; }
+.prow { display: grid; gap: 8px; }
+.prow .k, .staples .k { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); }
+.gchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gchip { padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); font: 600 14px/1.1 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gchip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ptotal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--ink); color: #fff; border-radius: var(--radius-sm); overflow: hidden; }
+.ptotal div { padding: 12px 6px 10px; text-align: center; display: grid; gap: 2px; border-left: 1px solid #2c2c2c; }
+.ptotal div:first-child { border-left: 0; }
+.ptotal b { font: 900 30px/1 var(--display); color: var(--accent-2); }
+.ptotal span { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #bdb8ad; }
+.groc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .groc { grid-template-columns: 1fr; } }
+.glist-card h4 { margin: 0; font: 800 24px/1.05 var(--display); text-transform: uppercase; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.glist-card h4 small { font: 700 13px/1 var(--body); color: var(--text-2); text-transform: none; }
+#glist { list-style: none; padding: 0; display: grid; }
+#glist li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); }
+#glist li:first-child { border-top: 0; }
+#glist label { flex: 1; display: flex; align-items: center; gap: 12px; padding: 11px 0; cursor: pointer; font-size: 15.5px; min-width: 0; }
+#glist input { width: 22px; height: 22px; accent-color: var(--accent); flex: 0 0 auto; }
+#glist li.done span { text-decoration: line-through; color: var(--faint); }
+#glist .del { border: 0; background: none; color: var(--faint); font-size: 22px; line-height: 1; padding: 6px 8px; cursor: pointer; }
+.gempty { color: var(--text-2); font-size: 15px; }
+#gadd { display: flex; gap: 8px; }
+#gadd input { flex: 1; min-width: 0; font: inherit; padding: 10px 14px; border: 1px solid var(--border-2); border-radius: 999px; background: var(--surface); color: var(--text); }
+.gacts { display: flex; flex-wrap: wrap; gap: 8px; }
+#gtoast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
+#gtoast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -291,6 +340,7 @@ table.match { width: 100%; min-width: 520px; border-collapse: collapse; font-siz
       <a href="#eating-out"><span class="n">1</span><b>Eating out</b><span class="d">Exactly what to order</span></a>
       <a href="#swaps"><span class="n">2</span><b>Habit swaps</b><span class="d">Trade it, don't quit it</span></a>
       <a href="#meal-prep"><span class="n">3</span><b>Meal prep</b><span class="d">Easy one-pan recipes</span></a>
+      <a href="#grocery"><span class="n">4</span><b>Grocery list</b><span class="d">Build a plate, shop once</span></a>
     </nav>
   </div>
 
@@ -331,18 +381,18 @@ table.match { width: 100%; min-width: 520px; border-collapse: collapse; font-siz
   </section>
 
   <section id="eating-out" aria-labelledby="h-out">
-    <div class="sec-head"><span class="eyebrow">Part 1 of 3</span><h2 id="h-out">When you eat out</h2><p>Order it like this and skip what's banned.</p></div>
+    <div class="sec-head"><span class="eyebrow">Part 1 of 4</span><h2 id="h-out">When you eat out</h2><p>Pick where you are. Order it like this and skip what's banned.</p></div>
     <div class="rules">
       <div><b>Protein first</b><span>Choose the protein, then build the rest of the plate around it.</span></div>
       <div><b>One extra, not three</b><span>Drink, appetizer or dessert. Pick the one you want most.</span></div>
       <div><b>Stop at satisfied</b><span>Box the rest. Tomorrow's lunch is already handled.</span></div>
     </div>
-    <div class="orders" id="orders"></div>
-        <div class="next"><b>Guides coming next:</b><span>Starbucks</span><span>Subway</span><span>Taco Bell</span><span>Wendy's</span></div>
+    <div class="where" id="where" aria-label="Pick a restaurant"></div>
+    <div class="orders one" id="orders" aria-live="polite"></div>
   </section>
 
   <section id="swaps" aria-labelledby="h-swaps">
-    <div class="sec-head"><span class="eyebrow">Part 2 of 3</span><h2 id="h-swaps">Swap the habit</h2><p>Quitting a habit leaves a hole. Filling it with something better is what sticks. Start with what you drink.</p></div>
+    <div class="sec-head"><span class="eyebrow">Part 2 of 4</span><h2 id="h-swaps">Swap the habit</h2><p>Quitting a habit leaves a hole. Filling it with something better is what sticks. Start with what you drink.</p></div>
 
     <div class="sub-h"><h3>Fruity soda → sparkling water</h3><p>Zero calories. Zero sugar. About a dollar.</p></div>
     <div class="pics photos" id="stores"></div>
@@ -355,12 +405,29 @@ table.match { width: 100%; min-width: 520px; border-collapse: collapse; font-siz
   </section>
 
   <section id="meal-prep" aria-labelledby="h-prep">
-    <div class="sec-head"><span class="eyebrow">Part 3 of 3</span><h2 id="h-prep">Easy meal prep</h2><p>One hour on Sunday covers most of the week. Every recipe here uses one pan, makes four meals and keeps four days in the fridge.</p></div>
+    <div class="sec-head"><span class="eyebrow">Part 3 of 4</span><h2 id="h-prep">Easy meal prep</h2><p>One hour on Sunday covers most of the week. Every recipe here uses one pan, makes four meals and keeps four days in the fridge. Tap a recipe to open it.</p></div>
     <div class="recipes" id="recipes"></div>
+  </section>
+
+  <section id="grocery" aria-labelledby="h-groc">
+    <div class="sec-head"><span class="eyebrow">Part 4 of 4</span><h2 id="h-groc">Shop once, eat all week</h2><p>Build a plate, then take the list to the store.</p></div>
+    <div class="sub-h"><h3>Build a plate</h3><p>One protein, one carb, one vegetable. That's a meal.</p></div>
+    <div class="plate" id="plate"></div>
+    <div class="sub-h"><h3>Your grocery list</h3><p>Tap what you need. It stays saved on this phone.</p></div>
+    <div class="groc">
+      <div class="staples" id="staples"></div>
+      <div class="glist-card">
+        <h4>Your list <small id="gcount"></small></h4>
+        <ul id="glist"></ul>
+        <form id="gadd"><input id="gnew" maxlength="80" placeholder="Add your own" aria-label="Add your own item"><button class="gbtn dark" type="submit">Add</button></form>
+        <div class="gacts"><button type="button" class="gbtn" id="gcopy">Copy list</button><button type="button" class="gbtn" id="gclear">Clear</button></div>
+      </div>
+    </div>
   </section>
 
   <footer>General guidance for coaching clients, not medical advice. A gallon of water a day is fine for most healthy adults when it's spread through the day. Check with your doctor first if you have a kidney or heart condition. Tell Connor about allergies, medical conditions or weight-cut plans before changing how you eat.<br><br>Snack and recipe photos are from Wikimedia Commons contributors, used under Creative Commons licenses. Product photos belong to their brands.<br><br>© 2026 Simmons Performance Coaching</footer>
 </main>
+<div id="gtoast" role="status"></div>
 
 <script>
 const ORDERS = [
@@ -377,7 +444,19 @@ const ORDERS = [
   { name: "Chick-fil-A", logo: "logo-chickfila.webp", img: "chickfila.webp", alt: "Chick-fil-A grilled nuggets and a fruit cup", build: ["<b>Grilled nuggets.</b> 8 or 12 count.", "<b>One side.</b> Fruit cup or side salad.", "<b>Drink.</b> Diet lemonade or a diet soda."],
     no: [["Waffle fries"], ["Anything fried"], ["Chick-fil-A sauce"], ["Milkshakes"], ["Regular lemonade or sweet tea"]], fair: "Stick to this order." },
   { name: "Panda Express", logo: "logo-panda.webp", img: "panda.webp", alt: "Beef with peppers and white rice", build: ["<b>Plate.</b> One side, two entrées.", "<b>White rice</b> as the side.", "<b>Two protein portions.</b> Any entrée that isn't banned."],
-    no: [["Orange Chicken"], ["Beijing Beef"], ["SweetFire Chicken"], ["Honey Sesame Chicken"], ["Honey Walnut Shrimp"], ["Chow mein"], ["Fried rice"], ["Egg rolls and rangoons"]] }
+    no: [["Orange Chicken"], ["Beijing Beef"], ["SweetFire Chicken"], ["Honey Sesame Chicken"], ["Honey Walnut Shrimp"], ["Chow mein"], ["Fried rice"], ["Egg rolls and rangoons"]] },
+  { name: "Starbucks", img: "order-starbucks.webp", alt: "An iced coffee", build: ["<b>Coffee.</b> Brewed, cold brew, americano or unsweetened iced tea.", "<b>Keep it light.</b> A splash of milk and sugar-free vanilla.", "<b>Hungry?</b> Egg white and roasted red pepper egg bites."],
+    no: [["Frappuccinos"], ["Whipped cream"], ["Sweet cream cold foam"], ["White mocha and caramel drizzle"], ["The pastry case"]], fair: "Stick to this order." },
+  { name: "Subway", img: "order-subway.webp", alt: "A turkey sub with vegetables", build: ["<b>6-inch or footlong.</b> Wheat or Italian bread.", "<b>Double meat.</b> Turkey, grilled chicken, rotisserie chicken or roast beef.", "<b>Every veggie you want.</b> Mustard, vinegar or a little oil."],
+    no: [["Mayo"], ["Ranch"], ["Chipotle Southwest sauce"], ["Meatball marinara"], ["Tuna"], ["Chips and cookies"]] },
+  { name: "Taco Bell", img: "order-tacobell.webp", alt: "Soft tacos", build: ["<b>Cantina Chicken Bowl,</b> or three chicken or steak soft tacos.", "<b>Fresco style.</b> It swaps the cheese and sauce for pico.", "<b>Drink.</b> A zero-sugar soda or water."],
+    no: [["Nacho fries"], ["Crunchwraps"], ["Quesadillas"], ["Chalupas"], ["Cinnamon twists"], ["Regular Baja Blast"]], fair: "Stick to this order." },
+  { name: "Wendy's", img: "order-wendys.webp", alt: "A bowl of chili", build: ["<b>Chili.</b> Large.", "<b>Still hungry?</b> Add a grilled chicken wrap or a Jr. hamburger.", "<b>One side.</b> Plain baked potato or apple bites."],
+    no: [["Fries"], ["Frosty"], ["Baconator"], ["Anything crispy or spicy"], ["Nuggets"], ["Regular soda"]], fair: "Stick to this order." },
+  { name: "McDonald's", img: "order-mcdonalds.webp", alt: "An egg breakfast sandwich on an English muffin", build: ["<b>Breakfast.</b> Egg McMuffin.", "<b>Lunch or dinner.</b> A McDouble or two hamburgers.", "<b>Side and drink.</b> Apple slices. Diet soda, unsweet tea or black coffee."],
+    no: [["Fries and hash browns"], ["McFlurry and shakes"], ["Big Mac"], ["Crispy chicken"], ["Sweet tea"], ["Frappés"]], fair: "Stick to this order." },
+  { name: "Whataburger", img: "order-whataburger.webp", alt: "A grilled chicken sandwich", build: ["<b>Grilled chicken sandwich</b> or a Whataburger Jr.", "<b>Mustard.</b> Skip the mayo and creamy sauces.", "<b>Side and drink.</b> Apple slices. Unsweet tea or a diet soda."],
+    no: [["Fries and onion rings"], ["Shakes"], ["Honey Butter Chicken Biscuit"], ["Patty melt"], ["Creamy pepper sauce"], ["Sweet tea"]], fair: "Stick to this order." }
 ];
 const W = "https://www.walmart.com/search?q=", O = "https://drinkolipop.com/products/";
 const STORES = [
@@ -419,22 +498,28 @@ const RECIPES = [
   { name: "Lighter butter chicken and rice", img: "recipe-butter-chicken.webp", tags: ["Dinner", "One pan"], stats: ["35", "4", "~450", "~46g"],
     ing: ["1.5 lb chicken breast, cubed", "1/2 cup plain nonfat Greek yogurt", "1 tbsp garam masala", "1 tsp cumin and 1 tsp paprika", "1 onion, diced", "3 cloves garlic, minced", "1 tbsp grated ginger", "15 oz can tomato sauce", "1 tbsp butter", "1/3 cup half-and-half", "3 cups cooked basmati rice", "Salt"],
     steps: ["Mix the chicken with the yogurt, spices and a big pinch of salt. Let it sit 10 minutes, or overnight.", "Melt the butter in a deep pan. Cook the onion 4 minutes, then the garlic and ginger for 1 more.", "Add the chicken with all its marinade and cook 5 minutes.", "Pour in the tomato sauce and simmer 12 minutes, until the chicken is cooked through.", "Take it off the heat, stir in the half-and-half and serve over the rice."] },
-  { name: "Beef and sweet potato skillet", tags: ["Lunch or dinner", "One pan"], stats: ["30", "4", "~460", "~40g"],
+  { name: "Beef and sweet potato skillet", img: "recipe-beef-sweet-potato.webp", tags: ["Lunch or dinner", "One pan"], stats: ["30", "4", "~460", "~40g"],
     ing: ["1.5 lb 93% lean ground beef", "2 large sweet potatoes, in 1/2-inch cubes", "12 oz bag frozen broccoli, or any frozen vegetable", "1 tbsp olive oil", "1 tsp garlic powder", "1 tsp smoked paprika", "1 tsp chili powder", "Salt and pepper"],
-    steps: ["Microwave the cubed sweet potatoes in a covered bowl for 5 minutes to give them a head start.", "Crisp them in the oil over medium-high heat, 6 to 8 minutes. Set aside.", "Brown the beef with the seasonings, about 6 minutes. Drain any extra fat.", "Add the frozen vegetables and a splash of water. Cover for 4 minutes.", "Toss the sweet potatoes back in and split into four containers."] }
+    steps: ["Microwave the cubed sweet potatoes in a covered bowl for 5 minutes to give them a head start.", "Crisp them in the oil over medium-high heat, 6 to 8 minutes. Set aside.", "Brown the beef with the seasonings, about 6 minutes. Drain any extra fat.", "Add the frozen vegetables and a splash of water. Cover for 4 minutes.", "Toss the sweet potatoes back in and split into four containers."] },
+  { name: "Turkey taco rice skillet", img: "recipe-turkey-taco.webp", tags: ["Lunch or dinner", "One pan"], stats: ["25", "4", "~600", "~45g"],
+    ing: ["1.5 lb 93% lean ground turkey", "3 cups cooked rice", "15 oz can black beans, drained", "1 cup salsa", "1 bell pepper, diced", "1 packet taco seasoning", "1/2 cup shredded cheese"],
+    steps: ["Brown the turkey with the bell pepper over medium-high heat, about 7 minutes.", "Stir in the taco seasoning and a splash of water. Cook 1 minute.", "Add the rice, beans and salsa. Stir until everything is hot, about 4 minutes.", "Top with the cheese, cover for 1 minute to melt and split into four containers."] },
+  { name: "Sheet-pan chicken fajitas", img: "recipe-fajitas.webp", tags: ["Dinner", "One pan"], stats: ["30", "4", "~460", "~44g"],
+    ing: ["1.5 lb chicken breast, in thin strips", "3 bell peppers, sliced", "1 onion, sliced", "1 tbsp avocado oil", "1 packet fajita seasoning", "8 small flour tortillas", "1 lime"],
+    steps: ["Heat the oven to 425°F. Toss the chicken, peppers and onion with the oil and seasoning right on the sheet pan.", "Spread it out in one layer. Roast 20 minutes, stirring once, until the chicken is cooked through.", "Squeeze the lime over the top.", "Pack the filling into four containers. Add two tortillas to each when you eat."] },
+  { name: "Honey garlic chicken and broccoli", img: "recipe-chicken-broccoli.webp", tags: ["Lunch or dinner", "One pan"], stats: ["25", "4", "~460", "~44g"],
+    ing: ["1.5 lb chicken breast, cubed", "12 oz bag frozen broccoli", "3 cups cooked rice", "3 cloves garlic, minced", "2 tbsp honey", "3 tbsp low-sodium soy sauce", "1 tbsp cornstarch", "1 tbsp avocado oil"],
+    steps: ["Stir the honey, soy sauce, garlic and cornstarch with 1/4 cup of water.", "Sear the chicken in the oil over high heat, about 6 minutes.", "Add the broccoli and a splash of water. Cover for 4 minutes.", "Pour in the sauce and stir 2 minutes, until it thickens and coats everything.", "Serve over the rice in four containers."] },
+  { name: "Egg roll in a bowl", img: "recipe-egg-roll-bowl.webp", tags: ["Low carb", "One pan"], stats: ["20", "4", "~320", "~33g"],
+    ing: ["1.5 lb 93% lean ground turkey", "16 oz bag coleslaw mix", "3 green onions, sliced", "2 cloves garlic, minced", "1 tbsp grated ginger", "2 tbsp low-sodium soy sauce", "1 tbsp sesame oil", "Sriracha"],
+    steps: ["Brown the turkey in the sesame oil over medium-high heat, about 7 minutes.", "Add the garlic and ginger. Cook 1 minute.", "Add the coleslaw mix and soy sauce. Stir 4 minutes, until the cabbage softens but still has crunch.", "Top with green onions and sriracha. Add a cup of rice to each container if you want more carbs."] },
+  { name: "Greek chicken and potatoes", img: "recipe-greek-chicken.webp", tags: ["Dinner", "One pan"], stats: ["40", "4", "~430", "~43g"],
+    ing: ["1.5 lb chicken breast, in large chunks", "1.5 lb baby potatoes, halved", "1 red onion, in wedges", "2 tbsp olive oil", "1 lemon", "3 cloves garlic, minced", "2 tsp dried oregano", "1/4 cup crumbled feta", "Salt and pepper"],
+    steps: ["Heat the oven to 425°F. Toss the potatoes with half the oil, salt and pepper on a sheet pan. Roast 15 minutes.", "Toss the chicken and onion with the rest of the oil, the garlic, oregano and the juice of the lemon.", "Add them to the pan and roast 18 to 20 minutes more, until the chicken is cooked through.", "Top with the feta and split into four containers."] }
 ];
 
 const li = a => a.map(x => `<li>${x}</li>`).join("");
 const chip = a => a.map(([n, c]) => `<li>${n}${c ? `<small>${c} cal</small>` : ""}</li>`).join("");
-document.getElementById("orders").innerHTML = ORDERS.map(o => `
-  <article class="order">
-    ${o.img ? `<img class="card-photo" src="${o.img}" alt="${o.alt || ""}" loading="lazy">` : ""}
-    <div class="order-top"><div class="order-name">${o.logo ? `<img src="${o.logo}" alt="" width="52" height="52">` : ""}<h3>${o.name}</h3></div><ol class="build">${o.build.map(x => `<li><span>${x}</span></li>`).join("")}</ol></div>
-    <div class="order-body">
-      <div class="pick easy"><span class="k">Banned</span><ul class="chips">${li(o.no.map(x => x[0]))}</ul></div>
-      <p class="fair">${o.fair || "Anything else is fair game."}</p>
-    </div>
-  </article>`).join("");
 document.getElementById("stores").innerHTML = STORES.map(([w, n, a, aa, b, ba, url]) => flipTile(
   `<div class="pic-row">${pimg(a, aa)}${arrow}${pimg(b, ba)}</div><b>${w}</b><span class="to">${n}</span>`,
   `<div class="pic-row">${pimg(b, ba)}</div><b>${n}</b>${buy("Order at " + w, url)}`)).join("");
@@ -445,16 +530,91 @@ const snackSvg = (k, n) => `<img class="snack" src="snack-${k}.webp" alt="${n}">
 document.getElementById("swapList").innerHTML = SNACKS.map(([o, n, why, k, url]) => flipTile(
   `<div class="pic-row">${snackSvg(k, n)}</div><span class="alt">Instead of ${o}</span><b>${n}</b>`,
   `<div class="pic-row">${snackSvg(k, n)}</div><b>${n}</b><span class="alt">${why}</span>${buy("Order this", url)}`)).join("");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let toastT; const gtoast = t => { const el = document.getElementById("gtoast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1800); };
+
+/* Eating out: pick a restaurant, see one order. */
+const orderCard = o => `
+  <article class="order">
+    ${o.img ? `<img class="card-photo" src="${o.img}" alt="${o.alt || ""}">` : ""}
+    <div class="order-top"><div class="order-name">${o.logo ? `<img src="${o.logo}" alt="" width="52" height="52">` : `<i aria-hidden="true">${o.name.charAt(0)}</i>`}<h3>${o.name}</h3></div><ol class="build">${o.build.map(x => `<li><span>${x}</span></li>`).join("")}</ol></div>
+    <div class="order-body">
+      <div class="pick easy"><span class="k">Banned</span><ul class="chips">${li(o.no.map(x => x[0]))}</ul></div>
+      <p class="fair">${o.fair || "Anything else is fair game."}</p>
+    </div>
+  </article>`;
+function showSpot(i) {
+  document.getElementById("where").innerHTML = ORDERS.map((o, j) => `<button type="button" class="wchip${j === i ? " on" : ""}" data-spot="${j}" aria-pressed="${j === i}">${o.logo ? `<img src="${o.logo}" alt="">` : `<i aria-hidden="true">${o.name.charAt(0)}</i>`}${o.name}</button>`).join("");
+  document.getElementById("orders").innerHTML = orderCard(ORDERS[i]);
+  store.set("spc-fuel-spot", ORDERS[i].name);
+}
+showSpot(Math.max(0, ORDERS.findIndex(o => o.name === store.get("spc-fuel-spot", ""))));
+document.getElementById("where").addEventListener("click", e => { const b = e.target.closest("[data-spot]"); if (b) showSpot(+b.dataset.spot); });
+
+/* Grocery list: saved on this device. */
+let LIST = store.get("spc-fuel-list", []).filter(x => x && typeof x.t === "string");
+const inList = t => LIST.some(x => x.t.toLowerCase() === t.toLowerCase());
+function drawList() {
+  const left = LIST.filter(x => !x.d).length;
+  document.getElementById("gcount").textContent = LIST.length ? left + " to get" : "";
+  document.getElementById("glist").innerHTML = LIST.length ? LIST.map((x, i) => `<li class="${x.d ? "done" : ""}"><label><input type="checkbox" data-i="${i}" ${x.d ? "checked" : ""}><span>${esc(x.t)}</span></label><button type="button" class="del" data-del="${i}" aria-label="Remove ${esc(x.t)}">×</button></li>`).join("") : `<li class="gempty">Nothing yet. Tap a staple, build a plate or add a recipe.</li>`;
+  document.querySelectorAll("#staples .gchip").forEach(c => { const on = inList(c.dataset.t); c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
+  document.querySelectorAll("[data-add]").forEach(b => { const on = RECIPES[+b.dataset.add].ing.every(inList); b.classList.toggle("added", on); b.textContent = on ? "On your list" : "Add to grocery list"; });
+  store.set("spc-fuel-list", LIST);
+}
+const addItems = a => { let n = 0; a.forEach(t => { t = String(t).trim().slice(0, 80); if (t && !inList(t)) { LIST.push({ t, d: false }); n++; } }); drawList(); return n; };
+const STAPLES = [
+  ["Protein", ["Chicken breast", "93% lean ground beef", "Ground turkey", "Shrimp", "Eggs", "Plain Greek yogurt", "String cheese", "Beef jerky"]],
+  ["Carbs", ["Rice", "Sweet potatoes", "Potatoes", "Oats", "Black beans"]],
+  ["Fruit and vegetables", ["Frozen broccoli", "Bell peppers", "Onions", "Spinach", "Apples", "Grapes", "Berries", "Bananas"]],
+  ["Drinks and extras", ["Sparkling water", "Prebiotic soda", "Salsa", "Low-sodium soy sauce", "Avocado oil"]]
+];
+document.getElementById("staples").innerHTML = STAPLES.map(([k, a]) => `<div class="prow"><span class="k">${k}</span><div class="gchips">${a.map(t => `<button type="button" class="gchip" data-t="${t}" aria-pressed="false">${t}</button>`).join("")}</div></div>`).join("");
+document.getElementById("staples").addEventListener("click", e => { const c = e.target.closest(".gchip"); if (!c) return; const t = c.dataset.t; if (inList(t)) LIST = LIST.filter(x => x.t.toLowerCase() !== t.toLowerCase()); else LIST.push({ t, d: false }); drawList(); });
+document.getElementById("glist").addEventListener("change", e => { const i = e.target.dataset.i; if (i != null) { LIST[+i].d = e.target.checked; drawList(); } });
+document.getElementById("glist").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (b) { LIST.splice(+b.dataset.del, 1); drawList(); } });
+document.getElementById("gadd").addEventListener("submit", e => { e.preventDefault(); const inp = document.getElementById("gnew"); if (inp.value.trim()) { addItems([inp.value]); inp.value = ""; } });
+document.getElementById("gcopy").addEventListener("click", () => { if (!LIST.length) { gtoast("Your list is empty."); return; } const text = LIST.filter(x => !x.d).map(x => "• " + x.t).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => gtoast("List copied."), () => gtoast("Could not copy on this phone.")); });
+document.getElementById("gclear").addEventListener("click", () => { const had = LIST.some(x => x.d); LIST = had ? LIST.filter(x => !x.d) : []; drawList(); gtoast(had ? "Checked items cleared." : "List cleared."); });
+
+/* Build a plate: one protein, one carb, one vegetable. Numbers are estimates per serving. */
+const PLATE = [
+  ["Protein", [["Chicken breast", "6 oz", 280, 52], ["93% lean ground beef", "6 oz", 320, 44], ["Ground turkey", "6 oz", 320, 44], ["Sirloin steak", "6 oz", 340, 50], ["Salmon", "6 oz", 350, 37], ["Shrimp", "6 oz", 170, 40], ["Eggs", "4", 290, 25]]],
+  ["Carb", [["Rice", "1 cup cooked", 205, 4], ["Sweet potatoes", "1 medium", 115, 2], ["Potatoes", "1 medium", 160, 4], ["Pasta", "1 cup cooked", 220, 8], ["Black beans", "1/2 cup", 115, 8]]],
+  ["Vegetable", [["Frozen broccoli", "1 cup", 55, 4], ["Green beans", "1 cup", 45, 2], ["Bell peppers", "1 cup, with onions", 50, 1], ["Spinach", "2 cups", 15, 2], ["Frozen stir-fry vegetables", "1 cup", 60, 3]]]
+];
+let plate = store.get("spc-fuel-plate", [0, 0, 0]); if (!Array.isArray(plate) || plate.length !== 3 || plate.some((v, g) => !PLATE[g][1][v])) plate = [0, 0, 0];
+function drawPlate() {
+  const sel = plate.map((v, g) => PLATE[g][1][v]), cal = sel.reduce((a, x) => a + x[2], 0), pro = sel.reduce((a, x) => a + x[3], 0);
+  document.getElementById("plate").innerHTML = PLATE.map(([k, a], g) => `<div class="prow"><span class="k">${k} · ${a[plate[g]][1]}</span><div class="gchips">${a.map((x, i) => `<button type="button" class="gchip${i === plate[g] ? " on" : ""}" data-g="${g}" data-v="${i}" aria-pressed="${i === plate[g]}">${x[0]}</button>`).join("")}</div></div>`).join("") +
+    `<div class="ptotal"><div><b>~${Math.round(cal / 10) * 10}</b><span>Calories</span></div><div><b>~${pro}g</b><span>Protein</span></div></div><div><button type="button" class="gbtn dark" id="padd">Add these three to my list</button></div>`;
+  store.set("spc-fuel-plate", plate);
+}
+document.getElementById("plate").addEventListener("click", e => {
+  const c = e.target.closest(".gchip"); if (c) { plate[+c.dataset.g] = +c.dataset.v; drawPlate(); return; }
+  if (e.target.closest("#padd")) { const n = addItems(plate.map((v, g) => PLATE[g][1][v][0])); gtoast(n ? "Added to your list." : "Already on your list."); }
+});
+drawPlate();
+
+/* Recipes: closed until tapped. */
 const STAT = ["Minutes", "Servings", "Calories", "Protein"];
-document.getElementById("recipes").innerHTML = RECIPES.map(r => `
+document.getElementById("recipes").innerHTML = RECIPES.map((r, i) => `
   <article class="recipe">
     ${r.img ? `<img class="card-photo" src="${r.img}" alt="${r.name}" loading="lazy">` : ""}<div class="recipe-top"><div class="tags">${r.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div><h3>${r.name}</h3></div>
-    <div class="stats">${r.stats.map((v, i) => `<div><b>${v}</b><span>${STAT[i]}</span></div>`).join("")}</div>
-    <div class="recipe-body">
+    <div class="stats">${r.stats.map((v, j) => `<div><b>${v}</b><span>${STAT[j]}</span></div>`).join("")}</div>
+    <div class="recipe-acts"><button type="button" class="rbtn dark" data-open aria-expanded="false">See recipe</button><button type="button" class="rbtn" data-add="${i}">Add to grocery list</button></div>
+    <div class="recipe-body" hidden>
       <div><h4>Ingredients</h4><ul>${li(r.ing)}</ul></div>
       <div><h4>Method</h4><ol>${li(r.steps)}</ol></div>
     </div>
   </article>`).join("");
+document.getElementById("recipes").addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"), a = e.target.closest("[data-add]");
+  if (o) { const body = o.closest(".recipe").querySelector(".recipe-body"); body.hidden = !body.hidden; o.setAttribute("aria-expanded", !body.hidden); o.textContent = body.hidden ? "See recipe" : "Hide recipe"; }
+  if (a) { const n = addItems(RECIPES[+a.dataset.add].ing); gtoast(n ? n + " ingredients added to your list." : "Already on your list."); }
+});
+drawList();
 </script>
 <script>
 document.querySelectorAll(".habit.flip, .flipt").forEach(c => {

@@ -6,6 +6,13 @@
 <title>Client portal | Simmons Performance Coaching</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.png">
+<link rel="manifest" href="/portal/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/portal/icon-180.png">
+<meta name="theme-color" content="#F8F7F4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPC Portal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -291,6 +298,28 @@ details.pricing summary{cursor:pointer;display:flex;flex-direction:column;gap:2p
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .pgrid input{width:100%}
 button.priced{border:0;width:100%;text-align:left;margin-bottom:0}.priced b{display:block}
+/* habits, weight, lesson notes */
+.habs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 12px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,transform .1s}
+.hab:active{transform:scale(.97)}
+.hab .hc{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:var(--gold-deep);margin-bottom:4px}
+.hab .hc .i{width:26px;height:26px}
+.hab b{font-size:15px;line-height:1.15;text-align:center}.hab small{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hab.on{background:var(--ink);border-color:var(--ink);color:#fff}.hab.on .hc{background:var(--gold);color:#141414}.hab.on small{color:#CFCBC2}
+.hweek{display:flex;gap:8px}.hd{display:flex;flex-direction:column;align-items:center;gap:3px}
+.hd i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:transparent}
+.hd.n1 i{background:var(--gold-soft);border-color:var(--gold)}.hd.n2 i{background:linear-gradient(90deg,var(--gold) 50%,var(--gold-soft) 50%);border-color:var(--gold)}.hd.n3 i{background:var(--gold);border-color:var(--gold)}
+.hd small{font-size:10px;font-weight:800;color:var(--muted)}.hd.today small{color:var(--ink)}
+.wnum{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:46px;line-height:1}.wnum small{font-family:"Manrope",system-ui,sans-serif;font-size:14px;font-weight:600;color:var(--muted)}
+.spark{display:block;width:100%;height:auto;max-height:90px}
+.lesson .lab{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:2px}
+.lesson .hw{background:var(--gold-soft);border-radius:14px;padding:12px 14px}
+.pre{white-space:pre-line}
+.sheet .lesson{padding:14px;box-shadow:none}
+.htab{width:100%;border-collapse:collapse;font-size:14px}.htab th{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 6px;text-align:center}
+.htab td{padding:6px;border-top:1px solid var(--line);text-align:center}.htab td:first-child{text-align:left;font-weight:700}
+.htab .yes{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#141414}.htab .yes .i{width:14px;height:14px}.htab .no{color:var(--line);font-weight:900}
+.note.tip{align-items:center}.note.tip span{flex:1}
 /* live portal */
 body.busy{cursor:progress}body.busy .sheet .btn,body.busy .slot,body.busy .arow,body.busy .round,.btn.wait{opacity:.55;pointer-events:none}
 body.guide{padding-bottom:0}body.guide #page{max-width:none;padding:0}body.guide main{padding:0}body.guide footer{display:none}
