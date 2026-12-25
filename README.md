@@ -149,6 +149,8 @@ The client portal is a separate small app in `public/portal/`, linked from the f
 
 - The database decides every booking. One lesson at a time is enforced by a constraint on the bookings table, and the booking functions check lesson hours, the evening lock (a lesson at one gym from 5 PM closes the other gym that evening), the 12-hour window and weekly holds.
 - New clients: add them under Clients, then text them the sign-up code shown on their card. They create their own password at `/portal/` with "Create your login".
+- Clients also get three daily habit check-offs (water, steps, sleep), a weight log with a trend line, and a training log: after each lesson the coach writes what was covered and the homework (Schedule shows the lessons still missing a note; Clients has a Progress view per client). These live in the `habits` and `weights` tables and three columns on `bookings`, added by the Supabase migration `portal_v2_habits_weights_lesson_notes`.
+- `public/portal/manifest.webmanifest` and the `icon-*.png` files let clients add the portal to their phone's home screen.
 - `public/portal/fuel/` is the Simmons fuel guide, shown in the Nutrition tab. Its own top bar is removed so the portal header is the only one.
 - `public/portal/supabase.js` is the Supabase browser library (v2.121.0), kept in the repo so the page loads nothing from other sites.
 - `scripts/build.mjs` ships `public/portal/` unchanged and leaves it out of the marketing-page checks.
