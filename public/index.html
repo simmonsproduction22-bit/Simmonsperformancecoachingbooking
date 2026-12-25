@@ -460,14 +460,7 @@ picture { display: contents; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 22px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); font-weight: 700; }
 .foot-links a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .foot-links a:hover { text-decoration: underline; }
-.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 32px; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
-.foot-cols h2 { font: 800 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 4px; }
-.foot-cols ul { list-style: none; margin: 0; padding: 0; }
-.foot-cols a { color: var(--text); text-decoration: none; font-weight: 700; display: flex; align-items: center; min-height: 44px; }
-.foot-cols a:hover { text-decoration: underline; }
 /* Phones: two short columns instead of one long list. */
-@media (max-width: 760px) { .foot-cols { grid-template-columns: 1fr 1fr; gap: 18px 16px; } .foot-cols a { font-size: 14px; line-height: 1.25; } .foot-cols > div:last-child { grid-column: 1 / -1; } .foot-cols > div:last-child ul { columns: 2; column-gap: 16px; } .foot-cols li { break-inside: avoid; } }
-@media (max-width: 340px) { .foot-cols { grid-template-columns: 1fr; } .foot-cols > div:last-child ul { columns: 1; } }
 .skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 10px; font-weight: 800; text-decoration: none; }
 .skip:focus { top: 12px; }
 /* FAQ */
@@ -551,7 +544,6 @@ picture { display: contents; }
   header.top .head-cta { min-height: 44px; padding: 8px 16px; font-size: 14px; }
   .faq summary { min-height: 56px; padding: 14px 16px; font-size: 16px; }
   .faq details p { padding: 0 16px 16px; }
-  .foot-links { flex-direction: column; }
   .brand { font-size: 16px; gap: 9px; }
   .brand .logo-mark { width: 38px; height: 38px; }
   .brand-name { white-space: normal; line-height: 1.02; max-width: 11em; }
@@ -695,7 +687,7 @@ const SITE_CONTENT = {
     ],
     phoneBand: { photo: "/train-athletes.jpg", position: "38% 45%", alt: "A partner striking drill with a coach watching" },
     // The offer strip under the accolades bar. Remove this block to take it off the home page.
-    promo: { tag: "New Year offer · Limited spots", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back.", cta: "See how it works", strip: ["New Year 8-Week Challenge", "Hit your goal, get $1,000 back.", "Limited spots"], href: "/8-week-weight-loss-transformation/" },
+    promo: { tag: "New Year offer · 2 spots remaining", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back.", cta: "See how it works", strip: ["New Year 8-Week Challenge", "Hit your goal, get $1,000 back.", "2 spots remaining"], href: "/8-week-weight-loss-transformation/" },
     googleRating: "5.0",
     googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
@@ -754,33 +746,14 @@ const SITE_CONTENT = {
     ],
     // Local pages linked from the footer (built by scripts/build.mjs from scripts/site-data.mjs).
     // Footer links, in three groups. The build fails if a page it makes is missing from this list.
-    pageGroups: [
-      ["Locations", [
-        ["/downtown-dallas-mma-boxing/", "Downtown Dallas MMA & Boxing"],
-        ["/richardson-private-mma-training/", "Richardson Private MMA Training"],
-        ["/in-office-corporate-wellness-dallas/", "In-Office & Corporate Wellness"],
-        ["/uptown-dallas-private-training/", "Private Training Near Uptown"],
-        ["/deep-ellum-private-mma-boxing/", "Deep Ellum Private MMA & Boxing"],
-        ["/design-district-private-training/", "Design District Strength Coach"],
-        ["/victory-park-private-training/", "Victory Park Private Training"],
-      ]],
-      ["Training", [
-        ["/private-boxing-lessons-dallas/", "Private Boxing Lessons"],
-        ["/private-muay-thai-kickboxing-dallas/", "Private Muay Thai & Kickboxing"],
-        ["/private-jiu-jitsu-lessons-dallas/", "Private Jiu-Jitsu Lessons"],
-        ["/private-wrestling-lessons-dallas/", "Private Wrestling Lessons"],
-        ["/strength-conditioning-coach-dallas/", "Strength & Conditioning Coach"],
-        ["/beginner-mma-fitness-dallas/", "Beginner MMA, Boxing & Fitness"],
-        ["/8-week-weight-loss-transformation/", "8-Week Weight Loss Transformation"],
-      ]],
-      ["Guides", [
-        ["/guides/first-private-lesson/", "Your First Private Lesson"],
-        ["/guides/boxing-vs-muay-thai/", "Boxing vs Muay Thai"],
-        ["/guides/do-you-have-to-spar/", "Do You Have to Spar?"],
-        ["/guides/private-lessons-vs-group-classes/", "Private Lessons vs Group Classes"],
-        ["/guides/how-often-should-beginners-train/", "How Often Should You Train?"],
-        ["/guides/", "All guides"],
-      ]],
+    // The short row of links in the footer. Every other page is reached from these pages and from the cards on them.
+    footLinks: [
+      ["/private-boxing-lessons-dallas/", "Boxing"],
+      ["/private-muay-thai-kickboxing-dallas/", "Muay Thai"],
+      ["/private-jiu-jitsu-lessons-dallas/", "Jiu-Jitsu"],
+      ["/strength-conditioning-coach-dallas/", "Strength & Conditioning"],
+      ["/8-week-weight-loss-transformation/", "8-Week Challenge"],
+      ["/guides/", "Guides"],
     ],
     // Shown on the page and copied into the search info (FAQPage) at build time, so the two always match.
     faq: [
@@ -1464,7 +1437,7 @@ async function coachPage(slug, sub = "") {
         </div></section>` : ""}
       </main>
       <footer><div class="wrap">
-        ${S?.pageGroups ? `<nav class="foot-cols" aria-label="All pages">${S.pageGroups.map(([group, links]) => `<div><h2>${esc(group)}</h2><ul>${links.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join("")}${group === "Guides" && S.googleReviewsUrl ? `<li><a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a></li>` : ""}</ul></div>`).join("")}</nav>` : ""}
+        ${S?.footLinks ? `<nav class="foot-links" aria-label="More pages">${S.footLinks.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}${S.googleReviewsUrl ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>` : ""}</nav>` : ""}
         <div class="row spread">
         <span class="brand" style="font-size:16px">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></span>
         <span class="foot-contact">

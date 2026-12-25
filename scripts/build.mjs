@@ -223,7 +223,9 @@ const homeFaq = (starts) => starts.map((start) => {
 });
 const rich = (t) => /<a href="\//.test(t) ? t : esc(t); // list text may carry a link to another page
 const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('${small("/logo-mask.webp", 96)}')"><img src="${small("/logo.webp", 96)}" srcset="${small("/logo.webp", 64)} 1x, ${small("/logo.webp", 96)} 2x, ${small("/logo.webp", 144)} 3x" width="96" height="96" alt=""></span>`;
-const footLinks = `<nav class="foot-cols" aria-label="All pages">${GROUPS.map(([group, pages]) => `<div><h2>${esc(group)}</h2><ul>${group === "Locations" ? `<li><a href="/">Home</a></li>` : ""}${pages.map((p) => `<li><a href="/${p.slug}/">${esc(p.navLabel)}</a></li>`).join("")}${group === "Guides" ? `<li><a href="/guides/">All guides</a></li><li><a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a></li>` : ""}</ul></div>`).join("")}</nav>`;
+const FOOT = ["private-boxing-lessons-dallas", "private-muay-thai-kickboxing-dallas", "private-jiu-jitsu-lessons-dallas", "strength-conditioning-coach-dallas"];
+const FOOT_LABEL = { "private-boxing-lessons-dallas": "Boxing", "private-muay-thai-kickboxing-dallas": "Muay Thai", "private-jiu-jitsu-lessons-dallas": "Jiu-Jitsu", "strength-conditioning-coach-dallas": "Strength & Conditioning" };
+const footLinks = `<nav class="foot-links" aria-label="More pages"><a href="/">Home</a>${FOOT.map((slug) => `<a href="/${slug}/">${esc(FOOT_LABEL[slug])}</a>`).join("")}<a href="/${OFFER_PAGES[0].slug}/">8-Week Challenge</a><a href="/guides/">Guides</a><a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a></nav>`;
 
 const PAGE_CSS = await minify(`
 .lp-sec { max-width: 860px; }
@@ -324,7 +326,7 @@ ${heroSrc ? preloadHero(heroSrc) + "\n" : ""}<link rel="preload" as="font" type=
 </head>
 <body class="has-bar">
 <a class="skip" href="#main">Skip to content</a>
-${url.includes(OFFER_PAGES[0].slug) ? "" : `<a class="offer-strip" href="/${OFFER_PAGES[0].slug}/"><b>New Year 8-Week Challenge</b><span class="long">Hit your goal, get ${usd(WEIGHT_OFFER.cashBack)} back.</span><span class="go">Limited spots<span aria-hidden="true">&nbsp;→</span></span></a>`}
+${url.includes(OFFER_PAGES[0].slug) ? "" : `<a class="offer-strip" href="/${OFFER_PAGES[0].slug}/"><b>New Year 8-Week Challenge</b><span class="long">Hit your goal, get ${usd(WEIGHT_OFFER.cashBack)} back.</span><span class="go">${WEIGHT_OFFER.spotsLeft} spots remaining<span aria-hidden="true">&nbsp;→</span></span></a>`}
 <header class="top"><div class="wrap">
   <div class="head-left"><a class="brand" href="/">${logo}<span class="brand-name">${esc(BUSINESS.name)}</span></a></div>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
@@ -602,7 +604,9 @@ for (const p of PAGES) {
   const file = `${p.slug}/index.html`, text = built[file];
   need(file, text, "<h1", esc(p.h1[1]), '"FAQPage"', p.cta ? `data-ask="${esc(p.cta.ask)}"` : 'href="/#book"', BUSINESS.phone, '"BreadcrumbList"');
   need("sitemap.xml", built["sitemap.xml"], `${SITE}/${p.slug}/`);
-  need("index.html (footer link)", home, `href="/${p.slug}/"`);
+  // The footer only lists a few pages, so make sure each page is still linked from at least two other pages.
+  const from = Object.entries(built).filter(([f, t]) => f.endsWith("index.html") && f !== `${p.slug}/index.html` && t.includes(`href="/${p.slug}/"`)).length;
+  if (from < 2) problems.push(`${p.slug}: only ${from} other page(s) link to it. Add it to a "More ways to train" card or a section link.`);
   need("llms.txt", built["llms.txt"], `${SITE}/${p.slug}/`);
   if (p.navLabel.length > 34) problems.push(`${file}: link label is longer than 34 characters`);
   if (p.description.length < 110 || p.description.length > 165) problems.push(`${file}: description is ${p.description.length} characters (aim for 140 to 160)`);

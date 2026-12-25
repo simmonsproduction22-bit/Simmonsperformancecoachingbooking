@@ -11,6 +11,7 @@ export const WEIGHT_OFFER = {
   weeks: 8, percentPerWeek: 1, sessions: 24, minSessions: 22,
   price: 3000, cashBack: 1000, cashBackDays: 5, credit: 1200, creditToward: "12-pack",
   noticeHours: 12, habitLogging: 80, checkIns: 8, weighWindowHours: 2, trendLimit: 2.5, bmiFloor: 18.5,
+  spotsLeft: 2, // shown in the strip at the top of every page and on the offer page; change it here and in the promo line of public/index.html
   slider: { min: 140, max: 340, start: 210 },
 };
 const O = WEIGHT_OFFER, usd = (n) => "$" + n.toLocaleString("en-US");
@@ -22,7 +23,7 @@ export const OFFER_PAGES = [
     navLabel: "8-Week Weight Loss Transformation",
     title: "8-Week Weight Loss Transformation in Dallas | Simmons Performance Coaching",
     description: `8 weeks, ${O.sessions} private sessions, a roadmap and ${O.checkIns} weekly check-ins with Connor Simmons in Dallas. Hit your goal and get ${usd(O.cashBack)} cash back.`,
-    eyebrow: "New Year offer · Limited spots",
+    eyebrow: `New Year offer · ${O.spotsLeft} spots remaining`,
     h1: ["New Year 8-Week Weight Loss", "Transformation"],
     lede: `The goal is ${O.percentPerWeek}% of your starting body weight each week for ${O.weeks} weeks. You get ${O.sessions} private sessions, a roadmap, and ${O.checkIns} weekly check-ins. Hit the goal and get ${usd(O.cashBack)} back.`,
     photo: PHOTO.mitts2,
