@@ -62,7 +62,7 @@ export const HOME_SNAPSHOT = {
     cancelWindowHours: 12,
     minNoticeHours: 12,
     maxDaysAhead: 45,
-    payment: { zelle: "4693076899", cashapp: "$ConnorSPC", note: "", card: false },
+    payment: { zelle: "4693076899", cashapp: "$ConnorSPC", venmo: "ConnorSPC", note: "", card: false },
     contactEmail: BUSINESS.email,
     contactPhone: BUSINESS.phone,
     credentials: "3-1 MMA record · 200+ grappling matches · Pro Muay Thai in Thailand · Coach at Fortis MMA (Dallas)",

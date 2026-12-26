@@ -21,6 +21,7 @@ export const FIRST_COACH_SETUP = {
   contact_phone: "(469) 307-6899",
   zelle_handle: "4693076899",
   cashapp_tag: "$ConnorSPC",
+  venmo_handle: "ConnorSPC",
   timezone: "America/Chicago",
   cancel_window_hours: 12,
   min_notice_hours: 12,
