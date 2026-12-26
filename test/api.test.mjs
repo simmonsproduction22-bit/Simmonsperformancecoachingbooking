@@ -22,7 +22,7 @@ const ok = (r, status = 200) => { assert.equal(r.status, status, JSON.stringify(
 // The first coach account gets the site's own setup (src/defaults.ts). Generic tests start from a blank coach.
 async function blankCoach() {
   await q(`DELETE FROM packages`); await q(`DELETE FROM availability`);
-  await q(`UPDATE coaches SET venues = '', zelle_handle = '', cashapp_tag = '', person_name = '', credentials = '', contact_email = '', contact_phone = '', cancel_window_hours = 24, min_notice_hours = 12`);
+  await q(`UPDATE coaches SET venues = '', zelle_handle = '', cashapp_tag = '', venmo_handle = '', person_name = '', credentials = '', contact_email = '', contact_phone = '', cancel_window_hours = 24, min_notice_hours = 12`);
 }
 
 test("time zone conversion handles DST", () => {
@@ -227,7 +227,7 @@ test("pay by Zelle or Cash App without an account, coach approves", async () => 
   ok(await call("PUT", "/api/coach/availability", { windows: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ weekday: d, startMin: 0, endMin: 1440 })) }, coach));
   ok(await call("POST", "/api/coach/starter-packages", {}, coach), 201);
   const pub = ok(await call("GET", "/api/c/sam"));
-  assert.deepEqual(pub.coach.payment, { zelle: "pay@sam.example", cashapp: "$SamCoaching", note: "", card: true });
+  assert.deepEqual(pub.coach.payment, { zelle: "pay@sam.example", cashapp: "$SamCoaching", venmo: "", note: "", card: true });
   const eight = pub.packages.find((p) => p.lessonCount === 8);
   const group = pub.packages.find((p) => p.kind === "group");
   const proof = "data:image/jpeg;base64," + Buffer.alloc(2000, 7).toString("base64");
@@ -292,6 +292,10 @@ test("pay by Zelle or Cash App without an account, coach approves", async () => 
 
   // A bad $cashtag is refused.
   assert.equal((await call("PUT", "/api/coach/profile", { cashappTag: "$not valid!" }, coach)).status, 400);
+  // Venmo works the same way: a username in Settings, then it shows at checkout and a payment can be submitted with it.
+  assert.equal((await call("PUT", "/api/coach/profile", { venmoHandle: "no" }, coach)).status, 400);
+  ok(await call("PUT", "/api/coach/profile", { venmoHandle: "@SamCoaching" }, coach));
+  assert.equal(ok(await call("GET", "/api/c/sam")).coach.payment.venmo, "SamCoaching");
 });
 
 test("first coach gets the site setup; lesson locations; spam limits", async () => {
@@ -303,6 +307,7 @@ test("first coach gets the site setup; lesson locations; spam limits", async () 
   assert.equal(pub.coach.location, "Dallas, TX");
   assert.equal(pub.coach.payment.zelle, "4693076899");
   assert.equal(pub.coach.payment.cashapp, "$ConnorSPC");
+  assert.equal(pub.coach.payment.venmo, "ConnorSPC");
   assert.equal(pub.coach.contactEmail, "Connor@SimmonsPerformanceCoaching.com");
   assert.equal(pub.coach.contactPhone, "(469) 307-6899");
   assert.doesNotMatch(pub.coach.bio + pub.coach.credentials, /amateur/i);

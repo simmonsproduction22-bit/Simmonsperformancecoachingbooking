@@ -147,7 +147,7 @@ const business = {
   areaServed: areaServed(BUSINESS.areas),
   openingHoursSpecification: BUSINESS.hours.spec.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
   founder: { "@id": ID.coach }, employee: { "@id": ID.coach },
-  paymentAccepted: "Zelle, Cash App",
+  paymentAccepted: "Zelle, Cash App, Venmo",
   hasOfferCatalog: { "@type": "OfferCatalog", name: "Private coaching, group training and on-site training", itemListElement: SERVICES.map(offer) },
 };
 const person = {

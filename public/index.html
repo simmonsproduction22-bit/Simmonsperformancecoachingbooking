@@ -1094,7 +1094,7 @@ async function coachPage(slug, sub = "") {
   // Remember an offer link across sign-up and the Stripe round trip; forget it once it's gone.
   store.set("offer:" + slug, pub.offer ? offerToken : null);
   const allPkgs = [...pub.packages, ...(pub.offer ? [pub.offer] : [])];
-  const payMethods = [coach.payment.card && ["card", "Card", ""], coach.payment.zelle && ["zelle", "Zelle", coach.payment.zelle], coach.payment.cashapp && ["cashapp", "Cash App", coach.payment.cashapp]].filter(Boolean);
+  const payMethods = [coach.payment.card && ["card", "Card", ""], coach.payment.zelle && ["zelle", "Zelle", coach.payment.zelle], coach.payment.cashapp && ["cashapp", "Cash App", coach.payment.cashapp], coach.payment.venmo && ["venmo", "Venmo", "@" + coach.payment.venmo]].filter(Boolean);
   const canPay = payMethods.length > 0;
   const groupLabel = (n) => `Group of ${n}`;
   const S = SITE_CONTENT[slug] || null;
@@ -1260,7 +1260,7 @@ async function coachPage(slug, sub = "") {
                     <span class="muted small">· ${esc(c.packageName)}${c.expiresAt ? ` · use by ${fmtDate(c.expiresAt, tz)}` : ""}</span></p>`).join("")
                   : `<p class="muted" style="margin:0">No lessons left to book.</p>`}
                 ${me.purchases.filter((p) => p.status === "pending").map((p) => `<p class="small" style="margin:8px 0 0"><span class="pill warn">Waiting for approval</span>
-                  ${esc(p.packageName)}${p.kind === "group" ? ` (${p.partySize} people)` : ""} · ${money(p.amountCents)} by ${p.method === "cashapp" ? "Cash App" : "Zelle"}</p>`).join("")}
+                  ${esc(p.packageName)}${p.kind === "group" ? ` (${p.partySize} people)` : ""} · ${money(p.amountCents)} by ${({ cashapp: "Cash App", venmo: "Venmo" })[p.method] || "Zelle"}</p>`).join("")}
                 ${me.purchases.filter((p) => p.status === "rejected").slice(0, 2).map((p) => `<p class="small" style="margin:8px 0 0"><span class="pill danger">Not confirmed</span>
                   ${esc(p.packageName)} · ${money(p.amountCents)}${p.reviewNote ? ` · ${esc(p.reviewNote)}` : ""}. Contact ${esc(coach.name)}.</p>`).join("")}
                 ${!me.client.hasPassword ? `<p class="small muted" style="margin:10px 0 0">Signed in on this device only. <a href="#" data-act="set-password">Set a password</a> to sign in anywhere.</p>` : ""}
@@ -1525,6 +1525,7 @@ async function coachPage(slug, sub = "") {
         <div class="row" style="gap:8px;margin-top:6px"><span class="pay-handle">${esc(shown)}</span><button type="button" class="sm" data-copy="${esc(copy)}" aria-label="Copy ${esc(copy)}">Copy</button></div>
         ${key === "zelle" && S?.zelleTag ? `<div class="row" style="gap:8px;margin-top:8px"><span class="muted small">or Zelle tag</span><span class="pay-handle">${esc(S.zelleTag)}</span><button type="button" class="sm" data-copy="${esc(S.zelleTag)}" aria-label="Copy ${esc(S.zelleTag)}">Copy</button></div>` : ""}
         ${key === "cashapp" ? `<a class="btn sm" style="margin-top:10px" href="https://cash.app/${encodeURIComponent(handle)}/${amt}" target="_blank" rel="noopener">Open Cash App</a>` : ""}
+        ${key === "venmo" ? `<a class="btn sm" style="margin-top:10px" href="https://venmo.com/${encodeURIComponent(handle.slice(1))}?txn=pay&amount=${amt}" target="_blank" rel="noopener">Open Venmo</a>` : ""}
         <div class="muted small" style="margin-top:10px">Put your name in the note.${coach.payment.note ? " " + esc(coach.payment.note) : ""}</div>
       </div>`;
     };
@@ -1580,7 +1581,7 @@ async function coachPage(slug, sub = "") {
         if (!proof) throw new Error("Add a screenshot of your payment.");
         const r = await api("POST", `/c/${slug}/manual-purchase`, { ...f, packageId: pkg.id, people, method, proof, offer: pkg.isOffer ? offerToken : undefined }, token);
         notify("payment-submitted", { name: me?.client.name || f.name, email: r.email, phone: me?.client.phone || f.phone, package: pkg.name + (pkg.kind === "group" ? ` (group of ${people})` : ""),
-          amount: money(r.amountCents), method: method === "cashapp" ? "Cash App" : "Zelle", review: `${location.origin}/admin?tab=money` });
+          amount: money(r.amountCents), method: ({ cashapp: "Cash App", venmo: "Venmo" })[method] || "Zelle", review: `${location.origin}/admin?tab=money` });
         if (r.token) { token = r.token; store.set(tokenKey, token); }
         await loadMe(); close(); draw();
         doneSheet(r);
@@ -1620,12 +1621,12 @@ async function coachPage(slug, sub = "") {
       <h2>Who we are</h2><p>This site is run by ${who}${coach.location ? `, ${esc(coach.location)}` : ""}. Questions about your information: ${contact}.</p>
       <h2>What we collect</h2>
       <ul><li><strong>Your details:</strong> name, email and (if you give it) phone number, when you buy lessons, book, or send a message.</li>
-        <li><strong>Payment screenshots:</strong> the image you upload to show your Zelle or Cash App payment, so we can confirm it.</li>
+        <li><strong>Payment screenshots:</strong> the image you upload to show your Zelle, Cash App or Venmo payment, so we can confirm it.</li>
         <li><strong>Bookings:</strong> lesson times, where you train, any notes you add, and an address if you book in-home training.</li>
         <li><strong>Messages:</strong> what you send through the contact or corporate quote forms.</li>
         <li><strong>Technical data:</strong> your IP address with payment submissions, used only to block spam.</li></ul>
       <h2>How we use it</h2><p>To confirm payments, schedule and run your lessons, and reply to you. We don't sell your information, share it with advertisers, or use it for ads.</p>
-      <h2>Payments</h2><p>You pay us directly by Zelle or Cash App and upload a screenshot of the payment. We never see your card or bank details: we only see the screenshot you upload and the payment in our own account.</p>
+      <h2>Payments</h2><p>You pay us directly by Zelle, Cash App or Venmo and upload a screenshot of the payment. We never see your card or bank details: we only see the screenshot you upload and the payment in our own account.</p>
       <h2>Where it's stored</h2><p>The site and its data are hosted by Netlify. Messages sent through the contact forms are delivered by email. Sign-in uses a token saved on your device. If Google Analytics is enabled, it records page visits and conversion events such as form submissions and call-button clicks. We don't use advertising cookies or sell your information.</p>
       <h2>Your choices</h2><p>You can ask to see, correct or delete your information at any time: ${contact}. We keep booking and payment records only as long as we need them for our business records.</p>
       <h2>Children</h2><p>Lessons for anyone under 18 are booked by a parent or guardian, who provides the contact details.</p>
@@ -1633,7 +1634,7 @@ async function coachPage(slug, sub = "") {
     const terms = `
       <h1>Terms</h1><p class="muted">Last updated ${updated}</p>
       <h2>Lessons and packages</h2><p>Lessons are sold one at a time or in packages. Packages don't expire. Group lessons are priced per person for groups of 3 or more; group packages and corporate training are arranged directly.</p>
-      <h2>Payment</h2><p>Pay by Zelle or Cash App and upload a screenshot of the payment. Your lessons unlock once the payment is confirmed. If a payment can't be confirmed, the purchase is declined and you'll see why.</p>
+      <h2>Payment</h2><p>Pay by Zelle, Cash App or Venmo and upload a screenshot of the payment. Your lessons unlock once the payment is confirmed. If a payment can't be confirmed, the purchase is declined and you'll see why.</p>
       <h2>Booking, rescheduling and canceling</h2><p>Book online at least ${coach.minNoticeHours} hour${coach.minNoticeHours === 1 ? "" : "s"} ahead. You can reschedule or cancel online up to ${coach.cancelWindowHours} hours before a lesson and it goes back on your balance. Inside ${coach.cancelWindowHours} hours, or if you don't show up, the lesson counts as used.</p>
       <h2>Refunds</h2><p>Lessons already taken aren't refundable. For unused lessons, ${contact} and we'll work it out with you.</p>
       ${venues.length ? `<h2>Where lessons happen</h2><p>${venues.map(esc).join(", ")}. At a gym, follow that gym's rules. In-home training is arranged by message; provide a safe, clear space and an accurate address.</p>` : ""}
@@ -1862,7 +1863,7 @@ async function coachApp() {
     const setupSteps = [
       [d.packages.length > 0, "Add a lesson package", "packages"],
       [d.availability.length > 0, "Set your weekly hours", "availability"],
-      [Boolean(d.coach.zelleHandle || d.coach.cashappTag), "Add your Zelle or Cash App", "settings"],
+      [Boolean(d.coach.zelleHandle || d.coach.cashappTag || d.coach.venmoHandle), "Add your Zelle, Cash App or Venmo", "settings"],
     ];
     const todo = setupSteps.filter((s) => !s[0]);
     app.innerHTML = `
@@ -2040,7 +2041,7 @@ async function coachApp() {
         <button class="sm" data-offline>Add package paid in person</button>
       </div>
       <h3>Packages</h3>
-      <div class="list" style="margin-bottom:14px">${ps.length ? ps.map((p) => `<div class="item"><div class="grow">${esc(p.packageName)}<div class="muted small">${p.lessonsUsed}/${p.lessonsTotal} used · ${money(p.amountCents)} ${({ offline: "paid in person", zelle: "by Zelle", cashapp: "by Cash App", card: "by card", stripe: "by card (Stripe)" })[p.method] || ""}${p.expiresAt ? " · use by " + fmtDate(p.expiresAt, tz()) : ""}</div></div>${p.status === "refunded" ? `<span class="pill">Refunded</span>` : ""}</div>`).join("") : `<div class="empty">None yet.</div>`}</div>
+      <div class="list" style="margin-bottom:14px">${ps.length ? ps.map((p) => `<div class="item"><div class="grow">${esc(p.packageName)}<div class="muted small">${p.lessonsUsed}/${p.lessonsTotal} used · ${money(p.amountCents)} ${({ offline: "paid in person", zelle: "by Zelle", cashapp: "by Cash App", venmo: "by Venmo", card: "by card", stripe: "by card (Stripe)" })[p.method] || ""}${p.expiresAt ? " · use by " + fmtDate(p.expiresAt, tz()) : ""}</div></div>${p.status === "refunded" ? `<span class="pill">Refunded</span>` : ""}</div>`).join("") : `<div class="empty">None yet.</div>`}</div>
       <h3>Lessons</h3>
       <div class="list" style="margin-bottom:14px">${ls.length ? ls.map((l) => `<div class="item"><div class="grow">${fmtWhen(l.startsAt, tz())}</div>${statusPill(l.status)}</div>`).join("") : `<div class="empty">None yet.</div>`}</div>
       <form data-notes><div class="field"><label for="cn">Private notes</label><textarea id="cn" name="notes">${esc(c.notes)}</textarea></div>
@@ -2107,7 +2108,7 @@ async function coachApp() {
       : `<div class="row spread"><div class="grow"><strong>Finish card payouts</strong><div class="muted small">Card payments wait here until Stripe has your bank details.</div></div><button class="primary" data-act="connect">Finish Stripe setup</button></div>`) : "";
     v.innerHTML = `
       <div class="section" id="reviews" style="margin-top:0"><h2>Payments to approve</h2>
-        <p class="muted small">Check each screenshot against your Zelle or Cash App activity, then approve to unlock the client's lessons.</p>
+        <p class="muted small">Check each screenshot against your Zelle, Cash App or Venmo activity, then approve to unlock the client's lessons.</p>
         <div class="list">${d.reviews.length ? d.reviews.map((p) => `<div class="item review">
           <button class="thumb" data-act="proof" data-id="${p.id}" aria-label="View screenshot from ${esc(p.clientName)}"><span class="muted small">View</span></button>
           <div>
@@ -2115,11 +2116,11 @@ async function coachApp() {
               <div class="muted small">${esc(p.packageName)}${p.kind === "group" ? ` (group of ${p.partySize})` : ""} · ${p.methodLabel} · ${esc(p.clientEmail)}${p.clientPhone ? " · " + esc(p.clientPhone) : ""}</div>
               <div class="muted small">Sent ${fmtWhen(p.submittedAt || p.createdAt, tz())}</div></div></div>
             <div class="row" style="margin-top:10px"><button class="sm primary" data-act="approve" data-id="${p.id}">Approve</button><button class="sm" data-act="reject" data-id="${p.id}">Reject</button><button class="sm ghost" data-act="proof" data-id="${p.id}">View screenshot</button></div>
-          </div></div>`).join("") : `<div class="empty">No payments waiting. New Zelle and Cash App payments show up here.</div>`}</div>
+          </div></div>`).join("") : `<div class="empty">No payments waiting. New Zelle, Cash App and Venmo payments show up here.</div>`}</div>
       </div>
       <div class="stats">
         <div class="card stat"><div class="l">Waiting for approval</div><div class="n">${money(waiting)}</div><div class="muted small">${d.reviews.length} payment${d.reviews.length === 1 ? "" : "s"}</div></div>
-        <div class="card stat"><div class="l">Received this month</div><div class="n">${money(direct.reduce((s, p) => s + p.amountCents, 0))}</div><div class="muted small">Zelle, Cash App and cash you approved or added</div></div>
+        <div class="card stat"><div class="l">Received this month</div><div class="n">${money(direct.reduce((s, p) => s + p.amountCents, 0))}</div><div class="muted small">Zelle, Cash App, Venmo and cash you approved or added</div></div>
         <div class="card stat"><div class="l">Earned this month</div><div class="n">${money(m.offlineMonthCents + m.sentMonthCents)}</div><div class="muted small">Value of lessons you delivered</div></div>
         ${m.heldCents ? `<div class="card stat"><div class="l">Held by card payments</div><div class="n">${money(m.heldCents)}</div><div class="muted small">Released as lessons are done</div></div>` : ""}
       </div>
@@ -2373,6 +2374,7 @@ async function coachApp() {
         <div class="fields">
           <div class="field"><label for="s-zelle">Zelle (email or phone)</label><input id="s-zelle" name="zelleHandle" value="${esc(c.zelleHandle || "")}" placeholder="you@email.com" maxlength="120"></div>
           <div class="field"><label for="s-cash">Cash App $cashtag</label><input id="s-cash" name="cashappTag" value="${esc(c.cashappTag || "")}" placeholder="$YourName" maxlength="40"></div>
+          <div class="field"><label for="s-venmo">Venmo username</label><input id="s-venmo" name="venmoHandle" value="${esc(c.venmoHandle || "")}" placeholder="YourName" maxlength="40"></div>
         </div>
         <div class="field"><label for="s-pnote">Extra payment instructions (optional)</label><input id="s-pnote" name="paymentNote" value="${esc(c.paymentNote || "")}" placeholder="Business account, look for the SPC logo" maxlength="400"></div>
       </div>

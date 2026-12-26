@@ -14,13 +14,13 @@ Live at **https://simmonsperformancecoaching.netlify.app** (Netlify project `sim
    - In Netlify, open **Forms** and enable form detection, then redeploy once so the forms are picked up.
    - Under **Forms → Form notifications → Add notification → Email**, send to `Connor@SimmonsPerformanceCoaching.com`. Add one for each form (or "Any form"):
      - `contact`: "Send a message" on the page
-     - `payment-submitted`: someone paid by Zelle or Cash App and is waiting for approval (includes a link to review it)
+     - `payment-submitted`: someone paid by Zelle, Cash App or Venmo and is waiting for approval (includes a link to review it)
      - `quote-request`: corporate training quote requests
      - `lesson-booked`: a client booked a lesson (time, place and any in-home address)
 4. **Domain:** add your domain under Domain management and redeploy, so link previews use it.
    - **Google Search Console:** the homepage includes the HTML meta verification tag, and `google2dc6f1fb4a4322b3.html` is published at the site root.
    - **Google Analytics 4 (optional):** add `GA_MEASUREMENT_ID` = `G-XXXXXXXX` in Netlify environment variables (Builds scope) and redeploy. Leave it unset to keep analytics off. Successful contact, quote, and booking submissions fire `generate_lead`; `tel:` link clicks fire `click_call`.
-5. **Card payments (Stripe) are turned off.** Clients pay by Zelle or Cash App and upload a screenshot, which you approve under Money. To bring card checkout back, add `CARD_CHECKOUT` = `on` in Netlify's environment variables and redeploy. Card payments made before the switch still show in the dashboard and can be refunded. With it on: card checkout shows on the page once Netlify has your Stripe key. Clients pay on Stripe's checkout, are sent back to the site, and their lessons unlock right away. No screenshot and nothing to approve. The payment shows in the dashboard under Money and Clients as "card (Stripe)", and you get the `payment-submitted` email marked "already paid". Stripe Tax adds sales tax on top of the listed price at checkout (the page says so). It only collects where you add a registration: in Stripe, go to **Settings → Tax**, add your business address and a Texas registration, and check the preset tax code. Until that's done, checkout charges the listed price with no tax.
+5. **Card payments (Stripe) are turned off.** Clients pay by Zelle, Cash App or Venmo and upload a screenshot, which you approve under Money. To bring card checkout back, add `CARD_CHECKOUT` = `on` in Netlify's environment variables and redeploy. Card payments made before the switch still show in the dashboard and can be refunded. With it on: card checkout shows on the page once Netlify has your Stripe key. Clients pay on Stripe's checkout, are sent back to the site, and their lessons unlock right away. No screenshot and nothing to approve. The payment shows in the dashboard under Money and Clients as "card (Stripe)", and you get the `payment-submitted` email marked "already paid". Stripe Tax adds sales tax on top of the listed price at checkout (the page says so). It only collects where you add a registration: in Stripe, go to **Settings → Tax**, add your business address and a Texas registration, and check the preset tax code. Until that's done, checkout charges the listed price with no tax.
    - In Stripe: **Developers → API keys → Create restricted key** with **Checkout Sessions: Write** and **Payment Intents: Write** (Write is needed for refunds from the dashboard). Leave everything else as None.
    - In Netlify: **Site configuration → Environment variables**, add `STRIPE_SECRET_KEY` = that key (`rk_live_...`), then redeploy. *(Done: the restricted key is set for production functions.)*
    - Recommended, so a payment still counts if the client closes the tab before coming back: in Stripe, go to **Developers → Webhooks → Add endpoint** `https://simmonsperformancecoaching.netlify.app/api/stripe/webhook` with events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `checkout.session.expired`. Then add its signing secret in Netlify as `STRIPE_WEBHOOK_SECRET` (`whsec_...`).
@@ -48,7 +48,7 @@ Live at **https://simmonsperformancecoaching.netlify.app** (Netlify project `sim
 - Each sender (by IP) can submit 5 payments a day; at most 60 can wait for review at once.
 - Screenshots are shrunk in the browser and capped at 2 MB on the server.
 
-## Paying by Zelle or Cash App (default)
+## Paying by Zelle, Cash App or Venmo (default)
 
 No account is needed to buy. On any package the client:
 1. Sees the amount and your Zelle email/phone or Cash App $cashtag (with a copy button and an "Open Cash App" link).

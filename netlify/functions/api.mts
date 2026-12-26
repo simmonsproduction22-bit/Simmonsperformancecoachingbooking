@@ -61,7 +61,7 @@ function publicCoach(c: any) {
     slug: c.slug, name: c.name, headline: c.headline, bio: c.bio, location: c.location, timezone: c.timezone,
     lessonMinutes: c.lesson_minutes, cancelWindowHours: c.cancel_window_hours,
     minNoticeHours: c.min_notice_hours, maxDaysAhead: c.max_days_ahead,
-    payment: { zelle: c.zelle_handle || "", cashapp: c.cashapp_tag || "", note: c.payment_note || "", card: cardCheckoutOn() },
+    payment: { zelle: c.zelle_handle || "", cashapp: c.cashapp_tag || "", venmo: c.venmo_handle || "", note: c.payment_note || "", card: cardCheckoutOn() },
     contactEmail: c.contact_email || "", contactPhone: c.contact_phone || "", credentials: c.credentials || "", venues: c.venues || "", personName: c.person_name || "",
   };
 }
@@ -111,7 +111,7 @@ function purchaseOut(p: any) {
 /** Card checkout is off: clients pay by Zelle or Cash App and upload a screenshot. Setting CARD_CHECKOUT=on (with a Stripe key) brings it back.
  *  Card payments made before the switch still finish, show in the dashboard and can be refunded. */
 const cardCheckoutOn = () => process.env.CARD_CHECKOUT === "on" && paymentsConfigured();
-const METHOD_LABEL: Record<string, string> = { zelle: "Zelle", cashapp: "Cash App", offline: "in person", card: "card", stripe: "card (Stripe)" };
+const METHOD_LABEL: Record<string, string> = { zelle: "Zelle", cashapp: "Cash App", venmo: "Venmo", offline: "in person", card: "card", stripe: "card (Stripe)" };
 
 /** Decodes a screenshot sent as a data: URL. Throws a UserError if it isn't a reasonable image. */
 function decodeProof(v: unknown): { mime: string; data: Buffer } {
@@ -251,11 +251,12 @@ async function clientRoutes(req: Request, slug: string, parts: string[]): Promis
     // No account needed: name + email (+ a screenshot for Zelle / Cash App). The account is created from the email if it's new.
     const d = await body(req);
     const card = a === "card-purchase";
-    const method = card ? "stripe" : d.method === "cashapp" ? "cashapp" : d.method === "zelle" ? "zelle" : "";
-    if (!method) return fail(400, "Pick Zelle or Cash App.");
-    if (card && !cardCheckoutOn()) return fail(503, "Card payments aren't available. Pay with Zelle or Cash App.");
+    const method = card ? "stripe" : d.method === "cashapp" ? "cashapp" : d.method === "venmo" ? "venmo" : d.method === "zelle" ? "zelle" : "";
+    if (!method) return fail(400, "Pick Zelle, Cash App or Venmo.");
+    if (card && !cardCheckoutOn()) return fail(503, "Card payments aren't available. Pay with Zelle, Cash App or Venmo.");
     if (method === "zelle" && !coach.zelle_handle) return fail(400, "Zelle isn't set up yet. Pick another way to pay.");
     if (method === "cashapp" && !coach.cashapp_tag) return fail(400, "Cash App isn't set up yet. Pick another way to pay.");
+    if (method === "venmo" && !coach.venmo_handle) return fail(400, "Venmo isn't set up yet. Pick another way to pay.");
     const [pkg] = await q(
       `SELECT * FROM packages WHERE id = $1 AND coach_id = $2 AND active AND (offer_token IS NULL OR offer_token = $3)`,
       [int(d.packageId), coach.id, str(d.offer, 100)]);
@@ -273,7 +274,7 @@ async function clientRoutes(req: Request, slug: string, parts: string[]): Promis
     }
     if (!card) {
       const [{ n: waitingNow }] = await q(
-        `SELECT COUNT(*)::int AS n FROM purchases WHERE coach_id = $1 AND status = 'pending' AND method IN ('zelle', 'cashapp')`, [coach.id]);
+        `SELECT COUNT(*)::int AS n FROM purchases WHERE coach_id = $1 AND status = 'pending' AND method IN ('zelle', 'cashapp', 'venmo')`, [coach.id]);
       if (waitingNow >= 60) return fail(429, "Payments are backed up right now. Contact your coach directly.");
     }
 
@@ -299,7 +300,7 @@ async function clientRoutes(req: Request, slug: string, parts: string[]): Promis
     if (pkg.first_time_only) {
       const [{ n: before }] = await q(
         `SELECT COUNT(*)::int AS n FROM purchases WHERE client_id = $1 AND (status IN ('paid', 'refunded')
-           OR (status = 'pending' AND package_id = $2 AND method IN ('zelle', 'cashapp')))`, [client.id, pkg.id]);
+           OR (status = 'pending' AND package_id = $2 AND method IN ('zelle', 'cashapp', 'venmo')))`, [client.id, pkg.id]);
       if (before) return fail(400, `The ${pkg.name} is for new clients only. Pick another package.`);
     }
     const [{ n }] = await q(
@@ -440,7 +441,7 @@ async function clientRoutes(req: Request, slug: string, parts: string[]): Promis
     const purchases = await q(
       `SELECT p.*, (SELECT COUNT(*)::int FROM lessons l WHERE l.purchase_id = p.id AND l.status <> 'canceled') AS lessons_used
        FROM purchases p WHERE client_id = $1
-         AND (status IN ('paid', 'refunded') OR (method IN ('zelle', 'cashapp') AND status IN ('pending', 'rejected')))
+         AND (status IN ('paid', 'refunded') OR (method IN ('zelle', 'cashapp', 'venmo') AND status IN ('pending', 'rejected')))
        ORDER BY created_at DESC`, [client.id]);
     return json({
       client: { name: client.name, email: client.email, phone: client.phone, hasPassword: Boolean(client.password_hash) },
@@ -460,7 +461,7 @@ async function clientRoutes(req: Request, slug: string, parts: string[]): Promis
       `SELECT * FROM packages WHERE id = $1 AND coach_id = $2 AND active AND (offer_token IS NULL OR offer_token = $3)`,
       [int(d.packageId), coach.id, str(d.offer, 100)]);
     if (!pkg) return fail(404, "That package isn't available.");
-    if (!cardCheckoutOn()) return fail(503, "Card payments aren't available. Pay with Zelle or Cash App.");
+    if (!cardCheckoutOn()) return fail(503, "Card payments aren't available. Pay with Zelle, Cash App or Venmo.");
     const people = partySize(pkg, d.people);
     const total = packageTotal(pkg, people);
     const [p] = await q(
@@ -574,7 +575,7 @@ async function coachDashboard(coach: any) {
   const reviews = await q(
     `SELECT p.*, c.name AS client_name, c.email AS client_email, c.phone AS client_phone FROM purchases p
      JOIN clients c ON c.id = p.client_id
-     WHERE p.coach_id = $1 AND p.method IN ('zelle', 'cashapp') AND p.status = 'pending'
+     WHERE p.coach_id = $1 AND p.method IN ('zelle', 'cashapp', 'venmo') AND p.status = 'pending'
      ORDER BY p.submitted_at`, [id]);
   const inquiries = await q(
     `SELECT * FROM inquiries WHERE coach_id = $1 AND (status <> 'closed' OR created_at > NOW() - INTERVAL '90 days')
@@ -584,7 +585,7 @@ async function coachDashboard(coach: any) {
     coach: {
       ...publicCoach(coach), email: coach.email, slotStepMinutes: coach.slot_step_minutes, bufferMinutes: coach.buffer_minutes,
       stripeConnected: Boolean(coach.stripe_account_id), payoutsReady: coach.stripe_payouts_ready,
-      zelleHandle: coach.zelle_handle, cashappTag: coach.cashapp_tag, paymentNote: coach.payment_note,
+      zelleHandle: coach.zelle_handle, cashappTag: coach.cashapp_tag, venmoHandle: coach.venmo_handle, paymentNote: coach.payment_note,
     },
     reviews: reviews.map((p) => ({ ...purchaseOut(p), clientEmail: p.client_email, clientPhone: p.client_phone, methodLabel: METHOD_LABEL[p.method] })),
     paymentsReady: paymentsConfigured(),
@@ -617,9 +618,9 @@ async function applyFirstCoachSetup(coachId: number) {
     await t(
       `UPDATE coaches SET person_name = $2, headline = $3, bio = $4, location = $5, venues = $6, credentials = $7,
          contact_email = $8, contact_phone = $9, zelle_handle = $10, cashapp_tag = $11, timezone = $12,
-         cancel_window_hours = $13, min_notice_hours = $14 WHERE id = $1`,
+         cancel_window_hours = $13, min_notice_hours = $14, venmo_handle = $15 WHERE id = $1`,
       [coachId, s.person_name, s.headline, s.bio, s.location, s.venues, s.credentials, s.contact_email, s.contact_phone,
-       s.zelle_handle, s.cashapp_tag, s.timezone, s.cancel_window_hours, s.min_notice_hours]);
+       s.zelle_handle, s.cashapp_tag, s.timezone, s.cancel_window_hours, s.min_notice_hours, s.venmo_handle]);
     for (const w of s.availability) {
       await t(`INSERT INTO availability (coach_id, weekday, start_min, end_min) VALUES ($1, $2, $3, $4)`, [coachId, w.weekday, w.start, w.end]);
     }
@@ -714,13 +715,15 @@ async function coachRoutes(req: Request, parts: string[]): Promise<Response> {
         [coach.id, ce, d.contactPhone === undefined ? coach.contact_phone : str(d.contactPhone, 40),
          d.credentials === undefined ? coach.credentials : str(d.credentials, 300)]);
     }
-    if (d.zelleHandle !== undefined || d.cashappTag !== undefined || d.paymentNote !== undefined) {
+    if (d.zelleHandle !== undefined || d.cashappTag !== undefined || d.venmoHandle !== undefined || d.paymentNote !== undefined) {
       let tag = d.cashappTag === undefined ? coach.cashapp_tag : str(d.cashappTag, 40).replace(/\s+/g, "");
       if (tag && !tag.startsWith("$")) tag = "$" + tag;
       if (tag && !/^\$[A-Za-z][A-Za-z0-9_]{0,19}$/.test(tag)) return fail(400, "A Cash App $cashtag is a $ followed by up to 20 letters or numbers.");
-      await q(`UPDATE coaches SET zelle_handle = $2, cashapp_tag = $3, payment_note = $4 WHERE id = $1`,
+      const venmo = d.venmoHandle === undefined ? coach.venmo_handle : str(d.venmoHandle, 40).replace(/\s+/g, "").replace(/^@/, "");
+      if (venmo && !/^[A-Za-z0-9_-]{5,30}$/.test(venmo)) return fail(400, "A Venmo username is 5 to 30 letters, numbers, dashes or underscores.");
+      await q(`UPDATE coaches SET zelle_handle = $2, cashapp_tag = $3, payment_note = $4, venmo_handle = $5 WHERE id = $1`,
         [coach.id, d.zelleHandle === undefined ? coach.zelle_handle : str(d.zelleHandle, 120),
-         tag, d.paymentNote === undefined ? coach.payment_note : str(d.paymentNote, 400)]);
+         tag, d.paymentNote === undefined ? coach.payment_note : str(d.paymentNote, 400), venmo]);
     }
     return json({ ok: true });
   }
