@@ -1,7 +1,7 @@
 // Special offers. Same object shape as LANDING_PAGES in ../site-data.mjs, plus:
 //   prices  - the rows of the pricing table (instead of the standard services)
 //   widget  - "weight" adds the Starting Weight slider after the first section
-//   cta     - the button used at the top and bottom of the page. `ask` is passed to the home page form as the subject.
+//   cta     - the button used at the top of the page and on its inquiry form. `ask` is sent with the form as the subject.
 //   note    - small print shown under the pricing table
 // Every number here comes from Connor's offer terms. Change them here and the page, slider and search info follow.
 import { BUSINESS, PHOTO } from "../site-data.mjs";
@@ -11,7 +11,9 @@ export const WEIGHT_OFFER = {
   weeks: 8, percentPerWeek: 1, sessions: 24,
   price: 3000, cashBack: 1000, bonusLessons: 10,
   checkIns: 8,
-  spotsLeft: 2, // shown in the strip at the top of every page and on the offer page; change it here and in the promo line of public/index.html
+  // Spots still open. THE ONE PLACE TO CHANGE IT: the offer page and the offer strip on the home page both read this number.
+  // Set it to null to stop showing a number.
+  spotsLeft: 2,
   slider: { min: 140, max: 400, start: 210 },
 };
 const O = WEIGHT_OFFER, usd = (n) => "$" + n.toLocaleString("en-US");
@@ -20,10 +22,11 @@ const text = `sms:${BUSINESS.phoneE164}?&body=${encodeURIComponent("Hi Connor, I
 export const OFFER_PAGES = [
   {
     slug: "8-week-weight-loss-transformation",
+    tracks: ["Strength & Conditioning"],
     navLabel: "8-Week Weight Loss Transformation",
     title: "8-Week Weight Loss Transformation in Dallas | Simmons Performance Coaching",
     description: `8 weeks, ${O.sessions} private sessions, a roadmap and ${O.checkIns} weekly check-ins with Connor Simmons in Dallas. Hit your goal and get ${usd(O.cashBack)} cash back.`,
-    eyebrow: `New Year offer · ${O.spotsLeft} spots remaining`,
+    eyebrow: `New Year offer${O.spotsLeft != null ? ` · ${O.spotsLeft} spot${O.spotsLeft === 1 ? "" : "s"} remaining` : ""}`,
     h1: ["New Year 8-Week Weight Loss", "Transformation"],
     lede: `The goal is ${O.percentPerWeek}% of your starting body weight each week for ${O.weeks} weeks. You get ${O.sessions} private sessions, a roadmap, and ${O.checkIns} weekly check-ins. Hit the goal and get ${usd(O.cashBack)} back.`,
     photo: PHOTO.mitts2,
@@ -32,7 +35,7 @@ export const OFFER_PAGES = [
     serviceType: "8-week private weight loss coaching program",
     area: ["Downtown Dallas, TX"],
     widget: "weight",
-    cta: { label: "Claim Your Spot", href: "/#book", ask: "8-Week Weight Loss Transformation", textHref: text },
+    cta: { label: "Claim Your Spot", href: "#book", ask: "8-Week Weight Loss Transformation", textHref: text },
     prices: [
       [O.name, `${O.sessions} private sessions over ${O.weeks} weeks, your roadmap, and ${O.checkIns} weekly check-ins with verified weigh-ins. Paid upfront.`, usd(O.price)],
       ["Hit your goal: cash back", "Paid after your final verified weigh-in. Terms and conditions apply.", usd(O.cashBack)],

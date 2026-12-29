@@ -5,6 +5,7 @@ import { PHOTO, SESSION_STEPS, SESSION_NOTE } from "../site-data.mjs";
 export const DISCIPLINE_PAGES = [
   {
     slug: "private-boxing-lessons-dallas",
+    tracks: ["Striking"],
     navLabel: "Private Boxing Lessons",
     title: "Private Boxing Lessons in Dallas | Simmons Performance Coaching",
     description: "Private boxing lessons in Dallas with Connor Simmons at Fortis MMA. 1-on-1 padwork, footwork and defense for beginners. Book a $50, 30-minute intro lesson.",
@@ -36,13 +37,14 @@ export const DISCIPLINE_PAGES = [
       ] },
       { h2: "Where, when, and how to start", p: [
         "Boxing lessons are at Fortis MMA, 301 Texas St in Downtown Dallas. Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM. Connor provides the gloves and hand wraps.",
-        "New clients begin with a $50, 30-minute intro lesson. <a href=\"/#book\">Book your intro</a> or text Connor at (469) 307-6899.",
+        "New clients begin with a $50, 30-minute intro lesson. <a href=\"#book\">Book your intro</a> or text Connor at (469) 307-6899.",
       ] },
     ],
     faq: ["Do I need any", "Do I have to fight", "What should I bring", "How much is the intro", "How much are private", "Where do we train"],
   },
   {
     slug: "private-muay-thai-kickboxing-dallas",
+    tracks: ["Striking"],
     navLabel: "Private Muay Thai & Kickboxing",
     title: "Private Muay Thai & Kickboxing Lessons in Dallas | Simmons Performance Coaching",
     description: "Private Muay Thai and kickboxing lessons in Dallas with Connor Simmons, who has fought professional Muay Thai in Thailand. Book a $50, 30-minute intro lesson.",
@@ -82,6 +84,7 @@ export const DISCIPLINE_PAGES = [
   },
   {
     slug: "private-jiu-jitsu-lessons-dallas",
+    tracks: ["Grappling"],
     navLabel: "Private Jiu-Jitsu Lessons",
     title: "Private Jiu-Jitsu (BJJ) Lessons in Dallas | Simmons Performance Coaching",
     description: "Private Jiu-Jitsu (BJJ) lessons in Dallas with Connor Simmons, a coach with 200+ grappling matches. Beginners welcome. Start with a $50, 30-minute intro lesson.",
@@ -114,13 +117,14 @@ export const DISCIPLINE_PAGES = [
       ] },
       { h2: "Book your first lesson", p: [
         "Connor teaches Jiu-Jitsu at Fortis MMA, 301 Texas St in Downtown Dallas, Monday to Saturday. Weekdays start at 5:00 AM and Saturdays at 6:00 AM, and the last sessions finish by 8:00 PM.",
-        "If you are a new client, you start with a $50, 30-minute intro lesson. Wear athletic clothes and bring water. <a href=\"/#book\">Book online</a> or email Connor@SimmonsPerformanceCoaching.com.",
+        "If you are a new client, you start with a $50, 30-minute intro lesson. Wear athletic clothes and bring water. <a href=\"#book\">Book online</a> or email Connor@SimmonsPerformanceCoaching.com.",
       ] },
     ],
     faq: ["Do I need any", "Do I have to fight", "What can I train", "How much is the intro", "How much are private", "What is the cancellation"],
   },
   {
     slug: "private-wrestling-lessons-dallas",
+    tracks: ["Grappling"],
     navLabel: "Private Wrestling Lessons",
     title: "Private Wrestling Lessons & Coaching in Dallas | Simmons Performance Coaching",
     description: "Private wrestling coaching in Dallas with Connor Simmons: takedowns, defense and control for MMA, Jiu-Jitsu and young wrestlers. $50, 30-minute intro lesson.",
@@ -151,13 +155,14 @@ export const DISCIPLINE_PAGES = [
       ] },
       { h2: "Where and how to start", p: [
         "Wrestling lessons are held at Fortis MMA, 301 Texas St, Downtown Dallas. Sessions are open on weekdays from 5:00 AM until 8:00 PM, and on Saturday from 6:00 AM until 8:00 PM.",
-        "The first step is a $50, 30-minute intro lesson for new clients. <a href=\"/#book\">Book your intro lesson</a>, or see the <a href=\"/#faq\">full FAQ</a> first.",
+        "The first step is a $50, 30-minute intro lesson for new clients. <a href=\"#book\">Book your intro lesson</a>, or see the <a href=\"/#faq\">full FAQ</a> first.",
       ] },
     ],
     faq: ["Do I need any", "Do I have to fight", "Do you train teens", "How much is the intro", "How much are private", "Where do we train"],
   },
   {
     slug: "strength-conditioning-coach-dallas",
+    tracks: ["Strength & Conditioning"],
     navLabel: "Strength & Conditioning Coach",
     title: "Strength & Conditioning Coach in Dallas | Simmons Performance Coaching",
     description: "Private strength and conditioning with Connor Simmons in Dallas. Personal training for fitness and strength, no fighting required. $50, 30-minute intro lesson.",

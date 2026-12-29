@@ -24,7 +24,9 @@ createServer(async (req, res) => {
   }
   // A folder with its own index.html (the landing pages) is served as that page.
   const folder = url.pathname !== "/" && !extname(url.pathname) && existsSync(join(root, url.pathname, "index.html"));
-  const file = normalize(join(root, url.pathname, folder ? "index.html" : ""));
+  // A page built as its own file (privacy and terms) is served without the ".html".
+  const flat = !folder && !extname(url.pathname) && existsSync(join(root, url.pathname + ".html"));
+  const file = normalize(join(root, url.pathname + (flat ? ".html" : ""), folder ? "index.html" : ""));
   try {
     if (!file.startsWith(root) || !extname(file)) throw 0;
     res.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream" });
