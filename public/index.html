@@ -291,7 +291,9 @@ picture { display: contents; }
 .promise svg { flex: 0 0 auto; color: var(--accent-2); }
 
 /* Testimonials */
-.quotes { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.quotes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.quote:not(.feature) { padding: 22px; display: flex; flex-direction: column; }
+.quote:not(.feature) blockquote { flex: 1; font-size: 16px; }
 .quote { position: relative; padding: clamp(24px, 4vw, 40px); }
 .quote .stars { color: var(--accent); font-size: 20px; letter-spacing: 3px; margin-bottom: 14px; }
 .quote blockquote { margin: 0 0 20px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.6; color: var(--text); }
@@ -718,7 +720,12 @@ const SITE_CONTENT = {
     // Real reviews only, word for word. To add one, copy the object below and change the fields.
     testimonials: [
       { quote: "Connor is The TRUTH! Simply put. I was Connor's boxing coach for his last MMA fight, and I can speak firsthand to the professionalism and attention to detail he brings. He was always ahead of schedule, prepared, and intentional about every session. He takes the technical side seriously, pays attention to the small details, and wants to understand the purpose behind what he's doing. As a coach myself, I respect the care and effort he puts into his craft, and I'd confidently recommend him to anyone looking for a dedicated, technically minded trainer. If your goal is to level up, look no further.",
-        name: "Diarra Bryant-Harden", role: "Boxing Coach", context: "Connor's boxing coach for his last MMA fight", source: "5.0 ★ Google Review", stars: 5 },
+        name: "Diarra Bryant-Harden", role: "Boxing Coach", context: "Connor's boxing coach for his last MMA fight", source: "5.0 ★ Google Review", stars: 5, feature: true },
+      // Shorter Google reviews. Each quote is the reviewer's own words; long reviews show their opening sentence only.
+      { quote: "Connor is truly One of the best coaches I’ve ever had.", name: "Hudson Matlock", source: "5.0 ★ Google Review", stars: 5 },
+      { quote: "I’m an amateur Muay Thai fighter and Connor’s private lessons have really elevated my skill set!", name: "Moyasead", source: "5.0 ★ Google Review", stars: 5 },
+      { quote: "Amazing coaching with a large knowledge of experience.", name: "Mitchell Kirby", source: "5.0 ★ Google Review", stars: 5 },
+      { quote: "Great place to learn and lose weight!", name: "Brandon Kirk", source: "5.0 ★ Google Review", stars: 5 },
     ],
     // Pricing. The intro price comes from the dashboard (Packages); everything else is here.
     // Corporate wellness never shows a price: every event is quoted.
@@ -1385,11 +1392,11 @@ async function coachPage(slug, sub = "") {
         <section class="block-sec" id="reviews"><div class="wrap">
           <div class="sec-head"><div class="eyebrow">Reviews</div><h2>What people say</h2></div>
           <div class="quotes">${(S.testimonials || []).map((t) => `
-            <figure class="card quote ${S.testimonials.length === 1 ? "feature" : ""}" style="margin:0">
+            <figure class="card quote ${S.testimonials.length === 1 || t.feature ? "feature" : ""}" style="margin:0">
               <div class="stars" aria-label="${t.stars} out of 5 stars">${"★".repeat(t.stars || 5)}</div>
               <blockquote>“${esc(t.quote)}”</blockquote>
               <figcaption><span class="av" aria-hidden="true">${esc(t.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2))}</span>
-                <span><b>${esc(t.name)}, ${esc(t.role)}</b>${esc([t.context, t.source].filter(Boolean).join(" · "))}</span></figcaption>
+                <span><b>${esc(t.name)}${t.role ? ", " + esc(t.role) : ""}</b>${esc([t.context, t.source].filter(Boolean).join(" · "))}</span></figcaption>
             </figure>`).join("")}</div>
           ${S.googleReviewsUrl ? `<div class="g-reviews">
             <div><b>Reviews on Google</b><span>Read what clients say, or leave your own review after a session with ${esc(firstName)}.</span></div>
