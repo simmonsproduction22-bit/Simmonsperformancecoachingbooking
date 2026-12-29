@@ -11,6 +11,16 @@ export const BUSINESS = {
   street: "301 Texas St",
   city: "Dallas",
   region: "TX",
+  // Confirmed by the owner. Shows in the footer address ("Fortis MMA, 301 Texas St, Dallas, TX 75204") and as
+  // postalCode in the search info on every page.
+  postalCode: "75204",
+  // The map pin for 301 Texas St (the Fortis MMA building, from OpenStreetMap).
+  geo: { latitude: 32.78692, longitude: -96.78619 },
+  // OWNER TO SUPPLY: the Google Business Profile's Maps link (Share > Copy link on the profile). Used as hasMap.
+  mapsUrl: "",
+  // OWNER TO SUPPLY: full profile addresses, for example "https://www.instagram.com/<handle>/". Each one that is
+  // filled in is added to sameAs in the search info and to the row of profile links in the footer of every page.
+  social: { instagram: "", linkedin: "", facebook: "", youtube: "", tiktok: "" },
   areas: ["Downtown Dallas, TX", "Richardson, TX"],
   // Matches the Google Business Profile. 5:00 to 8:00 AM on weekdays is the priority morning block at Fortis MMA.
   hours: {
@@ -100,10 +110,12 @@ export const PHOTO = {
  * The four local pages linked from the footer. `faq` lists questions from the home page FAQ by their first words,
  * so answers stay identical everywhere. Each section is { h2, p?: [..], list?: [[title, text]..] }.
  * `photo` is the hero photo; `gallery` is the row of photos shown after the first section.
+ * `tracks` lists the boxes already ticked on the page's inquiry form: "Strength & Conditioning", "Striking", "Grappling" or "MMA".
  */
 export const LANDING_PAGES = [
   {
     slug: "downtown-dallas-mma-boxing",
+    tracks: ["MMA"], // ticked on this page's inquiry form
     navLabel: "Downtown Dallas MMA & Boxing",
     title: "Private MMA & Boxing Lessons in Downtown Dallas | Simmons Performance Coaching",
     description: "1-on-1 MMA and boxing coaching with Connor Simmons at Fortis MMA, 301 Texas St in Downtown Dallas. Beginners welcome. Book a $50, 30-minute intro lesson.",
@@ -134,11 +146,12 @@ export const LANDING_PAGES = [
   },
   {
     slug: "richardson-private-mma-training",
+    tracks: ["MMA"], // ticked on this page's inquiry form
     navLabel: "Richardson Private MMA Training",
     title: "Private MMA & Boxing Coach in Richardson, TX | Simmons Performance Coaching",
     description: "Private MMA, striking and grappling coaching in Richardson, TX with Connor Simmons. 1-on-1 sessions for every level, in-home or in-office. Book a $50 intro lesson.",
     eyebrow: "Private coaching · Richardson, TX",
-    h1: ["Private MMA, Striking & Grappling Coaching in", "Richardson"],
+    h1: ["Private MMA & Boxing Lessons in", "Richardson, TX"],
     lede: "1-on-1 coaching with Connor Simmons for people who live or work in Richardson. Train in Richardson, at Fortis MMA in Downtown Dallas, or at your home or office.",
     photo: PHOTO.drill,
     gallery: [PHOTO.cage, PHOTO.striking, PHOTO.mitts2],
@@ -149,6 +162,18 @@ export const LANDING_PAGES = [
       { h2: "Private coaching for Richardson", p: [
         "Connor coaches private sessions in Richardson by appointment, and brings on-site training to homes and offices in Richardson.",
         "Prefer a full gym? In-gym private lessons are at Fortis MMA, 301 Texas St in Downtown Dallas. Sessions run Monday to Friday from 5:00 AM to 8:00 PM and Saturday from 6:00 AM to 8:00 PM.",
+      ] },
+      // No Richardson gym is named here on purpose: add one only once Connor confirms he may coach clients there.
+      { h2: "Where in Richardson Connor coaches", p: [
+        "Connor works with clients across Richardson: CityLine, Canyon Creek, the neighborhoods around UT Dallas, and the offices along the Telecom Corridor. Every session is private and set by appointment, so there is no class schedule to fit into.",
+      ], list: [
+        ["CityLine", "On-site sessions at your office or home for people who live or work in CityLine, before work, over lunch, or in the evening."],
+        ["Canyon Creek", "In-home private lessons for adults, teens, and kids. A clear, safe space at home is all you need for padwork and conditioning."],
+        ["UT Dallas area", "Private boxing, Muay Thai, and grappling lessons for students, faculty, and staff who want 1-on-1 coaching."],
+        ["Telecom Corridor", "In-office sessions and small group training for coworkers, planned around your team's day."],
+      ] },
+      { h2: "How to set up a Richardson session", p: [
+        "Tell Connor where in Richardson you are and which days work. He confirms the place and time with you before your first session, starting with the $50, 30-minute intro lesson.",
       ] },
       { h2: "Striking, grappling, or both", list: [
         ["Striking", "Boxing and Muay Thai fundamentals: stance, footwork, combinations, and defense."],
@@ -165,6 +190,7 @@ export const LANDING_PAGES = [
   },
   {
     slug: "in-office-corporate-wellness-dallas",
+    tracks: [], // ticked on this page's inquiry form
     navLabel: "In-Office & Corporate Wellness",
     title: "In-Office Training & Corporate Wellness in Dallas | Simmons Performance Coaching",
     description: "In-office private MMA, boxing and fitness training in Downtown Dallas and Richardson, plus corporate wellness sessions and team events with Connor Simmons.",
@@ -194,6 +220,7 @@ export const LANDING_PAGES = [
   },
   {
     slug: "beginner-mma-fitness-dallas",
+    tracks: ["MMA"], // ticked on this page's inquiry form
     navLabel: "Beginner MMA, Boxing & Fitness",
     title: "Beginner MMA, Boxing & Fitness Coaching in Dallas | Simmons Performance Coaching",
     description: "Private MMA, boxing and fitness coaching for complete beginners in Dallas. No experience needed, gloves and wraps provided. Start with a $50 intro lesson.",

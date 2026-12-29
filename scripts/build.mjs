@@ -15,6 +15,7 @@ import { DISCIPLINE_PAGES } from "./pages/disciplines.mjs";
 import { AREA_PAGES } from "./pages/areas.mjs";
 import { GUIDES } from "./pages/guides.mjs";
 import { OFFER_PAGES, WEIGHT_OFFER } from "./pages/offers.mjs";
+import { GOOGLE, REVIEWS } from "./reviews.mjs";
 
 const IMAGES = JSON.parse(await readFile(new URL("./images.json", import.meta.url), "utf8"));
 // Every page besides the home page, in the groups the footer shows them in.
@@ -94,11 +95,39 @@ await cp(pub, dist, { recursive: true });
 const source = await readFile(new URL("index.html", pub), "utf8");
 
 // ---------------------------------------------------------------- 1. pre-render the home page
-const appScript = source.slice(source.lastIndexOf("<script>") + 8, source.lastIndexOf("</script>"));
+const rawAppScript = source.slice(source.lastIndexOf("<script>") + 8, source.lastIndexOf("</script>"));
+const FACTS_SLOT = "/*build:facts*/{}";
+if (!rawAppScript.includes(FACTS_SLOT)) throw new Error("public/index.html is missing the build:facts slot.");
+
+// ---------------------------------------------------------------- shared facts: address, profile links, footer, reviews
+const TERMS_PATH = `/${HOME_SNAPSHOT.coach.slug}/terms`, PRIVACY_PATH = `/${HOME_SNAPSHOT.coach.slug}/privacy`;
+/** "Fortis MMA, 301 Texas St, Dallas, TX 75204" (the ZIP appears once BUSINESS.postalCode is filled in). */
+const ADDRESS_LINE = `${BUSINESS.gym}, ${BUSINESS.street}, ${BUSINESS.city}, ${BUSINESS.region}${BUSINESS.postalCode ? " " + BUSINESS.postalCode : ""}`;
+const SOCIAL_LABEL = { instagram: "Instagram", linkedin: "LinkedIn", facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok" };
+const socialLinks = Object.entries(BUSINESS.social).filter(([, url]) => url).map(([key, url]) => [SOCIAL_LABEL[key] || key, url]);
+const SAME_AS = [GOOGLE.profileUrl, ...socialLinks.map(([, url]) => url)].filter(Boolean);
+const gLabel = `${GOOGLE.rating} on Google${GOOGLE.count ? ` (${GOOGLE.count} review${GOOGLE.count === 1 ? "" : "s"})` : ""}`;
+
+// The footer of every page: one link to every page in the sitemap, in three columns, then the profile links.
+const short = (slug) => PAGES.find((p) => p.slug === slug) ?? (() => { throw new Error(`Footer links to /${slug}/, which is not a page.`); })();
+const FOOT_COLS = [
+  ["Training", [["private-boxing-lessons-dallas", "Boxing"], ["private-muay-thai-kickboxing-dallas", "Muay Thai"], ["private-jiu-jitsu-lessons-dallas", "Jiu-Jitsu"], ["private-wrestling-lessons-dallas", "Wrestling"],
+    ["strength-conditioning-coach-dallas", "Strength & Conditioning"], ["downtown-dallas-mma-boxing", "MMA"], ["beginner-mma-fitness-dallas", "Beginners"], ["8-week-weight-loss-transformation", "8-Week Challenge"]]],
+  ["Areas", [["downtown-dallas-mma-boxing", "Downtown Dallas"], ["uptown-dallas-private-training", "Uptown"], ["deep-ellum-private-mma-boxing", "Deep Ellum"], ["design-district-private-training", "Design District"],
+    ["victory-park-private-training", "Victory Park"], ["richardson-private-mma-training", "Richardson"], ["in-office-corporate-wellness-dallas", "In-Office"]]],
+  ["Guides", [["guides", "All guides"], ...GUIDES.map((g) => [g.slug, g.navLabel])]],
+];
+for (const [, links] of FOOT_COLS) for (const [slug] of links) if (slug !== "guides") short(slug);
+const footNav = `<nav class="foot-cols" aria-label="All pages">${FOOT_COLS.map(([title, links], i) => `<div><p class="foot-h">${esc(title)}</p><ul>${i ? "" : '<li><a href="/">Home</a></li>'}${links.map(([slug, label]) => `<li><a href="/${slug}/">${esc(label)}</a></li>`).join("")}</ul></div>`).join("")}</nav>
+  <div class="foot-social"><a href="${GOOGLE.profileUrl}" target="_blank" rel="noopener">★ ${esc(gLabel)}</a><a href="${GOOGLE.reviewUrl}" target="_blank" rel="noopener">Google Reviews</a>${socialLinks.map(([label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener me">${esc(label)}</a>`).join("")}</div>`;
+
+// What the page script gets from the build (see BUILD in public/index.html).
+const FACTS = { spotsLeft: WEIGHT_OFFER.spotsLeft ?? null, address: ADDRESS_LINE, footNav, reviews: REVIEWS, google: GOOGLE };
+const appScript = rawAppScript.replace(FACTS_SLOT, () => JSON.stringify(FACTS));
 const css = source.slice(source.indexOf("<style>") + 7, source.indexOf("</style>"));
 
 /** Runs the page script against a stand-in browser and returns the drawn home page plus its content settings. */
-async function prerenderHome() {
+async function prerender(pathname = "/", done = "</footer>") {
   const appEl = { innerHTML: "", dataset: {}, onclick: null };
   const noop = () => {};
   const sandbox = {
@@ -107,8 +136,8 @@ async function prerenderHome() {
       querySelector: (s) => (s === "#app" ? appEl : null), querySelectorAll: () => [], getElementById: () => null,
       createElement: () => ({ innerHTML: "", dataset: {}, classList: { add: noop } }), addEventListener: noop,
     },
-    window: { addEventListener: noop },
-    location: { pathname: "/", search: "", hash: "", origin: SITE },
+    window: { addEventListener: noop, scrollTo: noop },
+    location: { pathname, search: "", hash: "", origin: SITE },
     history: { replaceState: noop },
     fetch: async (url) => {
       if (url !== `/api/c/${HOME_SNAPSHOT.coach.slug}`) throw new Error(`Pre-render asked for ${url}, which the build has no data for.`);
@@ -118,18 +147,24 @@ async function prerenderHome() {
   };
   sandbox.globalThis = sandbox;
   vm.runInNewContext(appScript + "\n;globalThis.__content = SITE_CONTENT[HOME_SLUG];", sandbox, { filename: "public/index.html (page script)" });
-  for (let i = 0; i < 200 && !appEl.innerHTML.includes("</footer>"); i++) await new Promise((r) => setTimeout(r, 5));
-  if (!appEl.innerHTML.includes("</footer>")) throw new Error("Pre-render failed: the home page never finished drawing.");
+  for (let i = 0; i < 200 && !appEl.innerHTML.includes(done); i++) await new Promise((r) => setTimeout(r, 5));
+  if (!appEl.innerHTML.includes(done)) throw new Error(`Pre-render failed: ${pathname} never finished drawing.`);
   return { html: appEl.innerHTML.trim(), content: sandbox.__content };
 }
-const { html: homeHtml, content: S } = await prerenderHome();
+const { html: homeHtml, content: S } = await prerender();
 // The About section, exactly as the home page draws it, so every page shows the same one.
 const ABOUT = (homeHtml.match(/<section class="block-sec" id="about">[\s\S]*?<\/section>/) || [""])[0].replace(' id="about"', "");
 if (!ABOUT) throw new Error("Could not find the About section on the home page.");
 
 // ---------------------------------------------------------------- 2. search info (JSON-LD)
 const ID = { business: `${SITE}/#business`, coach: `${SITE}/#connor-simmons` };
-const address = { "@type": "PostalAddress", streetAddress: BUSINESS.street, addressLocality: BUSINESS.city, addressRegion: BUSINESS.region, addressCountry: "US" };
+const address = { "@type": "PostalAddress", streetAddress: BUSINESS.street, addressLocality: BUSINESS.city, addressRegion: BUSINESS.region, ...(BUSINESS.postalCode ? { postalCode: BUSINESS.postalCode } : {}), addressCountry: "US" };
+// Where the business is on the map and its other profiles. Parts the owner has not supplied yet are left out, never guessed.
+const place = {
+  ...(BUSINESS.geo ? { geo: { "@type": "GeoCoordinates", latitude: BUSINESS.geo.latitude, longitude: BUSINESS.geo.longitude } } : {}),
+  ...(BUSINESS.mapsUrl ? { hasMap: BUSINESS.mapsUrl } : {}),
+  ...(SAME_AS.length ? { sameAs: SAME_AS } : {}),
+};
 const areaServed = (names) => names.map((name) => ({ "@type": "Place", name }));
 function offer(s) {
   const o = { "@type": "Offer", name: s.name, itemOffered: { "@type": "Service", name: s.name, description: s.text, provider: { "@id": ID.business }, areaServed: areaServed(BUSINESS.areas) } };
@@ -143,7 +178,7 @@ const business = {
   "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business,
   name: BUSINESS.name, url: `${SITE}/`, image: `${SITE}/og.jpg`, logo: `${SITE}/apple-touch-icon.png`, description,
   email: BUSINESS.email, telephone: "+1-469-307-6899", priceRange: "$50-$125",
-  address, location: { "@type": "Place", name: BUSINESS.gym, address },
+  address, ...place, location: { "@type": "Place", name: BUSINESS.gym, address, ...(place.geo ? { geo: place.geo } : {}) },
   areaServed: areaServed(BUSINESS.areas),
   openingHoursSpecification: BUSINESS.hours.spec.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
   founder: { "@id": ID.coach }, employee: { "@id": ID.coach },
@@ -226,10 +261,6 @@ const homeFaq = (starts) => starts.map((start) => {
 });
 const rich = (t) => /<a href="\//.test(t) ? t : esc(t); // list text may carry a link to another page
 const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('${small("/logo-mask.webp", 96)}')"><img src="${small("/logo.webp", 96)}" srcset="${small("/logo.webp", 64)} 1x, ${small("/logo.webp", 96)} 2x, ${small("/logo.webp", 144)} 3x" width="96" height="96" alt=""></span>`;
-const FOOT = ["private-boxing-lessons-dallas", "private-muay-thai-kickboxing-dallas", "private-jiu-jitsu-lessons-dallas", "strength-conditioning-coach-dallas"];
-const FOOT_LABEL = { "private-boxing-lessons-dallas": "Boxing", "private-muay-thai-kickboxing-dallas": "Muay Thai", "private-jiu-jitsu-lessons-dallas": "Jiu-Jitsu", "strength-conditioning-coach-dallas": "Strength & Conditioning" };
-const footLinks = `<nav class="foot-links" aria-label="More pages"><a href="/">Home</a>${FOOT.map((slug) => `<a href="/${slug}/">${esc(FOOT_LABEL[slug])}</a>`).join("")}<a href="/${OFFER_PAGES[0].slug}/">8-Week Challenge</a><a href="/guides/">Guides</a><a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a></nav>`;
-
 const PAGE_CSS = await minify(`
 .lp-sec { max-width: 860px; }
 .lp-sec p { font-size: 17px; color: var(--text-2); }
@@ -288,10 +319,11 @@ main .faq, main .sec-head { margin-inline: 0; }
 .lp-cta p { color: #CFCAC0; max-width: 52ch; margin: 0 auto 22px; }
 .lp-cta .btn.outline { border-color: rgba(255,255,255,.4); color: #fff; }
 .lp-cta .row { justify-content: center; }
+a.tc { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 `, "css");
 
 /** The parts every search page shares: <head>, top bar, footer and the phone bottom bar. */
-function shell({ url, title, description, ld = "", heroSrc, type = "website", robots = "index, follow, max-image-preview:large, max-snippet:-1", body }) {
+function shell({ url, title, description, ld = "", heroSrc, type = "website", robots = "index, follow, max-image-preview:large, max-snippet:-1", body, book = "/#book" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -329,26 +361,28 @@ ${heroSrc ? preloadHero(heroSrc) + "\n" : ""}<link rel="preload" as="font" type=
   <div class="head-left"><a class="brand" href="/">${logo}<span class="brand-name">${esc(BUSINESS.name)}</span></a></div>
   <div class="row" style="flex-wrap:nowrap;gap:8px">
     <a class="btn sm outline call-btn hide-sm" href="sms:${BUSINESS.phoneE164}">Text</a>
-    <a class="btn sm primary call-btn head-cta" href="/#book">Book $50 intro</a>
+    <a class="btn sm primary call-btn head-cta" href="${book}">Book $50 intro</a>
   </div>
 </div></header>
 <main id="main">
 ${body}
 </main>
 <footer><div class="wrap">
-  ${footLinks}
+  ${footNav}
   <div class="row spread">
     <a class="brand" href="/" style="font-size:16px">${logo}<span class="brand-name">${esc(BUSINESS.name)}</span></a>
-    <span class="foot-contact"><span class="foot-hours">${esc(BUSINESS.hours.short)}</span><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a><span>Call or text <a href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a></span><span>© ${new Date().getFullYear()} · <a href="/connor-simmons/privacy">Privacy</a> · <a href="/connor-simmons/terms">Terms</a> · <a href="/portal/">Client login</a></span></span>
+    <span class="foot-contact"><span class="foot-addr">${esc(ADDRESS_LINE)}</span><span class="foot-hours">${esc(BUSINESS.hours.short)}</span><a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a><span>Call or text <a href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a></span><span>© ${new Date().getFullYear()} · <a href="${PRIVACY_PATH}">Privacy</a> · <a href="${TERMS_PATH}">Terms</a> · <a href="/portal/">Client login</a></span></span>
   </div>
 </div></footer>
-<div class="mobile-bar"><a class="btn primary" href="/#book">$50 Intro · 30 min</a><a class="btn gold" href="sms:${BUSINESS.phoneE164}">Text Connor</a></div>
+<div class="mobile-bar"><a class="btn primary" href="${book}">$50 Intro · 30 min</a><a class="btn gold" href="sms:${BUSINESS.phoneE164}">Text Connor</a></div>
 ${SPECULATION}
 </body>
 </html>
 `;
 }
-const provider = { "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business, name: BUSINESS.name, url: `${SITE}/`, telephone: "+1-469-307-6899", email: BUSINESS.email, address };
+// The business as every page other than the home page describes it: the same @id, address, map pin and profiles.
+const provider = { "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business, name: BUSINESS.name, url: `${SITE}/`, image: `${SITE}/og.jpg`, telephone: "+1-469-307-6899", email: BUSINESS.email, priceRange: "$50-$125",
+  address, ...place, location: { "@type": "Place", name: BUSINESS.gym, address, ...(place.geo ? { geo: place.geo } : {}) } };
 const crumbsLd = (trail) => ({ "@type": "BreadcrumbList", itemListElement: trail.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 const crumbsHtml = (trail) => `<nav class="crumbs" aria-label="Breadcrumb">${trail.map(([name, item], i) => i === trail.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : `<a href="${item.replace(SITE, "") || "/"}">${esc(name)}</a><span aria-hidden="true">/</span>`).join("")}</nav>`;
 const ctaBand = `<section class="block-sec lp-cta"><div class="wrap">
@@ -372,18 +406,106 @@ const hero = (p, trail) => `<section class="hero"><div class="wrap">
         <p class="lede">${esc(p.lede)}</p>
         ${p.kind === "guide" ? `<p class="lp-byline">By ${esc(BUSINESS.coach)}, ${esc(BUSINESS.name)}</p>` : ""}
         <div class="hero-cta">
-          <a class="btn primary lg" href="${p.cta ? esc(p.cta.href) : "/#book"}"${p.cta?.ask ? ` data-ask="${esc(p.cta.ask)}"` : ""}>${p.cta ? esc(p.cta.label) : "Book My $50 Intro"}</a>
+          <a class="btn primary lg" href="#book">${p.cta ? esc(p.cta.label) : "Book My $50 Intro"}</a>
           <a class="btn outline lg" href="tel:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a>
         </div>
       </div>
     </div>
   </div></section>`;
 
+/**
+ * The inquiry form, on every search page: the same two fields as the home page (what to train, name, phone) and the
+ * same Netlify form ("contact"), with the page's own track already ticked. It posts as a plain form without scripts.
+ */
+function inquiryForm(p) {
+  const picked = p.tracks || [];
+  for (const t of picked) if (!S.tracks.some((x) => x.key === t)) throw new Error(`/${p.slug}/: unknown track "${t}"`);
+  const label = p.cta ? p.cta.label : "Book My $50 Intro";
+  return `<section class="block-sec" id="book"><div class="wrap">
+    <div class="intake">
+      <div class="side">
+        <div class="eyebrow">Quick inquiry</div>
+        <h2>${p.cta ? "Ready to start your 8 weeks?" : "Book your $50 intro"}</h2>
+        <p>${p.cta ? "Leave your name and number and Connor texts or calls you back. He confirms your starting weight and target with you before you begin." : "Takes 20 seconds. Connor texts or calls you back personally to set your time."}</p>
+      </div>
+      <form id="contact-form" name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="contact">
+        <input type="hidden" name="page" value="/${p.slug}/">
+        <input type="hidden" name="topic" value="${esc(p.cta?.ask || "")}">
+        <fieldset class="pick"><legend>What do you want to train?</legend>
+          <div class="pick-grid">${S.tracks.map((t) => `<label><input type="checkbox" name="tracks" value="${esc(t.key)}"${picked.includes(t.key) ? " checked" : ""}><span>${esc(t.key)}</span></label>`).join("")}</div>
+          <p class="hint">Pick one or more.</p></fieldset>
+        <div class="field"><label for="ct-name">Name</label><input id="ct-name" name="name" required autocomplete="name"></div>
+        <div class="field"><label for="ct-phone">Phone number</label><input id="ct-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="(469) 555-0100"></div>
+        <input name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+        <button class="primary lg block" type="submit">${esc(label)}</button><p class="err" role="status"></p>
+      </form>
+      <div class="side more">
+        <p>Rather text or call?</p>
+        <a class="big-num" href="sms:${BUSINESS.phoneE164}">${esc(BUSINESS.phone)}</a>
+        <div class="row" style="gap:8px"><a class="btn gold" href="sms:${BUSINESS.phoneE164}">Text Connor</a><a class="btn outline" href="tel:${BUSINESS.phoneE164}">Call</a></div>
+        <a href="mailto:${BUSINESS.email}" style="color:#CFCAC0;font-size:13px;overflow-wrap:anywhere">${BUSINESS.email}</a>
+      </div>
+    </div>
+  </div></section>
+  <script>${FORM_JS}</script>`;
+}
+// Checks the form the way the home page does, sends it to Netlify Forms without leaving the page, and hides the
+// phone booking bar while the form is on screen.
+const FORM_JS = await minify(`(function () {
+  var f = document.getElementById("contact-form"); if (!f) return;
+  f.noValidate = true;
+  var err = f.querySelector(".err"), btn = f.querySelector('button[type="submit"]');
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = new FormData(f);
+    if (d.get("bot-field")) return;
+    var tracks = d.getAll("tracks").join(", "), topic = String(d.get("topic") || ""), name = String(d.get("name") || "").trim(), phone = String(d.get("phone") || "").trim();
+    if (!tracks && !topic) { err.textContent = "Pick what you want to train."; return; }
+    if (!name) { err.textContent = "Add your name."; return; }
+    if (!/^1?\\d{10}$/.test(phone.replace(/\\D/g, ""))) { err.textContent = "Add a 10-digit phone number so Connor can reach you."; return; }
+    err.textContent = ""; btn.disabled = true;
+    var body = new URLSearchParams({ "form-name": "contact", subject: topic ? "Website inquiry: " + topic : "Website inquiry", topic: topic, name: name, email: "", phone: phone, tracks: tracks, goal: tracks,
+      message: (topic ? "Subject: " + topic + "\\n" : "") + "Wants to train: " + (tracks || "not picked"), page: String(d.get("page") || location.pathname) });
+    fetch("/", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: body.toString() }).then(function (r) {
+      if (!r.ok) throw new Error("not sent");
+      if (typeof trackEvent === "function") trackEvent("generate_lead", { form_name: "contact" });
+      var done = document.createElement("p"); done.className = "form-done"; done.setAttribute("role", "status"); done.tabIndex = -1;
+      done.textContent = "Sent! Connor will text or call you soon.";
+      f.replaceChildren(done); done.focus();
+    }).catch(function () { btn.disabled = false; err.textContent = "That did not send. Please text or call ${BUSINESS.phone}."; });
+  });
+  if (typeof IntersectionObserver === "function") new IntersectionObserver(function (en) { var bar = document.querySelector(".mobile-bar"); if (bar) bar.style.display = en[0].isIntersecting ? "none" : ""; }, { threshold: 0.15 }).observe(f);
+})();`, "js");
+
+/** Reviews from scripts/reviews.mjs, drawn the same way the home page draws them. Nothing shows while the list is empty. */
+function reviewsSection(band) {
+  if (!REVIEWS.length) return "";
+  return `<section class="block-sec${band}" id="reviews"><div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Reviews</div><h2>What people say</h2></div>
+    <div class="quotes">${REVIEWS.map((t) => `
+      <figure class="card quote${REVIEWS.length === 1 ? " feature" : ""}" style="margin:0">
+        <div class="stars" aria-label="${t.stars || 5} out of 5 stars">${"★".repeat(t.stars || 5)}</div>
+        <blockquote>“${esc(t.quote)}”</blockquote>
+        <figcaption><span class="av" aria-hidden="true">${esc(t.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2))}</span>
+          <span><b>${esc([t.name, t.role].filter(Boolean).join(", "))}</b>${esc([t.context, t.source].filter(Boolean).join(" · "))}</span></figcaption>
+      </figure>`).join("")}</div>
+    <div class="g-reviews">
+      <div><b><a href="${GOOGLE.profileUrl}" target="_blank" rel="noopener" style="color:inherit">★ ${esc(gLabel)}</a></b><span>Read what clients say, or leave your own review after a session with Connor.</span></div>
+      <a class="btn outline" href="${GOOGLE.reviewUrl}" target="_blank" rel="noopener">Google Reviews</a>
+    </div>
+  </div></section>`;
+}
+
 /** The link-preview picture for a page: its own card from scripts/make-share-cards.mjs when there is one, else the home page's. */
 function shareCard(url) {
   const slug = url.replace(SITE, "").replace(/^\/|\/$/g, "").replaceAll("/", "-");
   return slug && existsSync(new URL(`share/${slug}.jpg`, pub)) ? `/share/${slug}.jpg` : "/og.jpg";
 }
+
+// Every "Terms and conditions apply" a visitor reads links to the terms page.
+const TERMS_LINK = `<a class="tc" href="${TERMS_PATH}">Terms and conditions</a> apply.`;
+const linkTerms = (html) => html.replaceAll("Terms and conditions apply.", TERMS_LINK);
 
 /** The Starting Weight slider on the weight loss offer. The numbers are filled in for the default weight, so the page reads right even before its script runs. */
 function weightWidget() {
@@ -403,7 +525,7 @@ function weightWidget() {
           <div><dt>Over ${o.weeks} weeks (${o.percentPerWeek * o.weeks}%)</dt><dd id="wl-total">${f(s.start * pct * o.weeks)} lb</dd></div>
           <div class="wl-goal"><dt>Goal weight</dt><dd id="wl-goal">${f(s.start * (1 - pct * o.weeks))} lb</dd></div>
         </dl>
-        <p class="wl-reward">Hit it and get <b>${usd(o.cashBack)} cash back</b>, or another ${o.bonusLessons} lessons to continue your journey. Terms and conditions apply.</p>
+        <p class="wl-reward">Hit it and get <b>${usd(o.cashBack)} cash back</b>, or another ${o.bonusLessons} lessons to continue your journey. ${TERMS_LINK}</p>
       </div>
     </div>
   </div></section>
@@ -439,12 +561,12 @@ function landingPage(p) {
   const trail = [["Home", `${SITE}/`], ...(guide ? [["Guides", `${SITE}/guides/`]] : []), [p.navLabel, url]];
   const main = guide
     ? { "@type": "Article", "@id": `${url}#article`, headline: p.h1.join(" "), description: p.description, url, mainEntityOfPage: url, image: `${SITE}${p.photo[0]}`,
-        datePublished: PUBLISHED, dateModified: today, inLanguage: "en-US", author: { "@id": ID.coach, "@type": "Person", name: BUSINESS.coach, url: `${SITE}/#about` }, publisher: { "@id": ID.business, "@type": "Organization", name: BUSINESS.name, logo: { "@type": "ImageObject", url: `${SITE}/apple-touch-icon.png` } } }
+        datePublished: PUBLISHED, dateModified: today, inLanguage: "en-US", author: { "@id": ID.coach, "@type": "Person", name: BUSINESS.coach, url: `${SITE}/#about` }, publisher: { "@id": ID.business } }
     : { "@type": "Service", "@id": `${url}#service`, name: p.h1.join(" "), serviceType: p.serviceType, description: p.description, url, image: `${SITE}${p.photo[0]}`,
-        provider, areaServed: areaServed(p.area),
+        provider: { "@id": ID.business }, areaServed: areaServed(p.area),
         ...(p.prices ? { offers: { "@type": "Offer", name: p.prices[0][0], description: p.prices[0][1], price: p.prices[0][2].replace(/[$,]/g, ""), priceCurrency: "USD", url } }
           : { hasOfferCatalog: { "@type": "OfferCatalog", name: p.serviceType, itemListElement: services.map(offer) } }) };
-  const ld = jsonLd({ "@context": "https://schema.org", "@graph": [main, crumbsLd(trail), faqPage(faq, `${url}#faq`)] });
+  const ld = jsonLd({ "@context": "https://schema.org", "@graph": [main, { ...provider, logo: `${SITE}/apple-touch-icon.png` }, crumbsLd(trail), faqPage(faq, `${url}#faq`)] });
   const img = ([src, alt, pos], sizes) => `<div class="ph has-img">${pic(src, alt, pos, sizes)}</div>`;
   const section = (s, i) => `
     <section class="block-sec${i % 2 ? " stone" : ""}"><div class="wrap"><div class="lp-sec">
@@ -471,6 +593,7 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
     ${p.note ? `<p class="small muted">${esc(p.note)}</p>` : ""}
   </div></div></section>`}
   ${p.gallery2 ? `<div class="wrap lp-gallery" style="padding-top:clamp(28px,5vw,56px)">${p.gallery2.map((g, i) => img(g, i ? "(max-width: 640px) 46vw, 380px" : "(max-width: 640px) 92vw, 380px")).join("")}</div>` : ""}
+  ${guide ? "" : reviewsSection(band())}
   ${ABOUT.replace('class="block-sec"', `class="block-sec${band()}"`)}
   <section class="block-sec${band()}" id="faq"><div class="wrap">
     <div class="sec-head"><div class="eyebrow">FAQ</div><h2>Quick answers</h2></div>
@@ -480,9 +603,8 @@ ${p.sections.slice(1).map((x, i) => section(x, i + 1)).join("\n")}
     <h2>${guide ? "Keep reading" : "More ways to train"}</h2>
     <div class="lp-more">${related(p).map((x) => `<a class="has-thumb" href="/${x.slug}/">${thumb(x.photo)}<span>${esc(x.navLabel)}<small>${esc(x.group === "Guides" ? "Guide" : x.group === "Locations" ? "Location" : "Training")}</small></span></a>`).join("")}</div>
   </div></section>
-  ${p.cta ? ctaBand.replace("Start with a $50, 30-minute intro", "Ready to start your 8 weeks?").replace("Pick what you want to train and leave your name and number. Connor texts or calls you back personally to set your time.", "Leave your name and number and Connor texts or calls you back. He confirms your starting weight and target with you before you begin.").replace('href="/#book">Book My $50 Intro', `href="${esc(p.cta.href)}" data-ask="${esc(p.cta.ask || "")}">${esc(p.cta.label)}`) : ctaBand}
-  ${p.cta?.ask ? `<script>document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-ask]"); if (a) { try { sessionStorage.setItem("spc-ask", a.getAttribute("data-ask")); } catch (x) {} } });</script>` : ""}`;
-  return shell({ url, title: p.title, description: p.description, ld, heroSrc: p.photo[0], type: guide ? "article" : "website", body });
+  ${inquiryForm(p)}`;
+  return shell({ url, title: p.title, description: p.description, ld, heroSrc: p.photo[0], type: guide ? "article" : "website", body: linkTerms(body), book: "#book" });
 }
 
 /** /guides/: one simple page that lists every guide. */
@@ -493,7 +615,7 @@ function guidesIndex() {
   const ld = jsonLd({ "@context": "https://schema.org", "@graph": [
     { "@type": "CollectionPage", "@id": `${url}#page`, url, name: "Beginner guides", description, isPartOf: { "@id": `${SITE}/#website` },
       mainEntity: { "@type": "ItemList", itemListElement: GUIDES.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/${g.slug}/`, name: g.h1.join(" ") })) } },
-    crumbsLd(trail)] });
+    provider, crumbsLd(trail)] });
   const body = `  <section class="hero"><div class="wrap">
     ${crumbsHtml(trail)}
     <div class="eyebrow">Beginner guides</div>
@@ -520,7 +642,7 @@ ${TRACKS.map(([t, d]) => `- ${t}: ${d}`).join("\n")}
 ${BUSINESS.bio}
 
 ## Locations
-- Downtown Dallas: ${BUSINESS.gym}, ${BUSINESS.street}, ${BUSINESS.city}, ${BUSINESS.region}
+- Downtown Dallas: ${ADDRESS_LINE}
 - Richardson, ${BUSINESS.region}: private sessions by appointment
 - In-office and in-home: on-site training at offices and homes in Downtown Dallas and Richardson
 
@@ -528,7 +650,7 @@ ${BUSINESS.bio}
 ${SERVICES.map((s) => `- ${s.name}: ${s.price == null ? `no listed price (${s.quote.toLowerCase()})` : `${priceLine(s)}${s.note ? ` (${s.note})` : ""}`}. ${s.text}`).join("\n")}
 
 ## Current offer
-- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back or another ${WEIGHT_OFFER.bonusLessons} private lessons to continue training. Terms and conditions apply. This is coaching, not medical advice. Details: ${SITE}/${OFFER_PAGES[0].slug}/
+- ${WEIGHT_OFFER.name}: ${usd(WEIGHT_OFFER.price)} paid upfront for ${WEIGHT_OFFER.sessions} private sessions over ${WEIGHT_OFFER.weeks} weeks, a roadmap, and weekly verified weigh-ins. The goal is ${WEIGHT_OFFER.percentPerWeek}% of starting body weight per week (${WEIGHT_OFFER.percentPerWeek * WEIGHT_OFFER.weeks}% in total). Clients who hit the goal get ${usd(WEIGHT_OFFER.cashBack)} cash back or another ${WEIGHT_OFFER.bonusLessons} private lessons to continue training. Terms and conditions apply (${SITE}${TERMS_PATH}). This is coaching, not medical advice. Details: ${SITE}/${OFFER_PAGES[0].slug}/
 
 ## Policies
 - Hours: ${BUSINESS.hours.text}
@@ -578,12 +700,27 @@ await writeFile(new URL("404.html", dist), slim(shell({ url: `${SITE}/404`, titl
   </div></section>
   <section class="block-sec stone"><div class="wrap"><h2>Popular pages</h2>
     <div class="lp-more">${PAGES.slice(0, 3).concat(DISCIPLINE_PAGES.slice(0, 2), GUIDES.slice(0, 1)).map((x) => `<a href="/${x.slug}/">${esc(x.navLabel)}</a>`).join("")}</div></div></section>` }).replace(`<link rel="canonical" href="${SITE}/404">\n`, "")));
+// Privacy policy and terms as real pages with their own address for search engines. The page script writes the words
+// (from the coach's saved settings), so they are drawn here the same way the home page is.
+for (const [kind, path, title, description] of [
+  ["privacy", PRIVACY_PATH, "Privacy Policy", `How ${BUSINESS.name} collects, uses and stores your information when you book lessons, pay, or send a message.`],
+  ["terms", TERMS_PATH, "Terms", `Terms for private lessons and packages with ${BUSINESS.name}: payment, booking, rescheduling, canceling, refunds, and health and safety.`],
+]) {
+  const drawn = (await prerender(path, "</main>")).html.match(/<main class="wrap legal">([\s\S]*)<\/main>/);
+  if (!drawn) throw new Error(`Could not draw the ${kind} page.`);
+  const url = SITE + path;
+  const ld = jsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "WebPage", "@id": `${url}#webpage`, url, name: `${title} | ${BUSINESS.name}`, description, isPartOf: { "@id": `${SITE}/#website` }, about: { "@id": ID.business }, inLanguage: "en-US" }, provider] });
+  await mkdir(new URL(`${HOME_SNAPSHOT.coach.slug}/`, dist), { recursive: true });
+  await writeFile(new URL(`${path.slice(1)}.html`, dist), slim(shell({ url, title: `${title} | ${BUSINESS.name}`, description, ld, body: `  <div class="wrap legal">${drawn[1].replace(/<a href="\/[\w-]+">[^<]*<\/a>\s*<\/p>\s*$/, '<a href="/">Home</a></p>')}</div>` })));
+}
 // Netlify serves each page folder directly; these lines make sure the single-page-app rule never answers for one.
 // The app's own addresses (the dashboard and the coach page) load index.html. Anything else that is not a file gets the
 // 404 page (the last rule in netlify.toml), so search engines never see the home page at a made-up address.
 const appSlug = HOME_SNAPSHOT.coach.slug;
 await writeFile(new URL("_redirects", dist), [
   ...[...PAGES.map((p) => p.slug), "guides"].map((slug) => `/${slug}/*  /${slug}/index.html  200`),
+  // Privacy and terms are their own files; these come before the app's rule so the home page never answers for them.
+  ...[PRIVACY_PATH, TERMS_PATH].map((path) => `${path}  ${path}.html  200`),
   ...["/admin", "/admin/*", `/${appSlug}`, `/${appSlug}/*`].map((from) => `${from}  /index.html  200`),
 ].join("\n") + "\n");
 
@@ -592,20 +729,36 @@ const need = (file, text, ...parts) => { for (const part of parts) if (!text.inc
 const built = {};
 for (const f of (await readdir(dist, { recursive: true })).filter((f) => /\.(html|txt|xml)$/.test(f) && !f.replaceAll("\\", "/").startsWith("portal/"))) built[f.replaceAll("\\", "/")] = await readFile(new URL(f, dist), "utf8");
 const home = built["index.html"];
-need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100 to $115", "$460", "$880", "$1,200", "Couples Therapy", "From $150", "cred-strip", "mobile-bar", "Diarra Bryant-Harden", 'name="tracks"', 'type="tel"', `src="/${appFile}"`, 'rel="preload" as="image"', 'name="google-site-verification"', ...TRACKS.map(([t]) => esc(t)));
+need("index.html", home, "<h1", esc(S.where), 'id="book"', 'id="contact-form"', "application/ld+json", '"FAQPage"', '"Person"', BUSINESS.googleReviews, "30-Minute Intro Lesson", "$125", "$100 to $115", "$460", "$880", "$1,200", "Couples Therapy", "From $150", "cred-strip", "mobile-bar", ...REVIEWS.map((r) => esc(r.name)), esc(ADDRESS_LINE), '"GeoCoordinates"', 'class="foot-cols"', esc(S.h1[1]), 'name="tracks"', 'type="tel"', `src="/${appFile}"`, 'rel="preload" as="image"', 'name="google-site-verification"', ...TRACKS.map(([t]) => esc(t)));
 need("google2dc6f1fb4a4322b3.html", built["google2dc6f1fb4a4322b3.html"] || "", "google-site-verification: google2dc6f1fb4a4322b3.html");
 for (const [q, a] of S.faq) need("index.html (FAQ)", home, esc(q), esc(a), JSON.stringify(q).slice(1, -1));
 for (const p of PAGES) {
   const file = `${p.slug}/index.html`, text = built[file];
-  need(file, text, "<h1", esc(p.h1[1]), '"FAQPage"', p.cta ? `data-ask="${esc(p.cta.ask)}"` : 'href="/#book"', BUSINESS.phone, '"BreadcrumbList"');
+  need(file, text, "<h1", esc(p.h1[1]), '"FAQPage"', 'id="book"', 'id="contact-form"', 'name="form-name" value="contact"', 'href="#book"', BUSINESS.phone, '"BreadcrumbList"');
+  for (const t of p.tracks || []) need(file, text, `name="tracks" value="${esc(t)}" checked`);
+  if (p.cta?.ask) need(file, text, `name="topic" value="${esc(p.cta.ask)}"`);
+  if (/href="\/#book"/.test(text)) problems.push(`${file}: a button still jumps to the home page form instead of the form on this page`);
+  if (/Terms and conditions apply/.test(text.replace(/<script[\s\S]*?<\/script>/g, ""))) problems.push(`${file}: "Terms and conditions apply" is not linked to the terms page`);
   need("sitemap.xml", built["sitemap.xml"], `${SITE}/${p.slug}/`);
-  // The footer only lists a few pages, so make sure each page is still linked from at least two other pages.
-  const from = Object.entries(built).filter(([f, t]) => f.endsWith("index.html") && f !== `${p.slug}/index.html` && t.includes(`href="/${p.slug}/"`)).length;
-  if (from < 2) problems.push(`${p.slug}: only ${from} other page(s) link to it. Add it to a "More ways to train" card or a section link.`);
+  // Every page in the sitemap is linked from the footer of every page.
+  if (!footNav.includes(`href="/${p.slug}/"`)) problems.push(`${p.slug}: missing from the footer links (FOOT_COLS in scripts/build.mjs)`);
   need("llms.txt", built["llms.txt"], `${SITE}/${p.slug}/`);
   if (p.navLabel.length > 34) problems.push(`${file}: link label is longer than 34 characters`);
   if (p.description.length < 110 || p.description.length > 165) problems.push(`${file}: description is ${p.description.length} characters (aim for 140 to 160)`);
 }
+// Every page: the footer with every link and the address, and the business with its address and map pin in the search info.
+for (const [file, text] of Object.entries(built).filter(([f]) => f.endsWith(".html") && !f.startsWith("google"))) {
+  need(file, text, 'class="foot-cols"', esc(ADDRESS_LINE));
+  if (file !== "404.html") need(file, text, '"LocalBusiness"', '"GeoCoordinates"', '"streetAddress"', ...(BUSINESS.postalCode ? [`"postalCode": "${BUSINESS.postalCode}"`] : []), ...(BUSINESS.mapsUrl ? ['"hasMap"'] : []), ...(SAME_AS.length ? ['"sameAs"'] : []));
+  if ((text.match(/<link rel="canonical"/g) || []).length !== (file === "404.html" ? 0 : 1)) problems.push(`${file}: needs exactly one canonical link`);
+}
+for (const [kind, path] of [["privacy", PRIVACY_PATH], ["terms", TERMS_PATH]]) {
+  const file = `${path.slice(1)}.html`, text = built[file] || "";
+  need(file, text, `<link rel="canonical" href="${SITE}${path}">`, kind === "privacy" ? "<h1>Privacy policy</h1>" : "<h1>Terms</h1>", BUSINESS.phone);
+  if (text.includes('id="book"')) problems.push(`${file}: is the home page, not the ${kind} page`);
+}
+if (BUSINESS.postalCode && !/^\d{5}$/.test(BUSINESS.postalCode)) problems.push("BUSINESS.postalCode must be a 5-digit ZIP.");
+for (const r of REVIEWS) if (!r.quote || !r.name) problems.push("scripts/reviews.mjs: every review needs a quote and a name.");
 for (const [what, list] of [["title", PAGES.map((p) => p.title)], ["description", PAGES.map((p) => p.description)], ["address", PAGES.map((p) => p.slug)]]) {
   if (new Set(list).size !== list.length) problems.push(`Two pages share the same ${what}.`);
 }
@@ -619,7 +772,7 @@ for (const [src, m] of Object.entries(IMAGES)) for (const w of m.widths) for (co
 }
 // Brand rules: the old address, the word "practice" for the business, any certification claim, a leftover placeholder.
 for (const [file, text] of Object.entries(built)) {
-  for (const [label, re] of [["old SimmonsMMA name/address", /simmonsmma/i], ['the word "practice"', /\bpractic/i], ["a certification claim", /\bcertifi/i], ["an unfilled __SITE_URL__", /__SITE_URL__/], ["an unfilled __GA_MEASUREMENT_ID__", /__GA_MEASUREMENT_ID__/], ["a link to Google Fonts", /fonts\.googleapis/]]) {
+  for (const [label, re] of [["old SimmonsMMA name/address", /(?<!instagram\.com\/)simmonsmma/i], ['the word "practice"', /\bpractic/i], ["a certification claim", /\bcertifi/i], ["an unfilled __SITE_URL__", /__SITE_URL__/], ["an unfilled __GA_MEASUREMENT_ID__", /__GA_MEASUREMENT_ID__/], ["a link to Google Fonts", /fonts\.googleapis/]]) {
     if (re.test(text)) problems.push(`${file}: contains ${label}`);
   }
 }
@@ -639,8 +792,8 @@ for (const [file, page] of Object.entries(built).filter(([f]) => f.endsWith("ind
   if (card && !existsSync(new URL(card.replace(SITE, "").slice(1), dist))) problems.push(`${file}: link-preview picture ${card} is missing`);
   // Every local link and image must exist in dist/ (or be a page the app serves).
   for (const [, attr] of page.matchAll(/(?:href|src|srcset|imagesrcset)="([^"]*)"/g)) for (const url of attr.split(",").map((u) => u.trim().split(/\s+/)[0]).filter((u) => u.startsWith("/") && !u.startsWith("//"))) {
-    const path = url.slice(1).split(/[#?]/)[0], appRoute = /^(admin|connor-simmons\/(privacy|terms))?$/.test(path);
-    if (!appRoute && !existsSync(new URL(path.endsWith("/") ? path + "index.html" : path, dist))) problems.push(`${file}: broken link ${url}`);
+    const path = url.slice(1).split(/[#?]/)[0], appRoute = /^(admin)?$/.test(path), legal = [PRIVACY_PATH, TERMS_PATH].includes("/" + path);
+    if (!appRoute && !existsSync(new URL(path.endsWith("/") ? path + "index.html" : legal ? path + ".html" : path, dist))) problems.push(`${file}: broken link ${url}`);
   }
   for (const [, id] of page.matchAll(/href="\/?#([\w-]+)"/g)) if (!home.includes(`id="${id}"`) && !page.includes(`id="${id}"`)) problems.push(`${file}: jump link #${id} has no target`);
 }

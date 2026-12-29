@@ -86,3 +86,45 @@ test("build publishes the hours, the weight loss offer and every page in the sit
   assert.ok(pages.length >= 20, `expected 20 or more pages, found ${pages.length}`);
   for (const f of pages) assert.ok(sitemap.includes(`https://simmonsperformancecoaching.com/${f.replace("index.html", "")}</loc>`), `sitemap.xml is missing ${f}`);
 });
+
+test("build: local search info, forms on every page, full footer, real privacy and terms pages", async () => {
+  const run = spawnSync(process.execPath, ["scripts/build.mjs"], {
+    cwd: new URL(".", root), env: { ...process.env, URL: "https://simmonsperformancecoaching.com", GA_MEASUREMENT_ID: "" }, encoding: "utf8",
+  });
+  assert.equal(run.status, 0, run.stderr || run.stdout);
+  const read = (f) => readFile(new URL(`dist/${f}`, root), "utf8");
+  const home = await read("index.html");
+  assert.match(home, /<h1[^>]*>Private MMA, Boxing &amp; Strength Coaching in <span class="gold">Downtown Dallas<\/span><\/h1>/);
+  assert.match(home, /<div class="eyebrow">Best hour of your day\.<\/div>/);
+
+  const sitemap = await read("sitemap.xml");
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/simmonsperformancecoaching\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(paths.length >= 21);
+  for (const path of paths) {
+    const page = await read(`${path.slice(1)}index.html`);
+    assert.ok(page.includes(`<link rel="canonical" href="https://simmonsperformancecoaching.com${path}">`), `${path}: wrong canonical`);
+    assert.match(page, /"GeoCoordinates"/, `${path}: no map pin in the search info`);
+    assert.match(page, /"sameAs"/, `${path}: no sameAs`);
+    assert.ok(page.includes("Fortis MMA, 301 Texas St, Dallas, TX"), `${path}: no footer address`);
+    for (const other of paths.filter((x) => x !== "/")) assert.ok(page.includes(`href="${other}"`), `${path} does not link to ${other}`);
+    if (path !== "/" && path !== "/guides/") {
+      assert.match(page, /<form id="contact-form" name="contact" method="POST"[^>]*data-netlify="true"/, `${path}: no inquiry form`);
+      assert.doesNotMatch(page, /href="\/#book"/, `${path}: still sends people to the home page form`);
+    }
+  }
+  assert.match(await read("private-boxing-lessons-dallas/index.html"), /name="tracks" value="Striking" checked/);
+  assert.match(await read("private-wrestling-lessons-dallas/index.html"), /name="tracks" value="Grappling" checked/);
+  const richardson = await read("richardson-private-mma-training/index.html");
+  assert.match(richardson, /<h1[^>]*>Private MMA &amp; Boxing Lessons in <span class="gold">Richardson, TX<\/span><\/h1>/);
+  for (const place of ["CityLine", "Canyon Creek", "UT Dallas", "Telecom Corridor"]) assert.ok(richardson.includes(place), `Richardson page is missing ${place}`);
+
+  for (const kind of ["privacy", "terms"]) {
+    const page = await read(`connor-simmons/${kind}.html`);
+    assert.ok(page.includes(`<link rel="canonical" href="https://simmonsperformancecoaching.com/connor-simmons/${kind}">`));
+    assert.doesNotMatch(page, /id="book"/);
+  }
+  const redirects = await read("_redirects");
+  assert.ok(redirects.indexOf("/connor-simmons/terms  /connor-simmons/terms.html  200") < redirects.indexOf("/connor-simmons/*"), "terms rule must come before the app rule");
+  const offer = await read("8-week-weight-loss-transformation/index.html");
+  assert.match(offer, /<a class="tc" href="\/connor-simmons\/terms">Terms and conditions<\/a> apply\./);
+});

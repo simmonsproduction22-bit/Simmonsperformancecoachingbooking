@@ -455,6 +455,17 @@ picture { display: contents; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 22px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); font-weight: 700; }
 .foot-links a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .foot-links a:hover { text-decoration: underline; }
+/* Footer link columns (Training, Areas, Guides) and the row of profile links. Built once in scripts/build.mjs for every page. */
+.foot-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 28px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.foot-cols .foot-h { margin: 0 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
+.foot-cols ul { list-style: none; margin: 0; padding: 0; }
+.foot-cols a, .foot-social a { color: var(--text); text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; min-height: 40px; padding: 4px 0; line-height: 1.3; }
+.foot-cols a:hover, .foot-social a:hover { text-decoration: underline; }
+.foot-social { display: flex; flex-wrap: wrap; gap: 0 22px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.foot-addr { font-weight: 700; color: var(--text); }
+/* A long main heading (service and city) is set a size smaller than a short slogan. */
+.display.long { font-size: clamp(34px, min(3.7vw, 6vh), 54px); line-height: .98; }
+.form-done { margin: 0; padding: 18px; border-radius: 14px; background: var(--accent-soft); color: var(--text); font-size: 17px; }
 /* Phones: two short columns instead of one long list. */
 .skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 10px; font-weight: 800; text-decoration: none; }
 .skip:focus { top: 12px; }
@@ -648,6 +659,9 @@ function ph(label) {
 // Small copies of each photo (public/img/). Written by scripts/make-images.py: [name, hash, width, height, widths, has AVIF].
 const IMG = /*images:start*/{"/coach-mitts-2.jpg":["coach-mitts-2","a1ab4bd9",899,1350,[320,480,640,800],true],"/coach-mitts.jpg":["coach-mitts","5f769644",899,1350,[320,480,640,800],true],"/coach.jpg":["coach","ab427870",1400,933,[320,480,640,800,1080,1400],true],"/corporate.jpg":["corporate","5626c38e",1600,649,[320,480,640,800,1080,1400],true],"/groups.jpg":["groups","f969b11b",1400,817,[320,480,640,800,1080,1400],true],"/hero.jpg":["hero","b877e7ad",1206,1384,[320,480,640,800,1080],true],"/logo-mask.webp":["logo-mask","29d587eb",512,512,[96],false],"/logo.webp":["logo","4e461bff",512,512,[64,96,144],false],"/train-athletes.jpg":["train-athletes","70f4c360",1280,853,[320,480,640,800,1080,1280],true],"/train-padwork.jpg":["train-padwork","3b815967",1280,853,[320,480,640,800,1080,1280],true],"/train-team.jpg":["train-team","be7a9ab7",1280,853,[320,480,640,800,1080,1280],true]}/*images:end*/;
 const PHOTOS = { coach: "/coach-mitts-2.jpg", hero: "/coach-mitts.jpg", groups: "/groups.jpg", corporate: "/corporate.jpg", logo: "/logo.webp", logoMask: "/logo-mask.webp" };
+// Facts the build fills in from scripts/ (reviews, Google rating, footer links, address, offer spots), so each lives in one place.
+// Opened straight from public/ without a build, this stays empty and the page simply leaves those parts out.
+const BUILD = /*build:facts*/{};
 // ======================================================================
 // Site content for Connor's page (/simmons). Edit copy, photos, reviews, travel fee and FAQ here.
 // Prices, packages, contact details, bio and booking rules come from the dashboard (Settings / Packages).
@@ -663,6 +677,8 @@ const SITE_CONTENT = {
       about: "/coach-mitts-2.jpg", aboutPosition: "50% 18%",
     },
     eyebrow: "Private coaching · Downtown Dallas",
+    // The main heading: the service and the city, for search. The headline from Settings ("Best hour of your day.") sits above it as the slogan.
+    h1: ["Private MMA, Boxing & Strength Coaching in", "Downtown Dallas"],
     // One line under the headline: the four things you can train.
     trackLine: ["Strength", "Striking", "Grappling", "MMA"],
     where: "Train in Downtown Dallas at Fortis MMA or in your office.",
@@ -682,9 +698,13 @@ const SITE_CONTENT = {
     ],
     phoneBand: { photo: "/train-athletes.jpg", position: "38% 45%", alt: "A partner striking drill with a coach watching" },
     // The offer strip under the accolades bar. Remove this block to take it off the home page.
-    promo: { tag: "New Year offer · 2 spots remaining", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back, or another 10 lessons.", cta: "See how it works", href: "/8-week-weight-loss-transformation/" },
-    googleRating: "5.0",
-    googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
+    // The number of spots comes from WEIGHT_OFFER.spotsLeft in scripts/pages/offers.mjs: change it there.
+    promo: { tag: "New Year offer" + (BUILD.spotsLeft != null ? ` · ${BUILD.spotsLeft} spot${BUILD.spotsLeft === 1 ? "" : "s"} remaining` : ""), title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back, or another 10 lessons.", cta: "See how it works", href: "/8-week-weight-loss-transformation/" },
+    // The Google rating, review count and links come from scripts/reviews.mjs.
+    googleRating: BUILD.google?.rating || "",
+    googleCount: BUILD.google?.count || 0,
+    googleProfileUrl: BUILD.google?.profileUrl || "",
+    googleReviewsUrl: BUILD.google?.reviewUrl || "https://g.page/r/CeX-iZJrM7IqEAI/review",
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
     tracks: [
       { key: "Strength & Conditioning", title: "Strength & Conditioning", text: "General fitness, weight loss, and strength training. No fighting required.",
@@ -715,11 +735,8 @@ const SITE_CONTENT = {
       { title: "Conditioning", mins: "20 min", text: "Strength and conditioning work to finish." },
     ],
     promise: "Connor coaches every session 1-on-1.",
-    // Real reviews only, word for word. To add one, copy the object below and change the fields.
-    testimonials: [
-      { quote: "Connor is The TRUTH! Simply put. I was Connor's boxing coach for his last MMA fight, and I can speak firsthand to the professionalism and attention to detail he brings. He was always ahead of schedule, prepared, and intentional about every session. He takes the technical side seriously, pays attention to the small details, and wants to understand the purpose behind what he's doing. As a coach myself, I respect the care and effort he puts into his craft, and I'd confidently recommend him to anyone looking for a dedicated, technically minded trainer. If your goal is to level up, look no further.",
-        name: "Diarra Bryant-Harden", role: "Boxing Coach", context: "Connor's boxing coach for his last MMA fight", source: "5.0 ★ Google Review", stars: 5 },
-    ],
+    // Reviews live in scripts/reviews.mjs (real reviews only, word for word) and are shown here and on the search pages.
+    testimonials: BUILD.reviews || [],
     // Pricing. The intro price comes from the dashboard (Packages); everything else is here.
     // Corporate wellness never shows a price: every event is quoted.
     pricing: {
@@ -1187,6 +1204,9 @@ async function coachPage(slug, sub = "") {
     const ph = (src, pos, alt, sizes) => `<div class="ph has-img">${pic(src, alt, pos || "50% 40%", sizes)}</div>`;
 
     const introPrice = intro ? money(intro.priceCents) : "$50";
+    // "5.0 on Google (N reviews)", linked to the Google profile. The count shows once it is set in scripts/reviews.mjs.
+    const gLabel = S?.googleRating ? `${S.googleRating} on Google${S.googleCount ? ` (${S.googleCount} review${S.googleCount === 1 ? "" : "s"})` : ""}` : "";
+    const gUrl = S?.googleProfileUrl || S?.googleReviewsUrl || "";
     const cta = (label, cls) => me && me.creditsRemaining ? `<button class="btn ${cls}" data-act="book">Book a lesson</button>` : jump("book", label, "btn " + cls);
     const html = `
       <header class="top"><div class="wrap">
@@ -1219,8 +1239,8 @@ async function coachPage(slug, sub = "") {
                 </div>
               </div>
               <div class="hero-top">
-                <div class="eyebrow">${esc(S?.eyebrow || coach.location || coach.name)}</div>
-                <h1 class="display">${displayHeadline(coach.headline)}</h1>
+                <div class="eyebrow">${esc(S?.h1 ? coach.headline || S.eyebrow : S?.eyebrow || coach.location || coach.name)}</div>
+                <h1 class="display${S?.h1 ? " long" : ""}">${S?.h1 ? `${esc(S.h1[0])} <span class="gold">${esc(S.h1[1])}</span>` : displayHeadline(coach.headline)}</h1>
                 ${S?.trackLine ? `<p class="hero-tracks">${S.trackLine.map((t) => `<span>${esc(t)}</span>`).join("")}</p>` : ""}
                 ${S?.where ? `<p class="hero-where">${ICON.pin}<span>${esc(S.where)}</span></p>` : ""}
               </div>
@@ -1238,9 +1258,9 @@ async function coachPage(slug, sub = "") {
 
         ${S?.credentials ? `
         <section class="cred-strip" aria-label="Connor's background"><div class="wrap"><div class="cred-run">
-          ${[0, 1].map((n) => `<ul${n ? ' aria-hidden="true"' : ""}>${S.credentials.map((c) => `<li>${esc(c)}</li>`).join("")}${S.googleRating ? `<li class="star">${S.googleReviewsUrl
-            ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener"${n ? ' tabindex="-1"' : ""}><span class="star">★</span> ${esc(S.googleRating)} on Google</a>`
-            : `<span><span class="star">★</span> ${esc(S.googleRating)} on Google</span>`}</li>` : ""}</ul>`).join("")}
+          ${[0, 1].map((n) => `<ul${n ? ' aria-hidden="true"' : ""}>${S.credentials.map((c) => `<li>${esc(c)}</li>`).join("")}${S.googleRating ? `<li class="star">${gUrl
+            ? `<a href="${esc(gUrl)}" target="_blank" rel="noopener"${n ? ' tabindex="-1"' : ""}><span class="star">★</span> ${esc(gLabel)}</a>`
+            : `<span><span class="star">★</span> ${esc(gLabel)}</span>`}</li>` : ""}</ul>`).join("")}
         </div></div></section>` : ""}
 
         ${S?.promo ? `
@@ -1392,7 +1412,7 @@ async function coachPage(slug, sub = "") {
                 <span><b>${esc(t.name)}, ${esc(t.role)}</b>${esc([t.context, t.source].filter(Boolean).join(" · "))}</span></figcaption>
             </figure>`).join("")}</div>
           ${S.googleReviewsUrl ? `<div class="g-reviews">
-            <div><b>Reviews on Google</b><span>Read what clients say, or leave your own review after a session with ${esc(firstName)}.</span></div>
+            <div><b>${gLabel ? `<a href="${esc(gUrl)}" target="_blank" rel="noopener" style="color:inherit">★ ${esc(gLabel)}</a>` : "Reviews on Google"}</b><span>Read what clients say, or leave your own review after a session with ${esc(firstName)}.</span></div>
             <a class="btn outline" href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>
           </div>` : ""}
         </div></section>` : ""}
@@ -1432,10 +1452,11 @@ async function coachPage(slug, sub = "") {
         </div></section>` : ""}
       </main>
       <footer><div class="wrap">
-        ${S?.footLinks ? `<nav class="foot-links" aria-label="More pages">${S.footLinks.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}${S.googleReviewsUrl ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>` : ""}</nav>` : ""}
+        ${S && BUILD.footNav ? BUILD.footNav : S?.footLinks ? `<nav class="foot-links" aria-label="More pages">${S.footLinks.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}${S.googleReviewsUrl ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>` : ""}</nav>` : ""}
         <div class="row spread">
         <span class="brand" style="font-size:16px">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></span>
         <span class="foot-contact">
+          ${S && BUILD.address ? `<span class="foot-addr">${esc(BUILD.address)}</span>` : ""}
           ${S?.hoursShort ? `<span class="foot-hours">${esc(S.hoursShort)}</span>` : ""}
           ${coach.contactEmail ? `<a href="${esc(mailHref)}">${esc(coach.contactEmail)}</a>` : ""}
           ${coach.contactPhone ? `<span>Call or text <a href="${telHref}">${esc(coach.contactPhone)}</a></span>` : ""}
@@ -2354,7 +2375,7 @@ async function coachApp() {
           <div class="field"><label for="s-name">Name</label><input id="s-name" name="name" value="${esc(c.name)}" required></div>
           <div class="field"><label for="s-slug">Page address</label><input id="s-slug" name="slug" value="${esc(c.slug)}" pattern="(?:[a-z0-9]|-){3,40}" required></div>
         </div>
-        <div class="field"><label for="s-head">Headline (shown big at the top of your page; the last two words are gold)</label><input id="s-head" name="headline" value="${esc(c.headline)}" placeholder="You don&#39;t have to be a fighter to train like one." maxlength="60"></div>
+        <div class="field"><label for="s-head">Headline (your slogan, shown at the top of your page)</label><input id="s-head" name="headline" value="${esc(c.headline)}" placeholder="You don&#39;t have to be a fighter to train like one." maxlength="60"></div>
         <div class="field"><label for="s-person">Your name (for the About section)</label><input id="s-person" name="personName" value="${esc(c.personName || "")}" placeholder="Connor Simmons" maxlength="80"></div>
         <div class="field"><label for="s-venues">Where you train (separate with ·)</label><input id="s-venues" name="venues" value="${esc(c.venues || "")}" placeholder="Fortis MMA · Iron MMA · In-home training" maxlength="300"></div>
         <div class="field"><label for="s-loc">Location</label><input id="s-loc" name="location" value="${esc(c.location)}" placeholder="Dallas, TX" maxlength="140"></div>
