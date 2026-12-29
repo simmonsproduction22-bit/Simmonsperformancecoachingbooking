@@ -28,7 +28,6 @@ Live at **https://simmonsperformancecoaching.netlify.app** (Netlify project `sim
 
 ### Search pages and content
 - **Things only Connor can fill in** (each is one line; the build leaves the part out until it is set, it never guesses):
-  - ZIP code: `postalCode` in `scripts/site-data.mjs`. Shows in the footer address and in the search info on every page.
   - Google Maps link for the Business Profile: `mapsUrl` in `scripts/site-data.mjs`.
   - Instagram, LinkedIn and other profile links: `social` in `scripts/site-data.mjs`. Each one filled in appears in the footer of every page and in the search info.
   - Reviews and the number of Google reviews: `scripts/reviews.mjs`. Real reviews only, word for word. With `count` set, pages say "5.0 on Google (N reviews)".

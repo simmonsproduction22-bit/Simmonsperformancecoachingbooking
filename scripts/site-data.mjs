@@ -11,9 +11,9 @@ export const BUSINESS = {
   street: "301 Texas St",
   city: "Dallas",
   region: "TX",
-  // OWNER TO CONFIRM before filling in: Fortis MMA's own site gives 75204. Once set, the ZIP shows in the footer
-  // address ("Fortis MMA, 301 Texas St, Dallas, TX 75204") and as postalCode in the search info on every page.
-  postalCode: "",
+  // Confirmed by the owner. Shows in the footer address ("Fortis MMA, 301 Texas St, Dallas, TX 75204") and as
+  // postalCode in the search info on every page.
+  postalCode: "75204",
   // The map pin for 301 Texas St (the Fortis MMA building, from OpenStreetMap).
   geo: { latitude: 32.78692, longitude: -96.78619 },
   // OWNER TO SUPPLY: the Google Business Profile's Maps link (Share > Copy link on the profile). Used as hasMap.
