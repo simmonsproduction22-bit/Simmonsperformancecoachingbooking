@@ -571,7 +571,7 @@ for (const p of PAGES) {
 }
 await writeFile(new URL("guides/index.html", dist), slim(guidesIndex()));
 // A real "not found" page (and a real 404 answer) for any address that is not a page.
-await writeFile(new URL("404.html", dist), slim(shell({ url: `${SITE}/404`, title: `Page not found | ${BUSINESS.name}`, description: "This page does not exist.", robots: "noindex", body: `  <section class="hero"><div class="wrap" style="min-height:46vh">
+await writeFile(new URL("404.html", dist), slim(shell({ url: `${SITE}/404`, title: `Page not found | ${BUSINESS.name}`, description: "This page does not exist.", body: `  <section class="hero"><div class="wrap" style="min-height:46vh">
     <div class="eyebrow">404</div>
     <h1 class="display">Page <span class="gold">not found</span></h1>
     <p class="lede">There is nothing at this address. Head back to the home page, or book your $50, 30-minute intro lesson.</p>
