@@ -11,6 +11,9 @@ export const BUSINESS = {
   street: "301 Texas St",
   city: "Dallas",
   region: "TX",
+  postalCode: "75204",
+  // Map pin for 301 Texas St (the Fortis MMA building).
+  geo: { latitude: 32.78692, longitude: -96.78619 },
   areas: ["Downtown Dallas, TX", "Richardson, TX"],
   // Matches the Google Business Profile. 5:00 to 8:00 AM on weekdays is the priority morning block at Fortis MMA.
   hours: {
