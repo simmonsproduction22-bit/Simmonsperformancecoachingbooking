@@ -26,6 +26,7 @@ export const BUSINESS = {
   },
   cancelWindow: "12-hour cancellation window",
   googleReviews: "https://g.page/r/CeX-iZJrM7IqEAI/review",
+  instagram: "https://www.instagram.com/spctraining/",
   bio: "Connor Simmons holds a 3-1 amateur MMA record, has competed in more than 200 grappling matches, and has fought professional Muay Thai in Thailand. He coaches everyone from complete beginners to competitive athletes, including former NFL and UFC athletes.",
   disciplines: ["MMA", "Boxing", "Muay Thai and striking", "Grappling", "Strength and conditioning"],
 };
