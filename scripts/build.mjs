@@ -129,7 +129,8 @@ if (!ABOUT) throw new Error("Could not find the About section on the home page."
 
 // ---------------------------------------------------------------- 2. search info (JSON-LD)
 const ID = { business: `${SITE}/#business`, coach: `${SITE}/#connor-simmons` };
-const address = { "@type": "PostalAddress", streetAddress: BUSINESS.street, addressLocality: BUSINESS.city, addressRegion: BUSINESS.region, addressCountry: "US" };
+const address = { "@type": "PostalAddress", streetAddress: BUSINESS.street, addressLocality: BUSINESS.city, addressRegion: BUSINESS.region, postalCode: BUSINESS.postalCode, addressCountry: "US" };
+const geo = { "@type": "GeoCoordinates", ...BUSINESS.geo };
 const areaServed = (names) => names.map((name) => ({ "@type": "Place", name }));
 function offer(s) {
   const o = { "@type": "Offer", name: s.name, itemOffered: { "@type": "Service", name: s.name, description: s.text, provider: { "@id": ID.business }, areaServed: areaServed(BUSINESS.areas) } };
@@ -143,7 +144,7 @@ const business = {
   "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business,
   name: BUSINESS.name, url: `${SITE}/`, image: `${SITE}/og.jpg`, logo: `${SITE}/apple-touch-icon.png`, description,
   email: BUSINESS.email, telephone: "+1-469-307-6899", priceRange: "$50-$125",
-  address, location: { "@type": "Place", name: BUSINESS.gym, address },
+  address, geo, location: { "@type": "Place", name: BUSINESS.gym, address, geo },
   areaServed: areaServed(BUSINESS.areas),
   openingHoursSpecification: BUSINESS.hours.spec.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
   founder: { "@id": ID.coach }, employee: { "@id": ID.coach },
@@ -348,7 +349,7 @@ ${SPECULATION}
 </html>
 `;
 }
-const provider = { "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business, name: BUSINESS.name, url: `${SITE}/`, telephone: "+1-469-307-6899", email: BUSINESS.email, address };
+const provider = { "@type": ["SportsActivityLocation", "LocalBusiness"], "@id": ID.business, name: BUSINESS.name, url: `${SITE}/`, telephone: "+1-469-307-6899", email: BUSINESS.email, address, geo };
 const crumbsLd = (trail) => ({ "@type": "BreadcrumbList", itemListElement: trail.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 const crumbsHtml = (trail) => `<nav class="crumbs" aria-label="Breadcrumb">${trail.map(([name, item], i) => i === trail.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : `<a href="${item.replace(SITE, "") || "/"}">${esc(name)}</a><span aria-hidden="true">/</span>`).join("")}</nav>`;
 const ctaBand = `<section class="block-sec lp-cta"><div class="wrap">
@@ -520,7 +521,7 @@ ${TRACKS.map(([t, d]) => `- ${t}: ${d}`).join("\n")}
 ${BUSINESS.bio}
 
 ## Locations
-- Downtown Dallas: ${BUSINESS.gym}, ${BUSINESS.street}, ${BUSINESS.city}, ${BUSINESS.region}
+- Downtown Dallas: ${BUSINESS.gym}, ${BUSINESS.street}, ${BUSINESS.city}, ${BUSINESS.region} ${BUSINESS.postalCode}
 - Richardson, ${BUSINESS.region}: private sessions by appointment
 - In-office and in-home: on-site training at offices and homes in Downtown Dallas and Richardson
 
