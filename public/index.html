@@ -291,7 +291,7 @@ picture { display: contents; }
 .promise svg { flex: 0 0 auto; color: var(--accent-2); }
 
 /* Testimonials */
-.quotes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.quotes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .quote:not(.feature) { padding: 22px; display: flex; flex-direction: column; }
 .quote:not(.feature) blockquote { flex: 1; font-size: 16px; }
 .quote { position: relative; padding: clamp(24px, 4vw, 40px); }
@@ -687,6 +687,7 @@ const SITE_CONTENT = {
     promo: { tag: "New Year offer · 2 spots remaining", title: "8-Week Weight Loss Transformation", text: "24 private sessions and weekly weigh-ins. Hit your goal and get $1,000 back, or another 10 lessons.", cta: "See how it works", href: "/8-week-weight-loss-transformation/" },
     googleRating: "5.0",
     googleReviewsUrl: "https://g.page/r/CeX-iZJrM7IqEAI/review",
+    instagramUrl: "https://www.instagram.com/spctraining/",
     // "What you can train": the four tracks. `key` is the label on the inquiry form.
     tracks: [
       { key: "Strength & Conditioning", title: "Strength & Conditioning", text: "General fitness, weight loss, and strength training. No fighting required.",
@@ -721,11 +722,11 @@ const SITE_CONTENT = {
     testimonials: [
       { quote: "Connor is The TRUTH! Simply put. I was Connor's boxing coach for his last MMA fight, and I can speak firsthand to the professionalism and attention to detail he brings. He was always ahead of schedule, prepared, and intentional about every session. He takes the technical side seriously, pays attention to the small details, and wants to understand the purpose behind what he's doing. As a coach myself, I respect the care and effort he puts into his craft, and I'd confidently recommend him to anyone looking for a dedicated, technically minded trainer. If your goal is to level up, look no further.",
         name: "Diarra Bryant-Harden", role: "Boxing Coach", context: "Connor's boxing coach for his last MMA fight", source: "5.0 ★ Google Review", stars: 5, feature: true },
-      // Shorter Google reviews. Each quote is the reviewer's own words; long reviews show their opening sentence only.
-      { quote: "Connor is truly One of the best coaches I’ve ever had.", name: "Hudson Matlock", source: "5.0 ★ Google Review", stars: 5 },
-      { quote: "I’m an amateur Muay Thai fighter and Connor’s private lessons have really elevated my skill set!", name: "Moyasead", source: "5.0 ★ Google Review", stars: 5 },
-      { quote: "Amazing coaching with a large knowledge of experience.", name: "Mitchell Kirby", source: "5.0 ★ Google Review", stars: 5 },
-      { quote: "Great place to learn and lose weight!", name: "Brandon Kirk", source: "5.0 ★ Google Review", stars: 5 },
+      // More Google reviews, each word for word as the reviewer wrote it.
+      { quote: "It’s hard to find a trainer that makes me feel comfortable, especially in the combat sports sphere, but Connor has done exactly that. It’s been great to learn about self-defense and how to protect myself, especially as a woman and as someone who was afraid to walk around downtown alone.", name: "Siena Kiro", source: "5.0 ★ Google Review", stars: 5 },
+      { quote: "I’m an amateur Muay Thai fighter and Connor’s private lessons have really elevated my skill set! I’ve gotten stronger and have lost 20 lbs thanks to his coaching. He really cares and has kept me on track with his training programs by adapting to works for me 💪🏼 I would highly recommend him for anyone looking to lose weight, get strong, and or learn how to fight for an affordable price! Thank you coach Connor I will definitely keep booking with you!! 🔥", name: "Moyasead", source: "5.0 ★ Google Review", stars: 5 },
+      { quote: "Connor has an unmistakable air of experience and, what's more, you can tell he really loves this sport, and sharing his knowledge. He is great at making people feel welcome, even when new to fighting, and can always offer individual and precise coaching. His Strength and conditioning work is ideal for weight loss, while developing cardio and building muscle. Connor is also more than capable of coaching experienced fighters, and would be an asset in any fighters corner.", name: "Oscar Rodwell", source: "5.0 ★ Google Review", stars: 5 },
+      { quote: "Connor is truly One of the best coaches I’ve ever had. His attention to detail and patience and understanding is incredible and unlike anybody else in the fight world, He really takes the time to understand you, regardless of your experience. I can’t recommend him enough", name: "Hudson Matlock", source: "5.0 ★ Google Review", stars: 5 },
     ],
     // Pricing. The intro price comes from the dashboard (Packages); everything else is here.
     // Corporate wellness never shows a price: every event is quoted.
@@ -1432,7 +1433,7 @@ async function coachPage(slug, sub = "") {
         </div></section>` : ""}
       </main>
       <footer><div class="wrap">
-        ${S?.footLinks ? `<nav class="foot-links" aria-label="More pages">${S.footLinks.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}${S.googleReviewsUrl ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>` : ""}</nav>` : ""}
+        ${S?.footLinks ? `<nav class="foot-links" aria-label="More pages">${S.footLinks.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join("")}${S.googleReviewsUrl ? `<a href="${esc(S.googleReviewsUrl)}" target="_blank" rel="noopener">Google Reviews</a>` : ""}${S.instagramUrl ? `<a href="${esc(S.instagramUrl)}" target="_blank" rel="noopener">Instagram</a>` : ""}</nav>` : ""}
         <div class="row spread">
         <span class="brand" style="font-size:16px">${logoMark()}<span class="brand-name">${esc(coach.name)}</span></span>
         <span class="foot-contact">

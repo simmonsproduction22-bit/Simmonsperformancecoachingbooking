@@ -145,6 +145,7 @@ const business = {
   name: BUSINESS.name, url: `${SITE}/`, image: `${SITE}/og.jpg`, logo: `${SITE}/apple-touch-icon.png`, description,
   email: BUSINESS.email, telephone: "+1-469-307-6899", priceRange: "$50-$125",
   address, geo, location: { "@type": "Place", name: BUSINESS.gym, address, geo },
+  sameAs: [BUSINESS.instagram],
   areaServed: areaServed(BUSINESS.areas),
   openingHoursSpecification: BUSINESS.hours.spec.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
   founder: { "@id": ID.coach }, employee: { "@id": ID.coach },
@@ -229,7 +230,7 @@ const rich = (t) => /<a href="\//.test(t) ? t : esc(t); // list text may carry a
 const logo = `<span class="logo-mark" aria-hidden="true" style="--logo-mask:url('${small("/logo-mask.webp", 96)}')"><img src="${small("/logo.webp", 96)}" srcset="${small("/logo.webp", 64)} 1x, ${small("/logo.webp", 96)} 2x, ${small("/logo.webp", 144)} 3x" width="96" height="96" alt=""></span>`;
 const FOOT = ["private-boxing-lessons-dallas", "private-muay-thai-kickboxing-dallas", "private-jiu-jitsu-lessons-dallas", "strength-conditioning-coach-dallas"];
 const FOOT_LABEL = { "private-boxing-lessons-dallas": "Boxing", "private-muay-thai-kickboxing-dallas": "Muay Thai", "private-jiu-jitsu-lessons-dallas": "Jiu-Jitsu", "strength-conditioning-coach-dallas": "Strength & Conditioning" };
-const footLinks = `<nav class="foot-links" aria-label="More pages"><a href="/">Home</a>${FOOT.map((slug) => `<a href="/${slug}/">${esc(FOOT_LABEL[slug])}</a>`).join("")}<a href="/${OFFER_PAGES[0].slug}/">8-Week Challenge</a><a href="/guides/">Guides</a><a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a></nav>`;
+const footLinks = `<nav class="foot-links" aria-label="More pages"><a href="/">Home</a>${FOOT.map((slug) => `<a href="/${slug}/">${esc(FOOT_LABEL[slug])}</a>`).join("")}<a href="/${OFFER_PAGES[0].slug}/">8-Week Challenge</a><a href="/guides/">Guides</a><a href="${BUSINESS.googleReviews}" target="_blank" rel="noopener">Google Reviews</a><a href="${BUSINESS.instagram}" target="_blank" rel="noopener">Instagram</a></nav>`;
 
 const PAGE_CSS = await minify(`
 .lp-sec { max-width: 860px; }
@@ -542,6 +543,7 @@ ${SERVICES.map((s) => `- ${s.name}: ${s.price == null ? `no listed price (${s.qu
 - Email: ${BUSINESS.email}
 - Phone or text: ${BUSINESS.phone}
 - Google reviews: ${BUSINESS.googleReviews}
+- Instagram: ${BUSINESS.instagram}
 
 ## Pages
 - [Home: pricing, FAQ and booking](${SITE}/)
