@@ -994,16 +994,9 @@ async function slotPicker(el, tz, maxDays, fetchSlots, onPick) {
 // ======================================================================
 const app = $("#app");
 let keepStatic = false; // true while the pre-rendered home page is on screen and live data is still loading
-/** Marks a page search engines should skip (dashboard, sign-in, an address with no page). */
-function noindex() {
-  let m = document.querySelector('meta[name="robots"]');
-  if (!m) { m = document.createElement("meta"); m.name = "robots"; document.head.appendChild(m); }
-  m.content = "noindex";
-}
 function route() {
   const path = location.pathname.replace(/\/+$/, "") || "/";
   if (path !== "/") { const c = document.querySelector('link[rel="canonical"]'); if (c) c.href = location.origin + path; }
-  if (path === "/admin" || location.search) noindex();
   // The home page is Connor's page: skip the coach lookup and go straight there.
   // The page arrives already drawn (pre-rendered at build time). Keep it on screen for the home page; clear it anywhere else.
   const pre = app.dataset.prerendered || ""; delete app.dataset.prerendered;
@@ -1092,7 +1085,7 @@ async function coachPage(slug, sub = "") {
       app.onclick = (ev) => { const b = ev.target.closest('[data-act="go"]'); if (b) { ev.preventDefault(); goTo(b.dataset.to); } };
       return wireContact("Connor", slug);
     }
-    noindex(); document.title = "Page not found | Simmons Performance Coaching";
+    document.title = "Page not found | Simmons Performance Coaching";
     app.innerHTML = `<div class="wrap auth"><div class="card"><h1>Page not found</h1><p class="muted">There's nothing at this address.</p><a class="btn primary" href="/">Go to the home page</a></div></div>`;
     return;
   }
